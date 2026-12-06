@@ -17,6 +17,7 @@ function leaveWorld(c){if(!c.wid)return;world.delete(c.wid);world.forEach(o=>sen
 function drop(c){if(c.dead)return;c.dead=true;all.delete(c);if(waitQ===c)waitQ=null;leaveWorld(c);const list=rooms.get(c.room);if(list){const i=list.indexOf(c);if(i>=0)list.splice(i,1);list.forEach(o=>send(o,{t:'left'}));if(!list.length)rooms.delete(c.room)}c.s.destroy()}
 function onMsg(c,txt){let m;try{m=JSON.parse(txt)}catch(e){return}if(!m)return;const t=m.t;
  if(t=='name'){const nm=String(m.nm||'').trim().slice(0,20),tok=String(m.tok||'').slice(0,40);send(c,{t:nm&&tok&&!taken(nm,tok)?'nameok':'namedup'});return}
+ if(t=='release'){const k=String(m.nm||'').trim().slice(0,20).toLowerCase(),tok=String(m.tok||'').slice(0,40),o=names.get(k);if(o&&(typeof o=='string'?o:o.t)===tok){names.delete(k);saveNames()}return}
  if(t=='rename'){const nm=String(m.nm||'').trim().slice(0,20),old=String(m.old||'').trim().slice(0,20).toLowerCase(),tok=String(m.tok||'').slice(0,40);
   if(!nm||!tok||taken(nm,tok)){send(c,{t:'namedup'});return}const o=names.get(old);if(o&&(typeof o=='string'?o:o.t)===tok)names.delete(old);names.set(nm.toLowerCase(),{t:tok,ts:Date.now()});saveNames();send(c,{t:'nameok'});return}
  if(t=='ow'){if(c.wid||c.room)return;if(!ident(c,m))return;

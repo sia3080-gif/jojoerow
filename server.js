@@ -12,11 +12,13 @@ function frame(op,data){const n=data.length,h=n<126?Buffer.from([128|op,n]):Buff
 const send=(c,o)=>{if(!c.dead)c.s.write(frame(1,Buffer.from(JSON.stringify(o))))};
 function pick(m,fs_){const out={};fs_.forEach(f=>{if(typeof m[f]=='number'&&isFinite(m[f]))out[f]=m[f]});return out}
 const NUM=['x','y','f','hp','at','d','k','s','q','v','r','e','z'],AP=['hc','oc','g','s','q'];
-function ident(c,m){const nm=String(m.nm||'').trim().slice(0,8),tok=String(m.tok||'').slice(0,40);if(!nm||!tok||!claim(nm,tok)){send(c,{t:'namedup'});return false}c.nm=nm;return true}
+function ident(c,m){const nm=String(m.nm||'').trim().slice(0,20),tok=String(m.tok||'').slice(0,40);if(!nm||!tok||!claim(nm,tok)){send(c,{t:'namedup'});return false}c.nm=nm;return true}
 function leaveWorld(c){if(!c.wid)return;world.delete(c.wid);world.forEach(o=>send(o,{t:'oleft',id:c.wid}));c.wid=0}
 function drop(c){if(c.dead)return;c.dead=true;all.delete(c);if(waitQ===c)waitQ=null;leaveWorld(c);const list=rooms.get(c.room);if(list){const i=list.indexOf(c);if(i>=0)list.splice(i,1);list.forEach(o=>send(o,{t:'left'}));if(!list.length)rooms.delete(c.room)}c.s.destroy()}
 function onMsg(c,txt){let m;try{m=JSON.parse(txt)}catch(e){return}if(!m)return;const t=m.t;
- if(t=='name'){const nm=String(m.nm||'').trim().slice(0,8),tok=String(m.tok||'').slice(0,40);send(c,{t:nm&&tok&&!taken(nm,tok)?'nameok':'namedup'});return}
+ if(t=='name'){const nm=String(m.nm||'').trim().slice(0,20),tok=String(m.tok||'').slice(0,40);send(c,{t:nm&&tok&&!taken(nm,tok)?'nameok':'namedup'});return}
+ if(t=='rename'){const nm=String(m.nm||'').trim().slice(0,20),old=String(m.old||'').trim().slice(0,20).toLowerCase(),tok=String(m.tok||'').slice(0,40);
+  if(!nm||!tok||taken(nm,tok)){send(c,{t:'namedup'});return}const o=names.get(old);if(o&&(typeof o=='string'?o:o.t)===tok)names.delete(old);names.set(nm.toLowerCase(),{t:tok,ts:Date.now()});saveNames();send(c,{t:'nameok'});return}
  if(t=='ow'){if(c.wid||c.room)return;if(!ident(c,m))return;
   world.forEach(o=>{if(o.nm==c.nm){send(o,{t:'dc'});leaveWorld(o)}});if(world.size>=24){send(c,{t:'full'});return}
   c.wid=nid++;c.ap=pick(m,AP);const list=[];world.forEach(o=>list.push(Object.assign({id:o.wid,nm:o.nm},o.ap)));

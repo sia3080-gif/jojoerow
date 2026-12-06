@@ -1568,7 +1568,7 @@ function drawFX(){if(G.dom>0){g.globalAlpha=.2+.05*Math.sin(G.t/5);g.fillStyle='
 const ONK='jojoOnline';let ON={on:0,nm:'렌',room:''};try{Object.assign(ON,JSON.parse(localStorage.getItem(ONK)||'{}'))}catch(e){}
 const onSave=()=>{try{localStorage.setItem(ONK,JSON.stringify(ON))}catch(e){}};
 let tmi=0,tmh=0;
-function tmItems(){return G.ph=='online'?['오픈월드','배틀','뒤로']:G.ph=='set'?['게임 방법','소리: '+(MUTE?'끔':'켬'),'모바일 버튼: '+['자동','항상 켬','항상 끔'][MBM],'저장 데이터 삭제','뒤로']:G.ph=='exit'?['타이틀로']:['플레이',prog().pro?'온라인':'온라인 🔒','설정','나가기']}
+function tmItems(){return G.ph=='online'?['오픈월드','배틀','뒤로']:G.ph=='set'?['게임 방법','소리: '+(MUTE?'끔':'켬'),'모바일 버튼: '+['자동','항상 켬','항상 끔'][MBM],'저장 데이터 삭제','이름 바꾸기 '+(RNU()?'(사용함)':'(1회)'),'뒤로']:G.ph=='exit'?['타이틀로']:['플레이',prog().pro?'온라인':'온라인 🔒','설정','나가기']}
 function askText(lb,val,mx,cb,flt){if(window.ASKOPEN)return;window.ASKOPEN=1;const d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;background:#000c;z-index:30;display:flex;align-items:center;justify-content:center;touch-action:auto';
  d.innerHTML='<div style="background:#1a1038;border:2px solid #ffd34d;border-radius:12px;padding:14px;color:#fff;font:14px sans-serif;text-align:center"><div style="margin-bottom:8px"></div><input style="font-size:16px;padding:6px;width:170px;text-align:center;user-select:text;-webkit-user-select:text"><div style="margin-top:10px"><button style="font-size:14px;padding:6px 16px">확인</button> <button style="font-size:14px;padding:6px 16px">취소</button></div></div>';
  const q=d.querySelectorAll('div'),inp=d.querySelector('input'),bs=d.querySelectorAll('button');q[1].textContent=lb;inp.maxLength=mx;inp.value=val||'';
@@ -1585,7 +1585,7 @@ function startPlay(){let has=0;try{has=!!localStorage.getItem(SKEY)}catch(e){}bk
 function tmGo(i){wake();sfx.ok();
  if(G.ph=='title'){if(i==0)startPlay();else if(i==1){if(prog().pro){G.ph='online';tmi=0}else askBox('온라인은 프롤로그를 깨면 열려요',['확인'])}else if(i==2){G.ph='set';tmi=0}else{try{window.close()}catch(e){}G.ph='exit';tmi=0}}
  else if(G.ph=='online'){if(i==0){ensureName(owStart)}else if(i==1){ensureName(startBattle)}else{G.ph='title';tmi=1}}
- else if(G.ph=='set'){if(i==0){showHelp()}else if(i==1){document.getElementById('mu').click()}else if(i==2){MBM=(MBM+1)%3;try{localStorage.setItem('jojoMB',MBM)}catch(e){}mobOn=null;setMob(MBM==0?navigator.maxTouchPoints>0:MBM==1)}else if(i==3){let has=0;try{has=!!(localStorage.getItem(SKEY)||localStorage.getItem(PKEY))}catch(e){}if(!has)askBox('삭제할 기록이 없습니다',['확인']);else askBox('저장된 기록을 삭제할까요? (온라인 해금도 초기화)',['삭제','취소'],k=>{if(k==0){try{localStorage.removeItem(SKEY);localStorage.removeItem(PKEY)}catch(e){}PG={};tmi=4;askBox('기록을 삭제했습니다',['확인'])}},1)}else{G.ph='title';tmi=2}}
+ else if(G.ph=='set'){if(i==0){showHelp()}else if(i==1){document.getElementById('mu').click()}else if(i==2){MBM=(MBM+1)%3;try{localStorage.setItem('jojoMB',MBM)}catch(e){}mobOn=null;setMob(MBM==0?navigator.maxTouchPoints>0:MBM==1)}else if(i==3){let has=0;try{has=!!(localStorage.getItem(SKEY)||localStorage.getItem(PKEY))}catch(e){}if(!has)askBox('삭제할 기록이 없습니다',['확인']);else askBox('저장된 기록을 삭제할까요? (온라인 해금도 초기화)',['삭제','취소'],k=>{if(k==0){try{localStorage.removeItem(SKEY);localStorage.removeItem(PKEY)}catch(e){}PG={};tmi=4;askBox('기록을 삭제했습니다',['확인'])}},1)}else if(i==4){renameOnce()}else{G.ph='title';tmi=2}}
  else{G.ph='title';tmi=0}}
 function titleTick(){if(window.ASKOPEN){pA=0;return}const n=tmItems().length,uy=jy||((K.ArrowDown||K.s?1:0)-(K.ArrowUp||K.w?1:0));
  if(Math.abs(uy)>.6){if(!tmh){tmh=1;tmi=(tmi+(uy>0?1:n-1))%n;sfx.mv()}}else if(Math.abs(uy)<.3)tmh=0;
@@ -1615,7 +1615,7 @@ function upd(k){G.t+=k;ufTick(k);ulTick(k);if(G.hs>0&&G.ph=='play'&&!D){G.hs-=k;
  if(G.ph=='create'){const ux=jx||((K.ArrowRight||K.d?1:0)-(K.ArrowLeft||K.a?1:0)),uy=jy||((K.ArrowDown||K.s?1:0)-(K.ArrowUp||K.w?1:0)),dx=ux>.6?1:ux<-.6?-1:0,dy=uy>.6?1:uy<-.6?-1:0;
   if((dx||dy)&&(dx!=CR.px||dy!=CR.py)){if(dy)CR.row=(CR.row+dy+5)%5;if(dx){if(CR.row==0)CR.g=1-CR.g;if(CR.row==1)CR.hc=(CR.hc+dx+HC.length)%HC.length;if(CR.row==2)CR.oc=(CR.oc+dx+OC.length)%OC.length;}}
   CR.px=dx;CR.py=dy;
-  if(pA){pA=0;if(CR.row<3)CR.row++;else if(CR.row==3){askText('주인공 이름 (최대 6글자)',CR.name,6,v=>{if(v){if(okName(v)){nameCheck(v,ok=>{if(ok){CR.name=v;CR.row=4}else askBox('이미 다른 사람이 쓰는 이름이에요. 다른 이름을 써 주세요.',['확인'])})}else askBox('사용할 수 없는 이름입니다. 한글·영문·숫자만 쓸 수 있고, 욕설·음란한 표현·정치인 이름은 안 됩니다.',['확인'])}else CR.row=4},v=>v.trim().slice(0,6));pA=0}else if(!CR.chk){CR.chk=1;nameCheck(CR.name,ok=>{CR.chk=0;if(ok){PN=CR.name;PL={h:HC[CR.hc],o:OC[CR.oc],g:CR.g};G.pick0=null;startCh(0);G.ph='play'}else{CR.row=3;askBox('이미 다른 사람이 쓰는 이름이에요. 다른 이름을 써 주세요.',['확인'])}})}}
+  if(pA){pA=0;if(CR.row<3)CR.row++;else if(CR.row==3){askText('주인공 이름 (최대 20글자)',CR.name,20,v=>{if(v){if(okName(v)){nameCheck(v,ok=>{if(ok){CR.name=v;CR.row=4}else askBox('이미 다른 사람이 쓰는 이름이에요. 다른 이름을 써 주세요.',['확인'])})}else askBox('사용할 수 없는 이름입니다. 한글·영문·숫자만 쓸 수 있고, 욕설·음란한 표현·정치인 이름은 안 됩니다.',['확인'])}else CR.row=4},v=>v.trim().slice(0,20));pA=0}else if(!CR.chk){CR.chk=1;nameCheck(CR.name,ok=>{CR.chk=0;if(ok){PN=CR.name;PL={h:HC[CR.hc],o:OC[CR.oc],g:CR.g};G.pick0=null;startCh(0);G.ph='play'}else{CR.row=3;askBox('이미 다른 사람이 쓰는 이름이에요. 다른 이름을 써 주세요.',['확인'])}})}}
   return}
  if(G.fd){G.fa+=G.fd*.03*k;if(G.fa>=1){G.fa=1;G.fd=-1;G.fn&&G.fn();G.fn=null}if(G.fa<=0&&G.fd<0){G.fa=0;G.fd=0}return}
  if(D){const l=D.q[D.i][1];D.c=Math.min(l.length,D.c+.8*k);if(pA){pA=0;if(D.c<l.length)D.c=l.length;else{D.i++;D.c=0;if(D.i>=D.q.length){const cb=D.cb;D=null;cb&&cb()}}}return}
@@ -1934,17 +1934,25 @@ const updBt=upd;upd=function(k){if(G.ph=='battle'){btTick(k);return}if(G.st&&G.s
 const drawBt=draw;draw=function(){if(G.ph=='battle'){btDraw();return}drawBt()};
 // ── 오픈월드(온라인): 넓은 정사각형 풀밭에서 접속한 사람들끼리 자유롭게 싸워요. 죽으면 3초 뒤 부활
 const TOK=(()=>{try{let t=localStorage.getItem('jojoTok');if(!t){t=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('jojoTok',t)}return t}catch(e){return 'x'+Math.random().toString(36).slice(2)}})();
-function nameCheck(nm,cb){if(!/^https?:$/.test(location.protocol)){cb(1);return}let done=0,ws=null;const fin=v=>{if(done)return;done=1;try{ws.close()}catch(e){}cb(v)};
+function nameCheck(nm,cb,old){if(!/^https?:$/.test(location.protocol)){cb(1);return}let done=0,ws=null;const fin=v=>{if(done)return;done=1;try{ws.close()}catch(e){}cb(v)};
  try{ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host)}catch(e){cb(1);return}setTimeout(()=>fin(1),6000);
- ws.onopen=()=>ws.send(JSON.stringify({t:'name',nm,tok:TOK}));ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return fin(1)}fin(m.t=='nameok'?1:0)};ws.onerror=()=>fin(1)}
-function ensureName(cb){nameCheck(PN,ok=>{if(ok){cb();return}
- askText('이름이 다른 사람과 겹쳐요. 새 이름 (최대 6글자)','',6,v=>{if(!v)return;if(!okName(v)){askBox('사용할 수 없는 이름이에요',['확인']);return}
-  nameCheck(v,ok2=>{if(!ok2){askBox('그 이름도 이미 쓰고 있어요. 다시 시도해 주세요',['확인']);return}PN=v;CR.name=v;try{const d=JSON.parse(localStorage.getItem(SKEY)||'null');if(d){d.nm=v;localStorage.setItem(SKEY,JSON.stringify(d))}}catch(e){}cb()})},v=>v.trim().slice(0,6))})}
+ ws.onopen=()=>ws.send(JSON.stringify({t:old?'rename':'name',nm,old,tok:TOK}));ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return fin(1)}fin(m.t=='nameok'?1:0)};ws.onerror=()=>fin(1)}
+function RNU(){try{return localStorage.getItem('jojoRn')}catch(e){return ''}}
+function syncPN(){try{const d=JSON.parse(localStorage.getItem(SKEY)||'null');if(d&&d.nm){PN=d.nm;CR.name=d.nm;PL={h:HC[d.hc]||HC[0],o:OC[d.oc]||OC[0],g:d.g}}}catch(e){}}
+function renameOnce(){let used=0,d=null;try{used=+localStorage.getItem('jojoRn')||0;d=JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){}
+ if(used){askBox('이름은 딱 1번만 바꿀 수 있어요',['확인']);return}if(!d||!d.nm){askBox('캐릭터를 만든 뒤에 바꿀 수 있어요',['확인']);return}
+ askText('새 이름 (최대 20글자, 단 1번만 가능)',d.nm,20,v=>{v=(v||'').trim();if(!v||v==d.nm)return;if(!okName(v)){askBox('사용할 수 없는 이름이에요',['확인']);return}
+  nameCheck(v,ok=>{if(!ok){askBox('이미 다른 사람이 쓰는 이름이에요',['확인']);return}
+   try{d.nm=v;localStorage.setItem(SKEY,JSON.stringify(d));localStorage.setItem('jojoRn','1')}catch(e){}PN=v;CR.name=v;
+   askBox('이름을 "'+v+'"(으)로 바꿨어요. 예전 이름은 이제 다른 사람이 쓸 수 있어요',['확인'])},d.nm)},v=>v.trim().slice(0,20))}
+function ensureName(cb){syncPN();nameCheck(PN,ok=>{if(ok){cb();return}
+ askText('이름이 다른 사람과 겹쳐요. 새 이름 (최대 20글자)','',20,v=>{if(!v)return;if(!okName(v)){askBox('사용할 수 없는 이름이에요',['확인']);return}
+  nameCheck(v,ok2=>{if(!ok2){askBox('그 이름도 이미 쓰고 있어요. 다시 시도해 주세요',['확인']);return}PN=v;CR.name=v;try{const d=JSON.parse(localStorage.getItem(SKEY)||'null');if(d){d.nm=v;localStorage.setItem(SKEY,JSON.stringify(d))}}catch(e){}cb()})},v=>v.trim().slice(0,20))})}
 let OW=null;const OWS=1200,RESP=180;
 const owSend=o=>{try{if(OW&&OW.ws&&OW.ws.readyState==1)OW.ws.send(JSON.stringify(o))}catch(e){}};
 function owRand(){return{x:80+Math.random()*(OWS-160),y:80+Math.random()*(OWS-160)}}
 function owAdd(m){const O=OW;if(!O||m.id==O.id)return;let st=null;try{st=m.s>=0?btStOf(m.s,m.q|0):null}catch(e){}
- O.ps.set(m.id,{id:m.id,nm:String(m.nm||'???').slice(0,8),x:0,y:0,tx:0,ty:0,f:1,hp:100,at:0,e:0,fl:0,mv:0,seen:0,st,si:m.s,sq:m.q|0,hc:m.hc|0,oc:m.oc|0,g:m.g|0})}
+ O.ps.set(m.id,{id:m.id,nm:String(m.nm||'???').slice(0,20),x:0,y:0,tx:0,ty:0,f:1,hp:100,at:0,e:0,fl:0,mv:0,seen:0,st,si:m.s,sq:m.q|0,hc:m.hc|0,oc:m.oc|0,g:m.g|0})}
 function owStart(){if(!/^https?:$/.test(location.protocol)){askBox('오픈월드는 서버 주소(랜더 링크)로 접속해야 해요',['확인']);return}if(window.ASKOPEN)return;
  const btn=document.createElement('button');btn.textContent='나가기';
  btn.style.cssText='position:fixed;right:8px;top:8px;z-index:25;font:bold 12px sans-serif;padding:6px 12px;border-radius:8px;border:2px solid #ffd34d;background:#1a1038cc;color:#ffd34d';

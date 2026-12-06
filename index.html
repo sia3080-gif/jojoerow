@@ -1584,7 +1584,7 @@ function askBox(msg,btns,cb,def){if(window.ASKOPEN)return;window.ASKOPEN=1;pA=hA
 function startPlay(){let has=0;try{has=!!localStorage.getItem(SKEY)}catch(e){}bkFade(()=>{if(has&&loadGame())return;G.ph='intro';G.it=0;G.itc=0},350)}
 function tmGo(i){wake();sfx.ok();
  if(G.ph=='title'){if(i==0)startPlay();else if(i==1){if(prog().pro){G.ph='online';tmi=0}else askBox('온라인은 프롤로그를 깨면 열려요',['확인'])}else if(i==2){G.ph='set';tmi=0}else{try{window.close()}catch(e){}G.ph='exit';tmi=0}}
- else if(G.ph=='online'){if(i==0){owStart()}else if(i==1){startBattle()}else{G.ph='title';tmi=1}}
+ else if(G.ph=='online'){if(i==0){ensureName(owStart)}else if(i==1){ensureName(startBattle)}else{G.ph='title';tmi=1}}
  else if(G.ph=='set'){if(i==0){showHelp()}else if(i==1){document.getElementById('mu').click()}else if(i==2){MBM=(MBM+1)%3;try{localStorage.setItem('jojoMB',MBM)}catch(e){}mobOn=null;setMob(MBM==0?navigator.maxTouchPoints>0:MBM==1)}else if(i==3){let has=0;try{has=!!(localStorage.getItem(SKEY)||localStorage.getItem(PKEY))}catch(e){}if(!has)askBox('삭제할 기록이 없습니다',['확인']);else askBox('저장된 기록을 삭제할까요? (온라인 해금도 초기화)',['삭제','취소'],k=>{if(k==0){try{localStorage.removeItem(SKEY);localStorage.removeItem(PKEY)}catch(e){}PG={};tmi=4;askBox('기록을 삭제했습니다',['확인'])}},1)}else{G.ph='title';tmi=2}}
  else{G.ph='title';tmi=0}}
 function titleTick(){if(window.ASKOPEN){pA=0;return}const n=tmItems().length,uy=jy||((K.ArrowDown||K.s?1:0)-(K.ArrowUp||K.w?1:0));
@@ -1615,7 +1615,7 @@ function upd(k){G.t+=k;ufTick(k);ulTick(k);if(G.hs>0&&G.ph=='play'&&!D){G.hs-=k;
  if(G.ph=='create'){const ux=jx||((K.ArrowRight||K.d?1:0)-(K.ArrowLeft||K.a?1:0)),uy=jy||((K.ArrowDown||K.s?1:0)-(K.ArrowUp||K.w?1:0)),dx=ux>.6?1:ux<-.6?-1:0,dy=uy>.6?1:uy<-.6?-1:0;
   if((dx||dy)&&(dx!=CR.px||dy!=CR.py)){if(dy)CR.row=(CR.row+dy+5)%5;if(dx){if(CR.row==0)CR.g=1-CR.g;if(CR.row==1)CR.hc=(CR.hc+dx+HC.length)%HC.length;if(CR.row==2)CR.oc=(CR.oc+dx+OC.length)%OC.length;}}
   CR.px=dx;CR.py=dy;
-  if(pA){pA=0;if(CR.row<3)CR.row++;else if(CR.row==3){askText('주인공 이름 (최대 6글자)',CR.name,6,v=>{if(v){if(okName(v)){nameCheck(v,ok=>{if(ok){CR.name=v;CR.row=4}else askBox('이미 다른 사람이 쓰는 이름이에요. 다른 이름을 써 주세요.',['확인'])})}else askBox('사용할 수 없는 이름입니다. 한글·영문·숫자만 쓸 수 있고, 욕설·음란한 표현·정치인 이름은 안 됩니다.',['확인'])}else CR.row=4},v=>v.trim().slice(0,6));pA=0}else{PN=CR.name;PL={h:HC[CR.hc],o:OC[CR.oc],g:CR.g};G.pick0=null;startCh(0);G.ph='play'}}
+  if(pA){pA=0;if(CR.row<3)CR.row++;else if(CR.row==3){askText('주인공 이름 (최대 6글자)',CR.name,6,v=>{if(v){if(okName(v)){nameCheck(v,ok=>{if(ok){CR.name=v;CR.row=4}else askBox('이미 다른 사람이 쓰는 이름이에요. 다른 이름을 써 주세요.',['확인'])})}else askBox('사용할 수 없는 이름입니다. 한글·영문·숫자만 쓸 수 있고, 욕설·음란한 표현·정치인 이름은 안 됩니다.',['확인'])}else CR.row=4},v=>v.trim().slice(0,6));pA=0}else if(!CR.chk){CR.chk=1;nameCheck(CR.name,ok=>{CR.chk=0;if(ok){PN=CR.name;PL={h:HC[CR.hc],o:OC[CR.oc],g:CR.g};G.pick0=null;startCh(0);G.ph='play'}else{CR.row=3;askBox('이미 다른 사람이 쓰는 이름이에요. 다른 이름을 써 주세요.',['확인'])}})}}
   return}
  if(G.fd){G.fa+=G.fd*.03*k;if(G.fa>=1){G.fa=1;G.fd=-1;G.fn&&G.fn();G.fn=null}if(G.fa<=0&&G.fd<0){G.fa=0;G.fd=0}return}
  if(D){const l=D.q[D.i][1];D.c=Math.min(l.length,D.c+.8*k);if(pA){pA=0;if(D.c<l.length)D.c=l.length;else{D.i++;D.c=0;if(D.i>=D.q.length){const cb=D.cb;D=null;cb&&cb()}}}return}
@@ -1937,6 +1937,9 @@ const TOK=(()=>{try{let t=localStorage.getItem('jojoTok');if(!t){t=Array.from(cr
 function nameCheck(nm,cb){if(!/^https?:$/.test(location.protocol)){cb(1);return}let done=0,ws=null;const fin=v=>{if(done)return;done=1;try{ws.close()}catch(e){}cb(v)};
  try{ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host)}catch(e){cb(1);return}setTimeout(()=>fin(1),6000);
  ws.onopen=()=>ws.send(JSON.stringify({t:'name',nm,tok:TOK}));ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return fin(1)}fin(m.t=='nameok'?1:0)};ws.onerror=()=>fin(1)}
+function ensureName(cb){nameCheck(PN,ok=>{if(ok){cb();return}
+ askText('이름이 다른 사람과 겹쳐요. 새 이름 (최대 6글자)','',6,v=>{if(!v)return;if(!okName(v)){askBox('사용할 수 없는 이름이에요',['확인']);return}
+  nameCheck(v,ok2=>{if(!ok2){askBox('그 이름도 이미 쓰고 있어요. 다시 시도해 주세요',['확인']);return}PN=v;CR.name=v;try{const d=JSON.parse(localStorage.getItem(SKEY)||'null');if(d){d.nm=v;localStorage.setItem(SKEY,JSON.stringify(d))}}catch(e){}cb()})},v=>v.trim().slice(0,6))})}
 let OW=null;const OWS=1200,RESP=180;
 const owSend=o=>{try{if(OW&&OW.ws&&OW.ws.readyState==1)OW.ws.send(JSON.stringify(o))}catch(e){}};
 function owRand(){return{x:80+Math.random()*(OWS-160),y:80+Math.random()*(OWS-160)}}

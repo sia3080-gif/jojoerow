@@ -2,7 +2,7 @@
 const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
 const srv=http.createServer((q,r)=>{const u=q.url.split('?')[0];if(u!='/'&&u!='/index.html'){r.writeHead(404);return r.end('not found')}
  fs.readFile(path.join(__dirname,'index.html'),(e,d)=>{if(e){r.writeHead(500);return r.end('index.html 파일이 없습니다')}r.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'});r.end(d)})});
-const rooms=new Map(),all=new Set(),world=new Map();let waitQ=null,nid=1;
+const rooms=new Map(),roomPw=new Map(),all=new Set(),world=new Map();let waitQ=null,nid=1;
 const NF=path.join(__dirname,'names.json');let names=new Map();try{names=new Map(Object.entries(JSON.parse(fs.readFileSync(NF,'utf8'))))}catch(e){}
 const saveNames=()=>{try{fs.writeFile(NF,JSON.stringify(Object.fromEntries(names)),()=>{})}catch(e){}};
 const DAY30=30*864e5;
@@ -14,7 +14,7 @@ function pick(m,fs_){const out={};fs_.forEach(f=>{if(typeof m[f]=='number'&&isFi
 const NUM=['x','y','f','hp','at','d','k','s','q','v','r','e','z'],AP=['hc','oc','g','s','q'];
 function ident(c,m){const nm=String(m.nm||'').trim().slice(0,20),tok=String(m.tok||'').slice(0,40);if(!nm||!tok||!claim(nm,tok)){send(c,{t:'namedup'});return false}c.nm=nm;return true}
 function leaveWorld(c){if(!c.wid)return;world.delete(c.wid);world.forEach(o=>send(o,{t:'oleft',id:c.wid}));c.wid=0}
-function drop(c){if(c.dead)return;c.dead=true;all.delete(c);if(waitQ===c)waitQ=null;leaveWorld(c);const list=rooms.get(c.room);if(list){const i=list.indexOf(c);if(i>=0)list.splice(i,1);list.forEach(o=>send(o,{t:'left'}));if(!list.length)rooms.delete(c.room)}c.s.destroy()}
+function drop(c){if(c.dead)return;c.dead=true;all.delete(c);if(waitQ===c)waitQ=null;leaveWorld(c);const list=rooms.get(c.room);if(list){const i=list.indexOf(c);if(i>=0)list.splice(i,1);list.forEach(o=>send(o,{t:'left'}));if(!list.length){rooms.delete(c.room);roomPw.delete(c.room)}}c.s.destroy()}
 function onMsg(c,txt){let m;try{m=JSON.parse(txt)}catch(e){return}if(!m)return;const t=m.t;
  if(t=='name'){const nm=String(m.nm||'').trim().slice(0,20),tok=String(m.tok||'').slice(0,40);send(c,{t:nm&&tok&&!taken(nm,tok)?'nameok':'namedup'});return}
  if(t=='release'){const k=String(m.nm||'').trim().slice(0,20).toLowerCase(),tok=String(m.tok||'').slice(0,40),o=names.get(k);if(o&&(typeof o=='string'?o:o.t)===tok){names.delete(k);saveNames()}return}
@@ -29,9 +29,12 @@ function onMsg(c,txt){let m;try{m=JSON.parse(txt)}catch(e){return}if(!m)return;c
  if(t=='rand'){if(c.room||c.wid||waitQ===c)return;if(!ident(c,m))return;
   if(waitQ&&!waitQ.dead&&waitQ!==c){const a=waitQ;waitQ=null;const code='#'+crypto.randomBytes(3).toString('hex');a.room=c.room=code;rooms.set(code,[a,c]);[a,c].forEach((p,i)=>send(p,{t:'ready',opp:[a,c][1-i].nm,hp:100,side:i}))}
   else{waitQ=c;send(c,{t:'wait'})}return}
+ if(t=='rooms'){const out=[];rooms.forEach((l,k)=>{if(l.length==1&&k[0]!='#'&&!l[0].dead)out.push({code:k,host:l[0].nm,lock:roomPw.has(k)?1:0})});send(c,{t:'rlist',list:out.slice(0,20)});return}
  if(t!='join'){if(c.room&&(t=='st'||t=='hit'||t=='ko'||t=='again'||t=='fx')){const l=rooms.get(c.room)||[],out={t};['x','y','f','hp','at','d','k','s','q','v','r','e'].forEach(f=>{if(typeof m[f]=='number')out[f]=m[f]});l.forEach(o=>{if(o!==c)send(o,out)})}return}
  if(c.room||c.wid)return;const room=String(m.room||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);if(!room)return;if(!ident(c,m))return;
- const list=rooms.get(room)||[];if(list.length>=2){send(c,{t:'full'});return}c.room=room;list.push(c);rooms.set(room,list);
+ const list=rooms.get(room)||[],pw=String(m.pw||'').trim().slice(0,8);if(list.length>=2){send(c,{t:'full'});return}
+ if(!list.length){if(pw)roomPw.set(room,pw);else roomPw.delete(room)}else if(roomPw.has(room)&&roomPw.get(room)!==pw){send(c,{t:'badpw'});return}
+ c.room=room;list.push(c);rooms.set(room,list);
  if(list.length<2)send(c,{t:'wait'});else list.forEach((p,i)=>send(p,{t:'ready',opp:list[1-i].nm,hp:100,side:i}))}
 srv.on('upgrade',(q,s)=>{const k=q.headers['sec-websocket-key'];if(!k)return s.destroy();
  const a=crypto.createHash('sha1').update(k+'258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');

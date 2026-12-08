@@ -15,7 +15,22 @@ const NUM=['x','y','f','hp','at','d','k','s','q','v','r','e','z'],AP=['hc','oc',
 function ident(c,m){const nm=String(m.nm||'').trim().slice(0,20),tok=String(m.tok||'').slice(0,40);if(!nm||!tok||!claim(nm,tok)){send(c,{t:'namedup'});return false}c.nm=nm;return true}
 function leaveWorld(c){if(!c.wid)return;world.delete(c.wid);world.forEach(o=>send(o,{t:'oleft',id:c.wid}));c.wid=0}
 function drop(c){if(c.dead)return;c.dead=true;all.delete(c);if(waitQ===c)waitQ=null;leaveWorld(c);const list=rooms.get(c.room);if(list){const i=list.indexOf(c);if(i>=0)list.splice(i,1);list.forEach(o=>send(o,{t:'left'}));if(!list.length){rooms.delete(c.room);roomPw.delete(c.room)}}c.s.destroy()}
+// 관리자: 비밀번호는 환경변수 ADMIN_PASSWORD (공백·이모지 변형 문자는 무시하고 비교)
+const norm=v=>String(v||'').normalize('NFC').replace(/[\s\u200B-\u200D\uFE0F]/g,'');
+const hash=v=>crypto.createHash('sha256').update(norm(v)).digest();
+const muted=new Set();let fails=0;setInterval(()=>{fails=0},60000);
+function onAdmin(c,m){if(m.t=='alogin'){const real=process.env.ADMIN_PASSWORD;
+  if(!norm(real))return send(c,{t:'ano',why:'서버에 ADMIN_PASSWORD가 설정되지 않았어요'});
+  if(fails>=10)return send(c,{t:'ano',why:'시도가 너무 많아요. 1분 뒤에 다시'});
+  if(!crypto.timingSafeEqual(hash(m.pw),hash(real))){fails++;return send(c,{t:'ano',why:'비밀번호가 틀렸어요'})}c.admin=true}
+ if(!c.admin)return;
+ const on=[...all].filter(o=>o!==c&&o.nm&&(o.wid||o.room));
+ if(m.t=='awarn'){const msg=String(m.msg||'').trim().slice(0,100),l=on.filter(o=>o.nm===String(m.to));if(msg)l.forEach(o=>send(o,{t:'warn',msg}));return send(c,{t:'asent',n:msg?l.length:0})}
+ if(m.t=='aact'){const nm=String(m.to),act=String(m.act);if(!['mute','unmute','stands','money','scare'].includes(act))return;const l=on.filter(o=>o.nm===nm);
+  if(l.length){if(act=='mute')muted.add(nm);if(act=='unmute')muted.delete(nm);l.forEach(o=>send(o,{t:'acmd',act}))}return send(c,{t:'asent',n:l.length})}
+ send(c,{t:'alist',list:on.map(o=>o.nm).slice(0,60)})}
 function onMsg(c,txt){let m;try{m=JSON.parse(txt)}catch(e){return}if(!m)return;const t=m.t;
+ if(t=='alogin'||t=='alist'||t=='awarn'||t=='aact')return onAdmin(c,m);
  if(t=='name'){const nm=String(m.nm||'').trim().slice(0,20),tok=String(m.tok||'').slice(0,40);send(c,{t:nm&&tok&&!taken(nm,tok)?'nameok':'namedup'});return}
  if(t=='claim'){const nm=String(m.nm||'').trim().slice(0,20),tok=String(m.tok||'').slice(0,40);send(c,{t:nm&&tok&&claim(nm,tok)?'nameok':'namedup'});return}
  if(t=='release'){const k=String(m.nm||'').trim().slice(0,20).toLowerCase(),tok=String(m.tok||'').slice(0,40),o=names.get(k);if(o&&(typeof o=='string'?o:o.t)===tok){names.delete(k);saveNames()}return}
@@ -26,7 +41,7 @@ function onMsg(c,txt){let m;try{m=JSON.parse(txt)}catch(e){return}if(!m)return;c
   c.wid=nid++;c.ap=pick(m,AP);const list=[];world.forEach(o=>list.push(Object.assign({id:o.wid,nm:o.nm},o.ap)));
   send(c,{t:'oready',id:c.wid,list});world.forEach(o=>send(o,Object.assign({t:'ojoin',id:c.wid,nm:c.nm},c.ap)));world.set(c.wid,c);return}
  if(t=='ost'||t=='ofx'){if(!c.wid)return;const out=Object.assign({t,id:c.wid},pick(m,NUM));world.forEach(o=>{if(o!==c)send(o,out)});return}
- if(t=='ochat'){if(!c.wid||Date.now()-(c.lc||0)<700)return;const msg=String(m.msg||'').trim().slice(0,60);if(!msg)return;c.lc=Date.now();world.forEach(o=>send(o,{t:'ochat',nm:c.nm,msg}));return}
+ if(t=='ochat'){if(!c.wid||Date.now()-(c.lc||0)<700)return;const msg=String(m.msg||'').trim().slice(0,60);if(!msg)return;c.lc=Date.now();if(muted.has(c.nm))return send(c,{t:'ochat',nm:'시스템',msg:'채팅이 금지된 상태예요'});world.forEach(o=>send(o,{t:'ochat',nm:c.nm,msg}));return}
  if(t=='ohit'||t=='oko'){if(!c.wid)return;const o=world.get(m.to|0);if(o)send(o,Object.assign({t,from:c.wid},pick(m,NUM)));return}
  if(t=='rand'){if(c.room||c.wid||waitQ===c)return;if(!ident(c,m))return;
   if(waitQ&&!waitQ.dead&&waitQ!==c){const a=waitQ;waitQ=null;const code='#'+crypto.randomBytes(3).toString('hex');a.room=c.room=code;rooms.set(code,[a,c]);[a,c].forEach((p,i)=>send(p,{t:'ready',opp:[a,c][1-i].nm,hp:100,side:i}))}

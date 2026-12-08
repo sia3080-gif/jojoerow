@@ -24,13 +24,16 @@ function onAdmin(c,m){if(m.t=='alogin'){const real=process.env.ADMIN_PASSWORD;
   if(fails>=10)return send(c,{t:'ano',why:'시도가 너무 많아요. 1분 뒤에 다시'});
   if(!crypto.timingSafeEqual(hash(m.pw),hash(real))){fails++;return send(c,{t:'ano',why:'비밀번호가 틀렸어요'})}c.admin=true}
  if(!c.admin)return;
- const on=[...all].filter(o=>o!==c&&o.nm&&(o.wid||o.room));
- if(m.t=='awarn'){const msg=String(m.msg||'').trim().slice(0,100),l=on.filter(o=>o.nm===String(m.to));if(msg)l.forEach(o=>send(o,{t:'warn',msg}));return send(c,{t:'asent',n:msg?l.length:0})}
- if(m.t=='aact'){const nm=String(m.to),act=String(m.act);if(!['mute','unmute','stands','money','scare'].includes(act))return;const l=on.filter(o=>o.nm===nm);
+ // 대상: 게임을 켜둔 모든 사람(상시 연결 pn), 예전 화면은 오픈월드·배틀 연결로
+ const live=[...all].filter(o=>o!==c&&!o.dead),inGame=o=>(o.wid||o.room)&&o.nm;
+ const find=nm=>{if(!nm)return[];const p=live.filter(o=>o.pn===nm);return p.length?p:live.filter(o=>inGame(o)&&o.nm===nm)};
+ if(m.t=='awarn'){const msg=String(m.msg||'').trim().slice(0,100),l=find(String(m.to||''));if(msg)l.forEach(o=>send(o,{t:'warn',msg}));return send(c,{t:'asent',n:msg?l.length:0})}
+ if(m.t=='aact'){const nm=String(m.to||''),act=String(m.act);if(!['mute','unmute','stands','money','scare'].includes(act))return;const l=find(nm);
   if(l.length){if(act=='mute')muted.add(nm);if(act=='unmute')muted.delete(nm);l.forEach(o=>send(o,{t:'acmd',act}))}return send(c,{t:'asent',n:l.length})}
- send(c,{t:'alist',list:on.map(o=>o.nm).slice(0,60)})}
+ send(c,{t:'alist',list:[...new Set(live.map(o=>o.pn||(inGame(o)?o.nm:'')).filter(Boolean))].slice(0,60)})}
 function onMsg(c,txt){let m;try{m=JSON.parse(txt)}catch(e){return}if(!m)return;const t=m.t;
  if(t=='alogin'||t=='alist'||t=='awarn'||t=='aact')return onAdmin(c,m);
+ if(t=='hello'){const nm=String(m.nm||'').trim().slice(0,20),tok=String(m.tok||'').slice(0,40);c.pn=nm&&tok&&claim(nm,tok)?nm:'';return}
  if(t=='name'){const nm=String(m.nm||'').trim().slice(0,20),tok=String(m.tok||'').slice(0,40);send(c,{t:nm&&tok&&!taken(nm,tok)?'nameok':'namedup'});return}
  if(t=='claim'){const nm=String(m.nm||'').trim().slice(0,20),tok=String(m.tok||'').slice(0,40);send(c,{t:nm&&tok&&claim(nm,tok)?'nameok':'namedup'});return}
  if(t=='release'){const k=String(m.nm||'').trim().slice(0,20).toLowerCase(),tok=String(m.tok||'').slice(0,40),o=names.get(k);if(o&&(typeof o=='string'?o:o.t)===tok){names.delete(k);saveNames()}return}

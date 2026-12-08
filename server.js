@@ -26,6 +26,7 @@ function onMsg(c,txt){let m;try{m=JSON.parse(txt)}catch(e){return}if(!m)return;c
   c.wid=nid++;c.ap=pick(m,AP);const list=[];world.forEach(o=>list.push(Object.assign({id:o.wid,nm:o.nm},o.ap)));
   send(c,{t:'oready',id:c.wid,list});world.forEach(o=>send(o,Object.assign({t:'ojoin',id:c.wid,nm:c.nm},c.ap)));world.set(c.wid,c);return}
  if(t=='ost'||t=='ofx'){if(!c.wid)return;const out=Object.assign({t,id:c.wid},pick(m,NUM));world.forEach(o=>{if(o!==c)send(o,out)});return}
+ if(t=='ochat'){if(!c.wid||Date.now()-(c.lc||0)<700)return;const msg=String(m.msg||'').trim().slice(0,60);if(!msg)return;c.lc=Date.now();world.forEach(o=>send(o,{t:'ochat',nm:c.nm,msg}));return}
  if(t=='ohit'||t=='oko'){if(!c.wid)return;const o=world.get(m.to|0);if(o)send(o,Object.assign({t,from:c.wid},pick(m,NUM)));return}
  if(t=='rand'){if(c.room||c.wid||waitQ===c)return;if(!ident(c,m))return;
   if(waitQ&&!waitQ.dead&&waitQ!==c){const a=waitQ;waitQ=null;const code='#'+crypto.randomBytes(3).toString('hex');a.room=c.room=code;rooms.set(code,[a,c]);[a,c].forEach((p,i)=>send(p,{t:'ready',opp:[a,c][1-i].nm,hp:100,side:i}))}

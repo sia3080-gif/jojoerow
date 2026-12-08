@@ -1,6 +1,6 @@
 // 죠죠: 이터널 애로우 서버 (설치할 패키지 없음) — 이름 중복 확인 / 친구·랜덤 배틀 / 오픈월드
 const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
-const srv=http.createServer((q,r)=>{const u=q.url.split('?')[0];if(u!='/'&&u!='/index.html'){r.writeHead(404);return r.end('not found')}
+const srv=http.createServer((q,r)=>{const u=q.url.split('?')[0];if(u=='/version'){r.writeHead(200,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'});return r.end('server v3')}if(u!='/'&&u!='/index.html'){r.writeHead(404);return r.end('not found')}
  fs.readFile(path.join(__dirname,'index.html'),(e,d)=>{if(e){r.writeHead(500);return r.end('index.html 파일이 없습니다')}r.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'});r.end(d)})});
 const rooms=new Map(),roomPw=new Map(),all=new Set(),world=new Map();let waitQ=null,nid=1;
 const NF=path.join(__dirname,'names.json');let names=new Map();try{names=new Map(Object.entries(JSON.parse(fs.readFileSync(NF,'utf8'))))}catch(e){}
@@ -30,10 +30,10 @@ function onAdmin(c,m){if(m.t=='alogin'){const real=process.env.ADMIN_PASSWORD;
  if(m.t=='awarn'){const msg=String(m.msg||'').trim().slice(0,100),l=find(String(m.to||''));if(msg)l.forEach(o=>send(o,{t:'warn',msg}));return send(c,{t:'asent',n:msg?l.length:0})}
  if(m.t=='aact'){const nm=String(m.to||''),act=String(m.act);if(!['mute','unmute','stands','money','scare'].includes(act))return;const l=find(nm);
   if(l.length){if(act=='mute')muted.add(nm);if(act=='unmute')muted.delete(nm);l.forEach(o=>send(o,{t:'acmd',act}))}return send(c,{t:'asent',n:l.length})}
- send(c,{t:'alist',list:[...new Set(live.map(o=>o.pn||(inGame(o)?o.nm:'')).filter(Boolean))].slice(0,60)})}
+ send(c,{t:'alist',v:3,conns:live.length,anon:live.filter(o=>!o.pn&&!inGame(o)).length,list:[...new Set(live.map(o=>o.pn||(inGame(o)?o.nm:'')).filter(Boolean))].slice(0,60)})}
 function onMsg(c,txt){let m;try{m=JSON.parse(txt)}catch(e){return}if(!m)return;const t=m.t;
  if(t=='alogin'||t=='alist'||t=='awarn'||t=='aact')return onAdmin(c,m);
- if(t=='hello'){const nm=String(m.nm||'').trim().slice(0,20),tok=String(m.tok||'').slice(0,40);c.pn=nm&&tok&&claim(nm,tok)?nm:'';return}
+ if(t=='hello'){const nm=String(m.nm||'').trim().slice(0,20),tok=String(m.tok||'').slice(0,40);c.pn=nm&&tok?(claim(nm,tok)?nm:nm+' (이름중복)'):'';return}
  if(t=='name'){const nm=String(m.nm||'').trim().slice(0,20),tok=String(m.tok||'').slice(0,40);send(c,{t:nm&&tok&&!taken(nm,tok)?'nameok':'namedup'});return}
  if(t=='claim'){const nm=String(m.nm||'').trim().slice(0,20),tok=String(m.tok||'').slice(0,40);send(c,{t:nm&&tok&&claim(nm,tok)?'nameok':'namedup'});return}
  if(t=='release'){const k=String(m.nm||'').trim().slice(0,20).toLowerCase(),tok=String(m.tok||'').slice(0,40),o=names.get(k);if(o&&(typeof o=='string'?o:o.t)===tok){names.delete(k);saveNames()}return}

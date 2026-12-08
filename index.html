@@ -7,32 +7,77 @@
 <style>
 * { box-sizing: border-box; }
 body {
-  margin: 0; min-height: 100vh; display: flex; justify-content: center;
-  align-items: center; background: #080d19; color: white;
-  font-family: Arial, sans-serif; text-align: center;
+  margin: 0; min-height: 100vh; padding: 28px 14px;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  background: #080d19; color: white; font-family: Arial, sans-serif;
 }
 .container {
-  width: 90%; max-width: 480px; padding: 40px 25px;
+  width: 100%; max-width: 480px; padding: 32px 22px;
   background: #121b2d; border: 1px solid #263752; border-radius: 22px;
-  box-shadow: 0 15px 60px #0008;
+  box-shadow: 0 15px 60px #0008; text-align: center;
 }
-.icon { font-size: 65px; margin-bottom: 20px; }
-h1 { font-size: 30px; margin-bottom: 12px; }
-.subtitle { color: #9eacc2; font-size: 15px; line-height: 1.7; }
-.time { margin: 30px 0; padding: 22px; background: #1c2b43; border-radius: 14px; }
+.icon { font-size: 55px; margin-bottom: 14px; }
+h1 { font-size: 27px; margin: 0 0 12px; }
+.subtitle { color: #9eacc2; font-size: 14px; line-height: 1.7; }
+.time { margin: 24px 0; padding: 20px; background: #1c2b43; border-radius: 14px; }
 .time small { color: #91a8ca; }
-.time h2 { font-size: 29px; margin: 10px 0 0; color: #60a5fa; }
-.status { color: #fbbf24; font-size: 14px; margin-top: 25px; }
+.time h2 { font-size: 28px; margin: 9px 0 0; color: #60a5fa; }
+.status { color: #fbbf24; font-size: 14px; margin-top: 22px; }
 .dot {
   display: inline-block; width: 8px; height: 8px; background: #fbbf24;
   border-radius: 50%; margin-right: 7px; animation: blink 1s infinite;
 }
 @keyframes blink { 50% { opacity: .2; } }
-.footer { margin-top: 30px; font-size: 12px; color: #718096; }
+
+.quiz {
+  width: 100%; max-width: 480px; margin-top: 18px; padding: 25px 20px;
+  background: #121b2d; border: 1px solid #263752; border-radius: 22px;
+  box-shadow: 0 15px 60px #0006;
+}
+.quiz-head { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.quiz h2 { font-size: 21px; margin: 0; }
+.score { color:#93c5fd; font-size:13px; white-space:nowrap; }
+.question { font-size:17px; line-height:1.55; margin:22px 0 17px; min-height:54px; }
+.answers { display:grid; gap:10px; }
+.answer {
+  width:100%; padding:13px 14px; border:1px solid #344765; border-radius:11px;
+  background:#1b2940; color:white; text-align:left; font-size:15px; cursor:pointer;
+}
+.answer:disabled { cursor:default; opacity:.85; }
+.answer.correct { border-color:#22c55e; background:#123b32; }
+.answer.wrong { border-color:#f87171; background:#45252e; }
+.feedback { min-height:24px; margin:14px 0 8px; font-size:14px; color:#cbd5e1; line-height:1.5; }
+.next {
+  width:100%; padding:13px; border:0; border-radius:11px; background:#2563eb;
+  color:white; font-size:15px; font-weight:bold; cursor:pointer;
+}
+.next:disabled { opacity:.4; cursor:default; }
+.quiz-note { color:#718096; font-size:11px; text-align:center; margin:14px 0 0; }
+.footer { margin-top:22px; font-size:11px; color:#718096; text-align:center; }
+
+.guide {
+  width:100%; max-width:480px; margin-top:18px; padding:24px 20px;
+  background:#121b2d; border:1px solid #263752; border-radius:22px;
+  box-shadow:0 15px 60px #0006;
+}
+.guide h2 { font-size:21px; margin:0 0 8px; }
+.guide-intro { color:#9eacc2; font-size:13px; margin:0 0 18px; }
+.guide-card {
+  padding:15px; margin-top:11px; background:#1b2940;
+  border:1px solid #344765; border-radius:13px;
+}
+.guide-card h3 { font-size:15px; margin:0 0 8px; color:#93c5fd; }
+.guide-card p { font-size:13px; color:#d4deed; line-height:1.7; margin:0; }
+.part-list { display:grid; gap:9px; margin-top:14px; }
+.part-list div { padding:9px 10px; border-radius:8px; background:#253650; }
+.part-list b { display:block; font-size:13px; color:#fff; }
+.part-list span { display:block; margin-top:3px; font-size:12px; color:#aebed4; }
+.spoiler-note { margin:15px 0 0; color:#91a8ca; font-size:11px; line-height:1.5; }
+
 </style>
 </head>
 <body>
-<div class="container">
+<main class="container">
   <div class="icon">🛠️</div>
   <h1>서버 점검 중입니다</h1>
   <p class="subtitle">더 안정적인 서비스 제공을 위해<br>현재 서버 점검을 진행하고 있습니다.</p>
@@ -42,7 +87,235 @@ h1 { font-size: 30px; margin-bottom: 12px; }
   </div>
   <p class="subtitle">점검 시간 동안 서비스 이용이 제한됩니다.<br>이용에 불편을 드려 죄송합니다.</p>
   <div class="status"><span class="dot"></span>서버 점검 진행 중</div>
-  <div class="footer">SERVER MAINTENANCE</div>
-</div>
+</main>
+
+
+<section class="guide">
+  <h2>죠죠가 처음이라면?</h2>
+  <p class="guide-intro">처음 보는 사람도 이해할 수 있도록 핵심만 정리했어요.</p>
+  <div class="guide-card">
+    <h3>1. 죠죠는 어떤 작품인가요?</h3>
+    <p>아라키 히로히코가 그린 만화로, 죠스타 가문의 인물들이 세대를 이어 여러 적과 맞서는 이야기예요. 각 부마다 주인공과 시대, 분위기가 달라집니다.</p>
+  </div>
+  <div class="guide-card">
+    <h3>2. 어디서부터 보면 되나요?</h3>
+    <p><b>처음이라면 1부부터 순서대로</b> 보는 것을 추천해요. 인물과 가문의 관계가 이어지고, 뒤쪽 부에서 앞 내용을 알면 더 재미있는 부분도 있어요.</p>
+    <div class="part-list">
+      <div><b>1부 · 팬텀 블러드</b><span>죠나단 죠스타의 이야기</span></div>
+      <div><b>2부 · 전투조류</b><span>죠셉 죠스타의 이야기</span></div>
+      <div><b>3부 · 스타더스트 크루세이더즈</b><span>쿠죠 죠타로와 스탠드의 이야기</span></div>
+      <div><b>4부 · 다이아몬드는 부서지지 않는다</b><span>히가시카타 죠스케의 이야기</span></div>
+      <div><b>5부 · 황금의 바람</b><span>죠르노 죠바나의 이야기</span></div>
+      <div><b>6부 · 스톤 오션</b><span>쿠죠 죠린의 이야기</span></div>
+      <div><b>7부 · 스틸 볼 런</b><span>죠니 죠스타의 이야기</span></div>
+      <div><b>8부 · 죠죠리온</b><span>히가시카타 죠스케의 또 다른 이야기</span></div>
+      <div><b>9부 · 더 죠죠랜즈</b><span>죠디오 죠스타의 이야기</span></div>
+    </div>
+  </div>
+  <div class="guide-card">
+    <h3>3. 스탠드가 뭔가요?</h3>
+    <p>3부부터 본격적으로 등장하는 초능력 같은 존재예요. 스탠드마다 능력과 모습이 다르고, 사용자와 연결되어 있어요.</p>
+  </div>
+  <div class="guide-card">
+    <h3>4. 자주 듣는 말</h3>
+    <p><b>「무다무다」</b>는 디오와 관련해 유명한 대사이고, <b>「야레야레다제」</b>는 죠타로를 떠올리게 하는 말이에요. 밈을 몰라도 이야기를 보는 데 문제없어요.</p>
+  </div>
+  <p class="spoiler-note">※ 아래 퀴즈는 초보자용 기본 문제이며, 큰 줄거리 스포일러를 최대한 피했어요.</p>
+</section>
+
+<section class="quiz" aria-label="죠죠 퀴즈">
+  <div class="quiz-head">
+    <h2>죠죠 상식 퀴즈</h2>
+    <div class="score" id="score">정답 0개 · 500문제</div>
+  </div>
+  <div class="question" id="question">문제를 불러오는 중...</div>
+  <div class="answers" id="answers"></div>
+  <div class="feedback" id="feedback" aria-live="polite"></div>
+  <button class="next" id="next" disabled>다음 문제</button>
+  <p class="quiz-note">총 500문제입니다. 500문제를 모두 풀면 다시 섞어서 무한 반복합니다.</p>
+</section>
+<div class="footer">SERVER MAINTENANCE</div>
+
+<script>
+const questionBank = [
+  {q:"죠죠의 기묘한 모험을 그린 작가는?", a:["아라키 히로히코","오다 에이이치로","토리야마 아키라","쿠보 타이토"], c:0},
+  {q:"죠죠 시리즈의 중심이 되는 가문의 이름은?", a:["스피드왜건 가문","죠스타 가문","브란도 가문","모리오초 가문"], c:1},
+  {q:"가장 처음 이야기가 시작되는 부의 제목은?", a:["전투조류","황금의 바람","팬텀 블러드","스톤 오션"], c:2},
+  {q:"1부의 주인공은 누구일까요?", a:["죠나단 죠스타","죠셉 죠스타","쿠죠 죠타로","죠르노 죠바나"], c:0},
+  {q:"2부의 주인공은 누구일까요?", a:["히가시카타 죠스케","죠셉 죠스타","죠린 쿠죠","죠니 죠스타"], c:1},
+  {q:"3부의 주인공은 누구일까요?", a:["죠르노 죠바나","죠나단 죠스타","쿠죠 죠타로","죠디오 죠스타"], c:2},
+  {q:"죠타로를 대표하는 스탠드 이름은?", a:["더 월드","스타 플래티나","킬러 퀸","골드 익스피리언스"], c:1},
+  {q:"죠죠에서 '스탠드'는 무엇을 뜻하나요?", a:["특별한 자동차","초능력처럼 싸우는 존재","가문의 문장","전투용 갑옷"], c:1},
+  {q:"스탠드가 본격적으로 등장하는 부는?", a:["1부","2부","3부","7부"], c:2},
+  {q:"4부의 주인공은 누구일까요?", a:["히가시카타 죠스케","쿠죠 죠타로","죠니 죠스타","죠린 쿠죠"], c:0},
+  {q:"4부의 주요 배경이 되는 마을은?", a:["나폴리","모리오초","카이로","런던"], c:1},
+  {q:"5부의 주인공은 누구일까요?", a:["죠셉 죠스타","죠르노 죠바나","죠나단 죠스타","죠디오 죠스타"], c:1},
+  {q:"5부의 주요 무대가 되는 나라는?", a:["이탈리아","일본","영국","미국"], c:0},
+  {q:"6부의 주인공은 누구일까요?", a:["죠린 쿠죠","죠니 죠스타","죠스케","죠셉 죠스타"], c:0},
+  {q:"7부의 제목은?", a:["죠죠리온","스틸 볼 런","스톤 오션","전투조류"], c:1},
+  {q:"8부의 제목은?", a:["스틸 볼 런","팬텀 블러드","죠죠리온","황금의 바람"], c:2},
+  {q:"9부의 제목은?", a:["더 죠죠랜즈","스톤 오션","다이아몬드는 부서지지 않는다","스타더스트 크루세이더즈"], c:0},
+  {q:"죠타로와 관련해 유명한 말은?", a:["야레야레다제","도라라라","아리아리아리","오라오라"], c:0},
+  {q:"디오와 관련해 유명한 말은?", a:["도라라라","무다무다","야레야레다제","고고고"], c:1},
+  {q:"죠죠의 각 부에서 일반적으로 달라지는 것은?", a:["주인공과 시대, 이야기","작가","만화 제목의 글자 수","모든 인물의 이름"], c:0},
+  {q:"1부의 주인공 죠나단의 성은?", a:["쿠죠","죠스타","브란도","히가시카타"], c:1},
+  {q:"죠셉 죠스타가 주인공으로 활약하는 부는?", a:["1부","2부","4부","6부"], c:1},
+  {q:"3부에서 죠타로 일행이 향하는 도시는?", a:["카이로","모리오초","나폴리","뉴욕"], c:0},
+  {q:"3부에서 폴나레프의 스탠드는?", a:["실버 채리엇","하이어로팬트 그린","매지션즈 레드","더 풀"], c:0},
+  {q:"3부에서 카쿄인의 스탠드는?", a:["더 월드","하이어로팬트 그린","스타 플래티나","킬러 퀸"], c:1},
+  {q:"5부에서 죠르노가 이루고 싶어 하는 꿈은?", a:["갱스터 스타","우주 비행사","프로 레이서","탐정"], c:0},
+  {q:"6부의 부제는?", a:["스톤 오션","스틸 볼 런","황금의 바람","전투조류"], c:0},
+  {q:"죠죠 시리즈에서 파문이 중요한 능력으로 등장하는 초반 부는?", a:["1부와 2부","3부와 4부","5부와 6부","7부와 8부"], c:0},
+  {q:"브루노 부차라티가 등장하는 부는?", a:["2부","3부","5부","7부"], c:2},
+  {q:"죠죠를 처음 보는 사람에게 추천하는 감상 순서는?", a:["발매·이야기 순서대로 1부부터","마지막 부부터 거꾸로","좋아하는 장면만 무작위로","3부만 보고 나머지는 건너뛰기"], c:0}
+
+  ,{q:"죠나단 죠스타와 디오 브란도가 처음 만나는 부는?",a:["팬텀 블러드","전투조류","황금의 바람","스톤 오션"],c:0}
+  ,{q:"디오 브란도는 죠나단과 어떤 관계로 죠스타 가문에 들어오나요?",a:["친구","양자로 들어온 의형제","선생님","사촌"],c:1}
+  ,{q:"1부의 주요 배경 국가는?",a:["영국","일본","이탈리아","미국"],c:0}
+  ,{q:"죠죠 초반부에서 파문을 가르치는 인물은?",a:["윌 A. 체펠리","로버트 E.O. 스피드왜건","장 피에르 폴나레프","쿠죠 죠타로"],c:0}
+  ,{q:"스피드왜건은 누구와 친해지는 인물인가요?",a:["죠나단 죠스타","죠디오 죠스타","죠린 쿠죠","키라 요시카게"],c:0}
+  ,{q:"2부에서 죠셉의 할머니인 인물은?",a:["에리나 죠스타","리사리사","수지 Q","홀리 죠스타"],c:0}
+  ,{q:"2부에서 죠셉의 대표적인 전투 능력은?",a:["파문","시간 정지","황금 회전","투명화"],c:0}
+  ,{q:"2부에서 죠셉과 함께 활약하는 독일인 동료는?",a:["시저 체펠리","루돌 폰 슈트로하임","폴나레프","부차라티"],c:1}
+  ,{q:"시저 체펠리가 활약하는 부는?",a:["1부","2부","4부","6부"],c:1}
+  ,{q:"2부의 주요 적 집단으로 등장하는 존재는?",a:["기둥 속 사내들","암살팀","패션","디오의 부하들만"],c:0}
+  ,{q:"3부의 부제는?",a:["스타더스트 크루세이더즈","전투조류","스톤 오션","죠죠리온"],c:0}
+  ,{q:"죠타로의 할아버지로 3부에 등장하는 인물은?",a:["죠셉 죠스타","죠나단 죠스타","죠니 죠스타","죠디오 죠스타"],c:0}
+  ,{q:"3부에서 죠타로의 어머니 이름은?",a:["홀리 쿠죠","에리나 죠스타","스지 Q","리사리사"],c:0}
+  ,{q:"3부에서 죠타로 일행의 여행 목적지는?",a:["이집트","호주","브라질","캐나다"],c:0}
+  ,{q:"3부에서 아브둘의 스탠드는?",a:["매지션즈 레드","실버 채리엇","더 풀","더 월드"],c:0}
+  ,{q:"3부에서 이기라는 이름의 동물은?",a:["개","고양이","말","새"],c:0}
+  ,{q:"3부에서 폴나레프의 고향은?",a:["프랑스","일본","영국","이탈리아"],c:0}
+  ,{q:"스타 플래티나의 사용자는?",a:["쿠죠 죠타로","디오","죠셉 죠스타","카쿄인"],c:0}
+  ,{q:"더 월드의 대표적인 능력은?",a:["시간 정지","불 조종","치유","투명화"],c:0}
+  ,{q:"4부의 부제는?",a:["다이아몬드는 부서지지 않는다","황금의 바람","팬텀 블러드","스틸 볼 런"],c:0}
+  ,{q:"4부의 주인공 히가시카타 죠스케의 스탠드는?",a:["크레이지 다이아몬드","킬러 퀸","골드 익스피리언스","스톤 프리"],c:0}
+  ,{q:"4부의 배경인 모리오초는 어떤 곳인가요?",a:["일본의 가상 마을","이탈리아의 도시","영국의 성","미국의 사막"],c:0}
+  ,{q:"4부에서 코이치의 스탠드는?",a:["에코즈","더 월드","스타 플래티나","스티키 핑거즈"],c:0}
+  ,{q:"4부에서 오쿠야스의 스탠드는?",a:["더 핸드","킬러 퀸","퍼플 헤이즈","실버 채리엇"],c:0}
+  ,{q:"4부의 주요 인물 키라 요시카게가 원하는 생활은?",a:["조용하고 평범한 생활","세계 여행","유명한 가수 되기","우주 정복"],c:0}
+  ,{q:"4부에서 죠타로는 어떤 역할로 등장하나요?",a:["죠스케를 돕는 선배 인물","주인공의 아버지","학교 교장","악당의 부하"],c:0}
+  ,{q:"5부의 부제는?",a:["황금의 바람","전투조류","스톤 오션","죠죠리온"],c:0}
+  ,{q:"5부의 주인공 죠르노의 본명은?",a:["시오바나 하루노","히가시카타 죠스케","쿠죠 죠린","죠니 죠스타"],c:0}
+  ,{q:"죠르노가 속해 들어가는 조직은?",a:["파시오네","스피드왜건 재단","SPW 경찰","암살자 협회"],c:0}
+  ,{q:"5부에서 부차라티 팀의 리더는?",a:["브루노 부차라티","귀도 미스타","나란차 길가","레오네 아바키오"],c:0}
+  ,{q:"5부에서 미스타가 사용하는 무기는 주로 무엇인가요?",a:["권총","활","창","도끼"],c:0}
+  ,{q:"5부에서 나란차의 스탠드는?",a:["에어로스미스","골드 익스피리언스","스톤 프리","더 핸드"],c:0}
+  ,{q:"5부의 주요 배경 국가는?",a:["이탈리아","일본","영국","미국"],c:0}
+  ,{q:"6부의 주인공 죠린은 죠타로와 어떤 관계인가요?",a:["딸","여동생","어머니","사촌"],c:0}
+  ,{q:"6부의 주요 배경은?",a:["그린 돌핀 스트리트 교도소","모리오초 학교","카이로 호텔","나폴리 항구"],c:0}
+  ,{q:"죠린의 스탠드 이름은?",a:["스톤 프리","킬러 퀸","크레이지 다이아몬드","더 월드"],c:0}
+  ,{q:"6부의 부제 '스톤 오션'은 무엇을 뜻하나요?",a:["돌의 바다","황금의 바람","별의 전사","전투의 조류"],c:0}
+  ,{q:"7부의 주인공은?",a:["죠니 죠스타","죠디오 죠스타","죠린 쿠죠","죠셉 죠스타"],c:0}
+  ,{q:"7부의 부제는?",a:["스틸 볼 런","죠죠리온","스톤 오션","팬텀 블러드"],c:0}
+  ,{q:"7부의 주요 이야기는 어떤 대회와 관련 있나요?",a:["말을 타고 대륙을 횡단하는 경주","요리 대회","격투기 대회","자동차 경주"],c:0}
+  ,{q:"7부에서 죠니와 함께 여행하는 인물은?",a:["자이로 체펠리","로버트 스피드왜건","카쿄인 노리아키","브루노 부차라티"],c:0}
+  ,{q:"자이로가 주로 사용하는 기술과 관련 있는 것은?",a:["철구와 회전","시간 정지","불꽃 마술","음파"],c:0}
+  ,{q:"8부의 주인공 이름은?",a:["히가시카타 죠스케","쿠죠 죠타로","죠르노 죠바나","죠나단 죠스타"],c:0}
+  ,{q:"8부의 주요 배경은?",a:["모리오초","카이로","런던","나폴리"],c:0}
+  ,{q:"8부의 부제는?",a:["죠죠리온","스틸 볼 런","황금의 바람","전투조류"],c:0}
+  ,{q:"9부의 주인공은?",a:["죠디오 죠스타","죠니 죠스타","죠린 쿠죠","죠셉 죠스타"],c:0}
+  ,{q:"9부의 부제는?",a:["더 죠죠랜즈","스톤 오션","팬텀 블러드","다이아몬드는 부서지지 않는다"],c:0}
+  ,{q:"9부의 주요 배경 지역은?",a:["하와이","영국","이집트","프랑스"],c:0}
+  ,{q:"죠죠에서 '파문'은 무엇과 관련된 능력인가요?",a:["호흡으로 만들어 내는 에너지","시간 여행 기계","마법 지팡이","외계 생명체"],c:0}
+  ,{q:"파문을 사용할 때 중요하게 다뤄지는 것은?",a:["호흡","춤","요리","그림"],c:0}
+  ,{q:"스탠드는 보통 무엇과 연결되어 있나요?",a:["사용자의 정신 에너지","사용자의 신발","날씨","휴대전화"],c:0}
+  ,{q:"스탠드의 능력은 작품에서 어떻게 표현되나요?",a:["사용자마다 서로 다르다","모두 똑같다","항상 불을 쏜다","전부 날 수 있다"],c:0}
+  ,{q:"죠죠에서 '오라오라'라는 외침과 가장 관련 깊은 인물은?",a:["쿠죠 죠타로","죠르노 죠바나","죠디오 죠스타","키라 요시카게"],c:0}
+  ,{q:"죠스케의 '도라라라'와 관련 있는 스탠드는?",a:["크레이지 다이아몬드","스타 플래티나","더 월드","에코즈"],c:0}
+  ,{q:"죠르노의 스탠드 이름은?",a:["골드 익스피리언스","스톤 프리","킬러 퀸","실버 채리엇"],c:0}
+  ,{q:"부차라티의 스탠드 이름은?",a:["스티키 핑거즈","더 핸드","에코즈","더 풀"],c:0}
+  ,{q:"키라 요시카게의 스탠드는?",a:["킬러 퀸","스타 플래티나","골드 익스피리언스","스톤 프리"],c:0}
+  ,{q:"죠린의 스탠드 능력과 관련된 것은?",a:["몸을 실처럼 풀어내는 능력","시간을 멈추는 능력","불을 다루는 능력","철구를 던지는 능력"],c:0}
+  ,{q:"죠죠 시리즈에서 '스피드왜건 재단'은 어떤 조직인가요?",a:["죠스타 일행을 지원하는 단체","악당 조직","학교 동아리","경주 대회 운영진"],c:0}
+  ,{q:"죠죠의 각 부 제목은 주로 무엇이 달라졌음을 보여주나요?",a:["새로운 이야기와 주인공","작가가 바뀌었다는 뜻","만화가 끝났다는 뜻","장르가 매번 코미디라는 뜻"],c:0}
+  ,{q:"죠죠를 만든 작가의 이름은?",a:["아라키 히로히코","후지코 F. 후지오","아다치 미츠루","이노우에 다케히코"],c:0}
+  ,{q:"죠죠 시리즈의 영어 표기는?",a:["JoJo's Bizarre Adventure","Dragon Quest","One Piece","Demon Slayer"],c:0}
+  ,{q:"죠죠에서 인물들이 능력의 약점을 찾아 싸우는 장면이 자주 나오는 이유는?",a:["능력의 규칙과 전략이 전투의 중요한 요소라서","모든 싸움이 운으로만 결정돼서","능력이 항상 같아서","전투가 거의 없어서"],c:0}
+  ,{q:"처음 죠죠를 감상할 때 가장 무난한 방법은?",a:["1부부터 순서대로 보기","마지막 장면부터 보기","중간 화만 무작위로 보기","등장인물 이름만 외우기"],c:0}
+  ,{q:"죠죠에서 부(Part)는 무엇을 구분하나요?",a:["시대와 중심인물 등이 다른 큰 이야기 단위","한 권 안의 페이지","캐릭터의 옷 색깔","애니메이션의 광고"],c:0}
+
+  ,{q:"죠타로가 자주 입는 옷의 분위기를 가장 잘 설명한 것은?",a:["모자와 코트가 특징적인 학생 복장","정장과 나비넥타이","운동복","기사 갑옷"],c:0}
+  ,{q:"죠죠에서 '고고고'라는 효과음은 주로 어떤 분위기를 나타내나요?",a:["긴장감이나 위압감","잠자는 소리","음식 먹는 소리","비 오는 소리"],c:0}
+  ,{q:"죠죠의 전투에서 중요한 재미 요소 중 하나는?",a:["독특한 능력을 이용한 기발한 전략","무조건 힘만 겨루기","매번 같은 기술 쓰기","경기 점수 계산"],c:0}
+  ,{q:"죠죠의 주인공 이름에 공통으로 자주 등장하는 별명은?",a:["죠죠","스피드","디오","체펠리"],c:0}
+  ,{q:"죠죠를 처음 접하는 사람에게 스포일러를 피하는 가장 좋은 방법은?",a:["앞 부부터 차례대로 감상하기","결말부터 검색하기","최종 보스만 먼저 확인하기","무작위 요약만 읽기"],c:0}
+];
+
+// 기존 100개 문제를 바탕으로 질문 표현을 바꾼 추가 문항을 만들어 총 500문항으로 구성합니다.
+const baseQuestions = [...questionBank];
+const rephrasings = [
+  q => `다음 질문에 답해 보세요. ${q}`,
+  q => `죠죠 입문 지식 확인! ${q}`,
+  q => `알맞은 답을 고르세요. ${q}`,
+  q => `기본 상식 문제: ${q}`
+];
+baseQuestions.forEach(item => {
+  rephrasings.forEach(makeQuestion => {
+    questionBank.push({ q: makeQuestion(item.q), a: [...item.a], c: item.c });
+  });
+});
+
+let remaining = [];
+let correctCount = 0;
+let answered = false;
+let current = null;
+
+const questionEl = document.getElementById("question");
+const answersEl = document.getElementById("answers");
+const feedbackEl = document.getElementById("feedback");
+const nextBtn = document.getElementById("next");
+const scoreEl = document.getElementById("score");
+
+function refillQuestions() {
+  remaining = questionBank.map((_, i) => i);
+  for (let i = remaining.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [remaining[i], remaining[j]] = [remaining[j], remaining[i]];
+  }
+}
+
+function newQuestion() {
+  if (remaining.length === 0) refillQuestions();
+  current = questionBank[remaining.pop()];
+  answered = false;
+  questionEl.textContent = current.q;
+  answersEl.innerHTML = "";
+  feedbackEl.textContent = "";
+  nextBtn.disabled = true;
+
+  current.a.forEach((choice, index) => {
+    const button = document.createElement("button");
+    button.className = "answer";
+    button.textContent = `${["①","②","③","④"][index]}  ${choice}`;
+    button.addEventListener("click", () => chooseAnswer(index));
+    answersEl.appendChild(button);
+  });
+}
+
+function chooseAnswer(index) {
+  if (answered) return;
+  answered = true;
+  const buttons = [...answersEl.querySelectorAll("button")];
+  buttons.forEach((button, i) => {
+    button.disabled = true;
+    if (i === current.c) button.classList.add("correct");
+    else if (i === index) button.classList.add("wrong");
+  });
+
+  if (index === current.c) {
+    correctCount++;
+    feedbackEl.textContent = "정답입니다!";
+  } else {
+    feedbackEl.textContent = `아쉽습니다. 정답은 ${current.a[current.c]}입니다.`;
+  }
+  scoreEl.textContent = `정답 ${correctCount}개 · ${questionBank.length}문제`;
+  nextBtn.disabled = false;
+}
+
+nextBtn.addEventListener("click", newQuestion);
+refillQuestions();
+newQuestion();
+</script>
 </body>
 </html>

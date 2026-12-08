@@ -43,7 +43,7 @@ function onMsg(c,txt){let m;try{m=JSON.parse(txt)}catch(e){return}if(!m)return;c
   world.forEach(o=>{if(o.nm==c.nm){send(o,{t:'dc'});leaveWorld(o)}});if(world.size>=24){send(c,{t:'full'});return}
   c.wid=nid++;c.ap=pick(m,AP);const list=[];world.forEach(o=>list.push(Object.assign({id:o.wid,nm:o.nm},o.ap)));
   send(c,{t:'oready',id:c.wid,list});world.forEach(o=>send(o,Object.assign({t:'ojoin',id:c.wid,nm:c.nm},c.ap)));world.set(c.wid,c);return}
- if(t=='ost'||t=='ofx'){if(!c.wid)return;const out=Object.assign({t,id:c.wid},pick(m,NUM));world.forEach(o=>{if(o!==c)send(o,out)});return}
+ if(t=='ost'||t=='ofx'){if(!c.wid)return;if(t=='ofx'&&m.k==88){const n=Date.now();if(n-(c.le||0)<800||!(m.e>=0&&m.e<64))return;c.le=n}const out=Object.assign({t,id:c.wid},pick(m,NUM));world.forEach(o=>{if(o!==c)send(o,out)});return}
  if(t=='ochat'){if(!c.wid||Date.now()-(c.lc||0)<700)return;const msg=String(m.msg||'').trim().slice(0,60);if(!msg)return;c.lc=Date.now();if(muted.has(c.nm))return send(c,{t:'ochat',nm:'시스템',msg:'채팅이 금지된 상태예요'});world.forEach(o=>send(o,{t:'ochat',nm:c.nm,msg}));return}
  if(t=='ohit'||t=='oko'){if(!c.wid)return;const o=world.get(m.to|0);if(o)send(o,Object.assign({t,from:c.wid},pick(m,NUM)));return}
  if(t=='rand'){if(c.room||c.wid||waitQ===c)return;if(!ident(c,m))return;

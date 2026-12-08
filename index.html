@@ -2355,7 +2355,7 @@ const mkIt=(k,t)=>{const b=document.createElement('button');b.className='jj-btn'
 const SHI={rk:mkIt('rk','🍎 로카카 열매'),ar:mkIt('ar','🏹 스탠드 화살'),both:mkIt('both','🍎+🏹 같이 쓰기'),rq:mkIt('rq','🔱 레퀴엠 화살')};
 function shUse(k){if(G.ph!='play'||D)return;if(k=='both'){if(SH.rk<1||SH.ar<1)return;SH.rk--;SH.ro=1;shSave();k='ar'}
  if(k=='rk'){if(SH.rk<1)return;SH.rk--;SH.ro=1;shSave();G.flash=.6;G.pop={s:'로카카 열매를 먹었다! 이제 화살을 찌를 수 있다',t:100};try{efx('ring',P.x,P.y-14,{c:'#7dffa0'});efx('txt',P.x,P.y-50,{s:'몸이 달아오른다…',c:'#7dffa0',z:10})}catch(x){}}
- else if(k=='rq'){if((SH.rq||0)<1)return;if(!SH.ro){G.pop={s:'먼저 로카카 열매를 먹어야 해!',t:80};return}const bi=btIdx(G.st);if(bi<0||G.st.rq){G.pop={s:'이미 레퀴엠이거나 진화할 수 없는 스탠드다!',t:80};return}
+ else if(k=='rq'){if((SH.rq||0)<1)return;const bi=btIdx(G.st);if(bi<0||G.st.rq){G.pop={s:'이미 레퀴엠이거나 진화할 수 없는 스탠드다!',t:80};return}
   SH.rq--;SH.ro=0;shAdd(bi,1);shSave();const ns=btStOf(bi,1);G.own=[ns];G.st=ns;G.si=0;if(!ns.kc)ns.kc=ns.sk.map(()=>0);shEquip([bi,1]);try{saveGame()}catch(x){}G.flash=1;G.shake=14;
   try{efx('burst',P.x,P.y-14,{rot:0});efx('lines',P.x,P.y-14,{rot:.3});efx('txt',P.x,P.y-48,{s:'푹!',c:'#ff4a6a',z:14})}catch(x){}G.pop={s:'「'+ns.n+'」로 진화했다!',t:170}}
  else{if(SH.ar<1)return;if(!SH.ro){G.pop={s:'먼저 로카카 열매를 먹어야 해!',t:80};return}
@@ -2385,9 +2385,9 @@ function acctInit(){let a=acctName();
  btn.onclick=go;inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key=='Enter')go()});try{const d0=JSON.parse(localStorage.getItem(SKEY)||'null');if(d0&&d0.nm)inp.value=d0.nm}catch(e){}setTimeout(()=>inp.focus(),50)}
 acctInit();
 // ===== 시간 능력: 시간정지(더 월드·스타 플래티나만) / 진짜 되감기 / 색상 반전 =====
-const TWN=['더 월드','스타 플래티나'],isTW=n=>TWN.includes(n);
-const twDur=n=>n=='스타 플래티나'?240:300+(Math.random()*241|0);
-const twCd=n=>n=='스타 플래티나'?600:1200;
+const TWN=['더 월드','스타 플래티나'],isTW=n=>TWN.includes(String(n||'').replace(/\s*레퀴엠.*$/,''));const twBase=n=>String(n||'').replace(/\s*레퀴엠.*$/,'');
+const twDur=n=>twBase(n)=='스타 플래티나'?240:300+(Math.random()*241|0);
+const twCd=n=>twBase(n)=='스타 플래티나'?600:1200;
 BKIND.rew='r';KIND.rew='aura';SKT_N.rew='시간 되감기';
 const HIST=[];let HF=0,HPH='',HCH=-1,CVS=null,INVON=false;
 function histMe(){return G.ph=='battle'&&BT?BT.me:G.ph=='open'&&OW?OW.me:G.ph=='play'?P:null}
@@ -2420,6 +2420,11 @@ function drawSB(b,t){const x=Math.round(b.x),y=Math.round(b.y);g.fillStyle='#000
  g.fillStyle='#c0392b';g.beginPath();g.arc(0,-20,6.5,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(0,-20,4.2,0,7);g.fill();g.fillStyle='#c0392b';g.beginPath();g.arc(0,-20,2,0,7);g.fill();
  g.restore()}
 const drawH=draw;draw=function(){drawH();try{if(window.JZ)JZ.style.pointerEvents=(mobOn&&(G.ph=='play'||G.ph=='battle'||G.ph=='open'||G.ph=='race')&&!D&&!window.ASKOPEN)?'auto':'none';if(G.ph=='battle'||G.ph=='open')smBtn2()}catch(e){}};
+// ===== 홈화면 왼쪽 위: 티어표 보기 링크 =====
+const TIERA=document.createElement('a');TIERA.textContent='티어표 보기';TIERA.href='https://aureolin-anchor-gamma.vercel.app';TIERA.target='_blank';TIERA.rel='noopener';
+TIERA.style.cssText='position:fixed;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));z-index:50;display:none;padding:8px 14px;border:3px solid #000;border-radius:10px;background:linear-gradient(#ffe27a,#d89a1a);color:#111;font:900 14px sans-serif;text-decoration:none;box-shadow:0 2px 0 #000';
+document.body.appendChild(TIERA);
+const drawTA=draw;draw=function(){drawTA();try{const on=G.ph=='title'&&!HUB&&!window.ASKOPEN;TIERA.style.display=on?'block':'none'}catch(e){}};
 // ===== 타이틀 메뉴 터치/클릭 =====
 c.addEventListener('pointerdown',e=>{if(window.ASKOPEN||HUB)return;if(!(G.ph=='title'||G.ph=='online'||G.ph=='set'))return;const r=c.getBoundingClientRect(),lx=(e.clientX-r.left)/r.width*VW,ly=(e.clientY-r.top)/r.height*VH,n=tmItems().length;if(Math.abs(lx-VW/2)>80)return;
  for(let i=0;i<n;i++){const y=(n>6?104:n>4?106:112)+i*(n>6?12:n>4?13:15);if(ly>=y-8&&ly<y+7){e.preventDefault();tmi=i;tmGo(i);return}}});

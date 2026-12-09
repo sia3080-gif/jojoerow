@@ -2124,6 +2124,7 @@ function owStart(){if(!/^https?:$/.test(location.protocol)){askBox('오픈월드
   else if(t=='ost'){const p=O.ps.get(d.id);if(!p)return;const nx=btNum(d.x,0,OWS,p.tx),ny=btNum(d.y,0,OWS,p.ty);if(!p.seen){p.x=nx;p.y=ny;p.seen=1}p.tx=nx;p.ty=ny;p.f=d.f<0?-1:1;p.hp=btNum(d.hp,0,100,p.hp);p.at=d.at|0;p.e=d.e|0;p.hid=d.v==1;p.kl=btNum(d.k,0,999999,p.kl||0);
    if(typeof d.s=='number'&&(d.s!==p.si||(d.q|0)!==p.sq)){p.si=d.s;p.sq=d.q|0;try{p.st=d.s>=0?btStOf(d.s,p.sq):null}catch(e){p.st=null}}}
   else if(t=='okl')O.kills=btNum(d.k,0,999999,O.kills);
+  else if(t=='ofx'&&d.k==99)tuHear(d);
   else if(t=='ofx'&&d.k==88)emHear(d);
   else if(t=='ofx'&&d.k==77){rewSelf(btNum(d.r,1,60,6));O.pop={s:'시간이 되감겼다!',t:60}}
  else if(t=='ofx'){const p=O.ps.get(d.id),c=(p&&p.st&&p.st.pc)||'#ff8a8a',x=btNum(d.x,-40,OWS+40,0),y=btNum(d.y,-40,OWS+40,0),f=d.f<0?-1:1;
@@ -2161,7 +2162,7 @@ function owTick(k){const O=OW;if(!O)return;G.t+=k;const m=O.me,S=O.S,pa=pA,pb=pB
  if(m.fl>0)m.fl-=k;if(O.shk>0)O.shk-=k;if(O.inv>0)O.inv-=k;if(O.bf>0)O.bf-=k;if(O.ts>0)O.ts-=k;if(O.tsv>0)O.tsv-=k;if(O.me.rush>0)O.me.rush-=k;if(O.me.slw>0)O.me.slw-=k;if(O.me.pz>0){O.me.pz-=k;O.me.hp=Math.max(1,O.me.hp-.08*k)}if(O.sh>0)O.sh-=k;if(O.pop){O.pop.t-=k;if(O.pop.t<=0)O.pop=null}
  O.fx=O.fx.filter(f=>(f.t-=k)>0);O.kc=O.kc.map(v=>v-k);m.cd-=k;
  O.ps.forEach(p=>{if(p.fl>0)p.fl-=k;const e=Math.min(1,.35*k),ox=p.x,oy=p.y;p.x+=(p.tx-p.x)*e;p.y+=(p.ty-p.y)*e;p.mv=Math.abs(p.x-ox)+Math.abs(p.y-oy)>.15?1:0});
- for(const p of O.pj){if(O.ts>0&&!p.own)continue;p.x+=p.vx*k;p.l-=k;if(p.hm&&p.own){let b=null,bd=1e9;for(const q of owLive()){const dd=Math.hypot(q.x-p.x,q.y-p.y);if(dd<bd){bd=dd;b=q}}if(b)p.y+=Math.max(-.9,Math.min(.9,(b.y-p.y)*.08))*k}if(p.own)for(const q of owLive()){if(p.hd.has(q.id)||Math.abs(p.x-q.x)>8+(p.z||1)*4||Math.abs(p.y-q.y)>12+(p.z||1)*2)continue;owHit(q,p.d,p.vx<0?-1:1,p.k);p.hd.add(q.id);if(!p.pi){p.l=0;break}}}
+ for(const p of O.pj){if(O.ts>0&&!p.own)continue;p.x+=p.vx*k;p.l-=k;if(p.hm&&p.own){let b=null,bd=1e9;for(const q of owLive()){const dd=Math.hypot(q.x-p.x,q.y-p.y);if(dd<bd){bd=dd;b=q}}if(b)p.y+=Math.max(-.9,Math.min(.9,(b.y-p.y)*.08))*k}if(p.own)for(const q of owLive()){if(p.hd.has(q.id)||Math.abs(p.x-q.x)>8+(p.z||1)*4||Math.abs(p.y-q.y)>12+(p.z||1)*2)continue;if(p.tu)p.tu(q);else owHit(q,p.d,p.vx<0?-1:1,p.k);p.hd.add(q.id);if(!p.pi){p.l=0;break}}}
  O.pj=O.pj.filter(p=>p.l>0&&p.x>-9000&&p.x<OWS+9000);
  if(O.sta!='ok'){if(pb)owExit();return}
  const dead=m.hp<=0;m.mv=0;
@@ -2217,6 +2218,7 @@ function __cpy(B){try{let t=null;if(B===BT)t=B.opSt;else{let bd=1e9;for(const p 
  clearTimeout(B.cpTm);B.cpTm=setTimeout(()=>{if(B.S0){B.S=B.S0.S;B.mi=B.S0.mi;B.mq=B.S0.mq;B.kc=B.S.sk.map(()=>0);B.si=0;B.S0=null;try{B.pop={s:'원래 스탠드로 돌아왔다',t:60}}catch(e){}}},20000);
  try{B.pop={s:'스탠드 복제! '+(t.n||''),t:80}}catch(e){}return t}catch(e){return null}}
 function ultOn(){const B=visB();if(!B||B.res||(B.sta&&B.sta!='ok'))return;const S=B.S;if(!S||!S.sk||(B.ug||0)<100)return;const me=B.me;if(me.hp<=0||me.stun>0)return;
+ if(B===OW&&S.n=='터스크 ACT 4'){tuStart(B);return}
  const S2=(isEA(B)&&__cpy(B))||S;let bi=0,bc=-1;S2.sk.forEach((x,i)=>{const d=SKT[x[1]];if(d&&d.cd>bc){bc=d.cd;bi=i}});
  const isB=B===BT;B.kc[bi]=0;B.um=(S.rq||/레퀴엠/.test(S.n||''))?3.6:2.4;G.ulf=1;
  try{if(isB)btSkill(bi);else owSkill(bi)}catch(e){console.error(e)}
@@ -2481,8 +2483,64 @@ function emShop(b,msg){hubSkin(b,1);const eq=emOn();
  EMOS.forEach((m,i)=>{b.querySelector('#ep'+i).onclick=()=>emPlay(i);b.querySelector('#eb'+i).onclick=()=>{if(!emMine().includes(i)){if(SH.c<100){emShop(b,'코인이 부족해요!');return}SH.c-=100;emMine().push(i)}SH.eq=i;shSave();emShop(b,m[0]+' 장착!')}});
  b.querySelector('#ex').onclick=()=>hubShop(b)}
 const hubShopEM=hubShop;hubShop=function(b,msg,ok){hubShopEM(b,msg,ok);const x=document.createElement('button');x.className='jj-btn';x.id='sbem';x.textContent='😎 이모티콘 상점';x.style.cssText='display:block;width:100%;margin-top:8px;padding:12px;font-size:17px';x.onclick=()=>emShop(b);b.appendChild(x)};
-const EMB=document.createElement('button');EMB.style.cssText='position:fixed;right:8px;top:48px;z-index:25;display:none;font:bold 13px sans-serif;padding:8px 12px;border-radius:8px;border:2px solid #ffd34d;background:#1a1038cc;color:#ffd34d';EMB.onclick=()=>emUse(0);document.body.appendChild(EMB);
-const drawEM=draw;draw=function(){drawEM();const io=G.ph=='open'?1:0;if(EMOW&&!io)emStop();EMOW=io;const i=emOn(),on=G.ph=='open'&&OW&&i>=0;EMB.style.display=on?'block':'none';if(on&&EMB.dataset.i!=i){EMB.dataset.i=i;EMB.textContent='😎 '+EMOS[i][0]}};
+
+const drawEM=draw;draw=function(){drawEM();const io=G.ph=='open'?1:0;if(EMOW&&!io)emStop();EMOW=io;const i=emOn(),on=G.ph=='open'&&OW&&i>=0;};
+// ===== 터스크 ACT 4 전용 필살기: 회전 손톱 → (맞으면) 컷신 → 러쉬 (오픈월드) =====
+const TU_CUT=150,TU_HITS=14,TU_GAP=5;
+function tuStart(O){
+ if(O.tu||O.tuv)return;const m=O.me,n0=O.pj.length;
+ owShoot({vx:m.f*7.5,l:55,d:0,z:3,k:0});
+ const pj=O.pj[O.pj.length-1];if(!pj||O.pj.length==n0)return;
+ pj.pi=0;pj.tu=q=>tuNailHit(O,q);O.tu={ph:'nail',pj};
+ m.at=2;m.atT=16;m.cd=24;O.pop={s:'회전 손톱!',t:50};
+ try{sfx.skill('터스크 ACT 4')}catch(e){}
+ efx('txt',m.x,m.y-42,{s:'회전 손톱!',c:'#ffe27a',z:9})}
+function tuNailHit(O,q){
+ if(!O.tu||O.tu.ph!='nail')return;const m=O.me,tot=TU_CUT+TU_HITS*TU_GAP+60;
+ O.tu={ph:'cut',q,t:0,acc:0,n:0};O.tuv={t:0,T:TU_CUT,nm:q.nm||'적',me:1};
+ m.stun=Math.max(m.stun||0,tot);O.inv=Math.max(O.inv||0,tot+30);O.ug=0;q.fl=8;
+ try{sfx.ult()}catch(e){}
+ if(!q.sb&&q.id!=null)owFx({k:99,z:q.id,x:m.x,y:m.y,f:m.f})}
+function tuHear(d){
+ const O=OW;if(!O||O.sta!='ok'||(d.z|0)!==O.id||O.me.hp<=0)return;
+ const p=O.ps.get(d.id),tot=TU_CUT+TU_HITS*TU_GAP+60;
+ O.tuv={t:0,T:TU_CUT,nm:p?p.nm:'적',me:0};O.me.stun=Math.max(O.me.stun||0,tot);
+ try{sfx.ult()}catch(e){}}
+const owTickTU=owTick;owTick=function(k){owTickTU(k);try{tuTick(k)}catch(e){console.error(e)}};
+function tuTick(k){
+ const O=OW;if(!O)return;
+ if(O.tuv){O.tuv.t+=k;if(O.tuv.t>=O.tuv.T)O.tuv=null}
+ const u=O.tu;if(!u)return;const m=O.me,S=O.S;
+ if(O.sta!='ok'||m.hp<=0){O.tu=null;return}
+ if(u.ph=='nail'){if(!O.pj.includes(u.pj)){O.tu=null;O.pop={s:'필살기 취소…',t:50}}return}
+ const q=u.q;if(q.hp<=0||(!q.sb&&!O.ps.has(q.id))){O.tu=null;O.tuv=null;m.stun=0;return}
+ if(u.ph=='cut'){u.t+=k;if(u.t>=TU_CUT){u.ph='rush';u.acc=TU_GAP;m.f=q.x>=m.x?1:-1;
+   efx('txt',m.x,m.y-50,{s:'무한 회전!',c:'#ffe27a',z:12})}return}
+ u.acc+=k;const N=isEA(O)?4:TU_HITS,D=S.dmg*(O.bf>0?1.5:1),c='#ffe27a';
+ while(u.acc>=TU_GAP&&u.n<N){u.acc-=TU_GAP;u.n++;
+  m.f=q.x>=m.x?1:-1;m.x=Math.max(14,Math.min(OWS-14,q.x-m.f*14));m.y=q.y;m.at=2;m.atT=6;
+  const last=u.n>=N,dy=rn_(-26,4),f=m.f*(Math.random()<.5?1:-1);
+  O.fx.push({k:3,x:m.x,y:m.y+dy,f,r:70,c,t:8,T:8});owFx({k:3,x:m.x,y:m.y+dy,f,r:70});
+  efx('swing',m.x+m.f*rn_(-6,34),m.y+rn_(-26,2),{f,c});efx('burst',q.x+rn_(-8,8),q.y+rn_(-26,0),{rot:Math.random()});
+  if(u.n%3==0)owRing(q.x,q.y,18+u.n*2,c);
+  if(last){owHit(q,D*3.6,m.f,7,60);owRing(q.x,q.y,60,'#fff');efx('txt',q.x,q.y-50,{s:'ドドドド',c,z:12});O.shk=Math.max(O.shk||0,10)}
+  else owHit(q,D*.45,m.f,1.2,30)}
+ if(u.n>=N){O.tu=null;m.stun=0;O.inv=Math.max(O.inv||0,40);O.pop={s:'ULTIMATE',t:60}}}
+const drawTU=draw;draw=function(){drawTU();try{tuDraw()}catch(e){}};
+function tuDraw(){
+ const O=OW,v=O&&O.tuv;if(G.ph!='open'||!v)return;
+ const t=v.t,T=v.T,a=Math.min(1,t/10)*Math.min(1,(T-t)/12),bar=Math.min(1,t/14)*24,cx=VW/2,cy=VH/2;
+ g.save();g.globalAlpha=.8*a;R(0,0,VW,VH,'#07050f');
+ g.globalAlpha=.55*a;g.strokeStyle='#ffe27a';g.lineWidth=1;
+ for(let i=0;i<36;i++){const an=i*.1745+t*.012,r0=26+((t*6+i*53)%80),r1=r0+36+(i%5)*16;g.beginPath();g.moveTo(cx+Math.cos(an)*r0,cy+Math.sin(an)*r0*.6);g.lineTo(cx+Math.cos(an)*r1,cy+Math.sin(an)*r1*.6);g.stroke()}
+ g.globalAlpha=a;g.translate(cx,cy);g.rotate(t*.6);
+ const sz=12+t/T*34;g.fillStyle='#ffe27a';g.beginPath();g.moveTo(0,-sz);g.lineTo(sz*.34,0);g.lineTo(0,sz*1.3);g.lineTo(-sz*.34,0);g.closePath();g.fill();
+ g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.moveTo(0,-sz);g.lineTo(sz*.34,0);g.lineTo(0,sz*1.3);g.lineTo(-sz*.34,0);g.closePath();g.stroke();
+ g.restore();g.save();g.globalAlpha=a;R(0,0,VW,bar,'#000');R(0,VH-bar,VW,bar,'#000');
+ T2('터스크 ACT 4',cx,cy-52,'#ffe27a',16);T2('무한 회전',cx,cy+58,'#fff',11);
+ T2(v.me?'VS '+v.nm:v.nm+'의 필살기!',cx,VH-bar-6,'#ffb0b0',8);g.restore()}
+function T2(s,x,y,c,z){T(s,x,y,c,z,'center')}
+
 // ===== 상점 확률표 =====
 function lkRate(b){hubSkin(b,1);const all=LK_T.map(lkFind).filter(Boolean),neu=all.filter(a=>!SH.v.some(v=>v[0]==a[0]&&v[1]==a[1])),pool=neu.length?neu:all,p=(99/pool.length).toFixed(2);
  const row=(n,v)=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 8px;border-bottom:1px solid #fff2"><span>'+n+'</span><span>'+v+'</span></div>';

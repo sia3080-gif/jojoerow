@@ -2524,7 +2524,7 @@ function tuStart(O){
  if(O.tu)return;const m=O.me,D=tuDef(O.S);if(!D)return;const n0=O.pj.length;
  owShoot({vx:m.f*D.sh.vx,l:D.sh.l,d:0,z:D.sh.z,k:0});
  const pj=O.pj[O.pj.length-1];if(!pj||O.pj.length==n0)return;
- pj.pi=0;pj.tu=q=>tuNailHit(O,q);O.tu={ph:'shot',pj,D};
+ if(/^터스크/.test(O.S.n))O.ug=0;pj.pi=0;pj.tu=q=>tuNailHit(O,q);O.tu={ph:'shot',pj,D};
  m.at=2;m.atT=16;m.cd=24;O.pop={s:D.name,t:50};
  try{sfx.skill(O.S.n)}catch(e){}
  efx('txt',m.x,m.y-42,{s:D.name,c:'#ffe27a',z:9})}
@@ -2602,11 +2602,11 @@ function tuDraw(){const O=OW;if(G.ph!='open'||!O||!O.tu||O.tu.ph!='rush')return;
 
 // ===== 킹 크림슨 전용 필살기: 4초간 몸이 빛남 → 그동안 맞으면 발동 → 화면 암전, 공중에 뜬 상대와 거울 속 반대 모습, 대사, 99999 데미지 =====
 const KC_T=330,KC_HIT=235,KC_GLOW=240;
-function kcStart(O){const m=O.me;if(O.kc>0||O.kcs)return;O.kc=KC_GLOW;O.ug=0;m.cd=24;O.pop={s:'킹 크림슨! 4초간 반격 태세',t:70};
+function kcStart(O){const m=O.me;if(O.kcG>0||O.kcs)return;O.kcG=KC_GLOW;O.ug=0;m.cd=24;O.pop={s:'킹 크림슨! 4초간 반격 태세',t:70};
  try{sfx.ult()}catch(e){}tuVoice('キング・クリムゾン',.9,.8);owFx({k:96,z:KC_GLOW})}
 // 맞았을 때 발동 (피해는 받지 않음)
 const owHurtKC=owHurtMe;owHurtMe=function(d,f,k,e,from){const O=OW;
- if(O&&O.sta=='ok'&&O.kc>0&&!O.kcs&&O.me.hp>0&&d>0&&d<5000&&e<200&&from>0){O.kc=0;kcRun(O,from);return}
+ if(O&&O.sta=='ok'&&O.kcG>0&&!O.kcs&&O.me.hp>0&&d>0&&d<5000&&e<200&&from>0){O.kcG=0;kcRun(O,from);return}
  return owHurtKC(d,f,k,e,from)};
 function kcRun(O,from){const m=O.me;O.kcs={t:0,who:from,vic:0,vc:0,done:0};m.stun=Math.max(m.stun||0,KC_T+10);O.inv=Math.max(O.inv||0,KC_T+10);m.fl=6;O.shk=8;
  try{sfx.ult()}catch(e){}owFx({k:99,e:2,z:from})}
@@ -2614,7 +2614,7 @@ function kcVictim(d){const O=OW;if(!O||O.sta!='ok'||(d.z|0)!==O.id||O.me.hp<=0||
  O.kcs={t:0,who:d.id,vic:1,vc:0,done:0};m.stun=Math.max(m.stun||0,KC_T+10);m.gd=0;m.gdb=Math.max(m.gdb||0,KC_T+10);O.inv=Math.max(O.inv||0,KC_T-10)}
 const owTickKC=owTick;owTick=function(k){owTickKC(k);try{kcTick(k)}catch(e){console.error(e)}};
 function kcTick(k){const O=OW;if(!O)return;
- O.ps.forEach(p=>{if(p.kcT>0)p.kcT-=k});if(O.kc>0)O.kc-=k;
+ O.ps.forEach(p=>{if(p.kcT>0)p.kcT-=k});if(O.kcG>0)O.kcG-=k;
  const s=O.kcs;if(!s)return;const m=O.me;if(O.sta!='ok'){O.kcs=null;return}
  s.t+=k;
  if(s.vc<1&&s.t>=30){s.vc=1;tuVoice('これが　お前の未来だ',.9,.7)}
@@ -2625,7 +2625,7 @@ function kcTick(k){const O=OW;if(!O)return;
  if(s.t>=KC_T){O.kcs=null;if(!s.vic){m.stun=0;O.inv=Math.max(O.inv||0,30)}}}
 // 몸이 빛나는 효과 (나·다른 사람 화면 모두)
 const btFxDrawKC=btFxDraw;btFxDraw=function(B,t){btFxDrawKC(B,t);try{if(B===OW){const gl=(x,y,l)=>{const p=.5+.5*Math.sin(t*.5),a=Math.min(1,l/30);g.save();g.globalAlpha=a*(.35+.25*p);g.fillStyle='#ff2a4a';g.beginPath();g.ellipse(x,y-14,13+p*3,20+p*3,0,0,6.3);g.fill();g.globalAlpha=a*(.5+.3*p);g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke();g.globalAlpha=a*.5;g.fillStyle='#fff';for(let i=0;i<5;i++){const q=(t*1.3+i*13)%40;g.fillRect(x+Math.sin(i*2.3+t*.1)*10,y-q,1.5,5)}g.restore()};
-  if(B.kc>0)gl(B.me.x,B.me.y,B.kc);B.ps.forEach(p=>{if(p.kcT>0&&p.hp>0)gl(p.x,p.y,p.kcT)})}}catch(e){}};
+  if(B.kcG>0)gl(B.me.x,B.me.y,B.kcG);B.ps.forEach(p=>{if(p.kcT>0&&p.hp>0)gl(p.x,p.y,p.kcT)})}}catch(e){}};
 // 화면 연출 (암전 → 공중에 뜬 상대 + 거울 속 반대 모습 → 대사 → 충돌)
 const drawKC=draw;draw=function(){drawKC();try{kcScreen()}catch(e){}};
 function kcFig(O,x,y,sc,flip,alpha,tint){const s=O.kcs;let h=HC[0],o=OC[0],gg=0,st=null;

@@ -2504,7 +2504,7 @@ function tuNailHit(O,q){
  if(!O.tu||O.tu.ph!='shot')return;const m=O.me,T=45+Math.floor(Math.random()*21),fin=Math.round(T*.34),rem=T-fin,per=[];
  for(let i=0;i<TU_N;i++)per.push(Math.floor(rem/TU_N)+(i<rem%TU_N?1:0));
  m.f=q.x>=m.x?1:-1;
- O.tu={ph:'rush',q,t:0,n:0,per,fin,T,sx:m.x+m.f*14,sy:m.y,sf:m.f,sn:0,v1:0,done:0,cnt:0};
+ O.tu={ph:'rush',q,t:0,n:0,per,fin,T,x0:m.x,y0:m.y,sf:m.f,sn:0,v1:0,done:0,cnt:0};
  m.stun=Math.max(m.stun||0,TU_TOT+40);O.inv=Math.max(O.inv||0,TU_TOT+40);O.ug=0;q.fl=8;
  try{sfx.ult()}catch(e){}tuVoice('タスク！',.9,1.1);
  efx('txt',q.x,q.y-46,{s:'타격 성공!',c:'#ffe27a',z:9});owRing(q.x,q.y,26,'#ffe27a');
@@ -2515,7 +2515,7 @@ function tuHear(d){
  m.stun=Math.max(m.stun||0,TU_TOT+30);m.gd=0;m.gdb=Math.max(m.gdb||0,TU_TOT+30);m.fl=8;O.pop={s:'스탠드의 러쉬!',t:50};
  try{sfx.ult()}catch(e){}}
 // 다른 사람 화면: 스탠드 위치 동기화 수신
-function tuRem(d){const O=OW;if(!O)return;const p=O.ps.get(d.id);if(!p)return;p.tr={x:btNum(d.x,-40,OWS+40,p.x),y:btNum(d.y,-40,OWS+40,p.y),f:d.f<0?-1:1,e:d.e|0,z:d.z|0,l:10}}
+function tuRem(d){const O=OW;if(!O)return;const p=O.ps.get(d.id);if(!p)return;p.tr={f:d.f<0?-1:1,e:d.e|0,z:d.z|0,l:10}}
 function tuEnd(O,ok){const m=O.me;O.tu=null;O.cf=null;m.stun=0;O.inv=Math.max(O.inv||0,ok?40:10);O.ug=0;if(ok)O.pop={s:'ULTIMATE',t:70}}
 const owTickTU=owTick;owTick=function(k){owTickTU(k);try{tuTick(k)}catch(e){console.error(e)}};
 function tuTick(k){
@@ -2525,11 +2525,10 @@ function tuTick(k){
  if(O.sta!='ok'||m.hp<=0){O.tu=null;O.cf=null;m.stun=0;return}
  if(u.ph=='shot'){if(!O.pj.includes(u.pj)){O.tu=null;O.pop={s:'필살기 빗나감…',t:50}}return}
  const q=u.q;if(q.hp<=0||(!q.sb&&!O.ps.has(q.id))){tuEnd(O,1);return}
- u.t+=k;O.ug=0;m.at=2;m.atT=Math.max(m.atT||0,4);
- const f=u.sf,hx=m.x+f*14,tx=q.x-f*22,ty=q.y;
- if(u.t<TU_DASH){const p=u.t/TU_DASH,e=1-(1-p)*(1-p);u.sx=hx+(tx-hx)*e;u.sy=m.y+(ty-m.y)*e}
- else{const a=Math.min(1,.4*k);u.sx+=(tx-u.sx)*a;u.sy+=(ty-u.sy)*a}
- O.cf={x:u.sx,y:u.sy};
+ u.t+=k;O.ug=0;m.f=u.sf;m.at=0;
+ const f=u.sf,tx=Math.max(14,Math.min(OWS-14,q.x-f*30)),ty=Math.max(14,Math.min(OWS-14,q.y+1));
+ if(u.t<TU_DASH){const p=u.t/TU_DASH,e=1-(1-p)*(1-p);m.x=u.x0+(tx-u.x0)*e;m.y=u.y0+(ty-u.y0)*e}
+ else{const a=Math.min(1,.4*k);m.x+=(tx-m.x)*a;m.y+=(ty-m.y)*a}
  if(!u.v1&&u.t>=TU_RUSH0){u.v1=1;tuVoice('オラオラオラオラオラ',1.7,1)}
  while(u.n<TU_N&&u.t>=TU_RUSH0+TU_GAP*(u.n+1)){const d=u.per[u.n++];
   owHit(q,d,f,.5,40);u.cnt++;
@@ -2540,30 +2539,29 @@ function tuTick(k){
   owHit(q,u.fin,f,7,70);u.cnt++;owRing(q.x,q.y,62,'#fff');owRing(q.x,q.y,38,'#ffe27a');
   efx('txt',q.x,q.y-52,{s:'ドゴォ',c:'#ffe27a',z:13});O.shk=Math.max(O.shk||0,12);VIS.fl=Math.max(VIS.fl,.5);
   try{sfx.ult()}catch(e){}tuVoice('オラァー！',.8,1.15)}
- u.sn-=k;if(u.sn<=0){u.sn=4;owFx({k:98,x:+u.sx.toFixed(1),y:+u.sy.toFixed(1),f,e:u.t>=TU_HIT?2:u.t>=TU_RUSH1?1:0,z:Math.floor(u.t)})}
+ u.sn-=k;if(u.sn<=0){u.sn=4;owFx({k:98,f,e:u.t>=TU_HIT?2:u.t>=TU_RUSH1?1:0,z:Math.floor(u.t)})}
  if(u.t>=TU_TOT)tuEnd(O,1)}
 // 스탠드 + 주먹 4개 (오라 러쉬). tm=경과 프레임, ph 0=러쉬 1=기모으기 2=마지막 강타
 function tuStand(x,y,f,tm,ph,st,t){
- st=st||BDEF;let d={};try{d=sdes(st)}catch(e){}const c1=d.b||'#ffd34d',c2=d.a||'#fff',dash=tm<TU_DASH;
- try{drawSt(x,y,f,2,t,st,1.15)}catch(e){}
- g.save();g.translate(Math.round(x),Math.round(y));g.scale(f,1);
- if(dash){g.globalAlpha=.4;for(let i=1;i<4;i++){g.fillStyle=c1;g.fillRect(-i*9,-24+(i%2)*6,7,2)}g.restore();return}
- const FY=[-36,-28,-20,-31],FP=[0,.5,.25,.75];
+ st=st||BDEF;let d={};try{d=sdes(st)}catch(e){}const c1=d.b||'#ffd34d',c2=d.a||'#fff';
+ if(tm<TU_DASH){g.save();g.translate(Math.round(x),Math.round(y));g.scale(f,1);g.globalAlpha=.4;for(let i=1;i<4;i++){g.fillStyle=c1;g.fillRect(-14-i*9,-24+(i%2)*6,7,2)}g.restore();return}
+ g.save();g.translate(Math.round(x-f*13),Math.round(y-2));g.scale(f,1);
+ const FY=[-36,-28,-20,-31],FP=[0,.5,.25,.75],R_=38;
  if(ph==0){
-  for(let i=0;i<4;i++){const cyc=((tm*.17+FP[i])%1),ex=Math.sin(cyc*Math.PI),fx=8+ex*26,fy=FY[i]+Math.sin(tm*.9+i*2)*2;
+  for(let i=0;i<4;i++){const cyc=((tm*.17+FP[i])%1),ex=Math.sin(cyc*Math.PI),fx=8+ex*R_,fy=FY[i]+Math.sin(tm*.9+i*2)*2;
    g.globalAlpha=.45;g.fillStyle=c2;g.fillRect(6,fy-1,Math.max(0,fx-6),2);g.globalAlpha=.25;g.fillRect(2,fy-3,Math.max(0,fx-2),6);
    g.globalAlpha=1;g.fillStyle='#14102a';g.fillRect(Math.round(fx-3),Math.round(fy-3),7,7);g.fillStyle=c1;g.fillRect(Math.round(fx-2),Math.round(fy-2),5,5);g.fillStyle=c2;g.fillRect(Math.round(fx-2),Math.round(fy-2),2,2)}}
  else if(ph==1){const p=Math.min(1,(tm-TU_RUSH1)/TU_CHG),r=4+p*12;
   g.globalAlpha=.35+.3*p;g.strokeStyle=c2;g.lineWidth=1.5;g.beginPath();g.arc(-6,-30,r,0,6.3);g.stroke();g.globalAlpha=1;
-  const s=3+p*3;g.fillStyle='#14102a';g.fillRect(Math.round(-14-s),-33-s,s*2+3,s*2+3);g.fillStyle=c1;g.fillRect(Math.round(-13-s),-32-s,s*2+1,s*2+1);g.fillStyle='#fff';g.fillRect(Math.round(-13-s),-32-s,3,3)}
- else{const p=Math.min(1,(tm-TU_HIT)/6),fx=-8+p*46;
+  const s=3+p*3;g.fillStyle='#14102a';g.fillRect(Math.round(-10-s),-33-s,s*2+3,s*2+3);g.fillStyle=c1;g.fillRect(Math.round(-9-s),-32-s,s*2+1,s*2+1);g.fillStyle='#fff';g.fillRect(Math.round(-9-s),-32-s,3,3)}
+ else{const p=Math.min(1,(tm-TU_HIT)/6),fx=-6+p*(R_+8);
   g.globalAlpha=.6;g.fillStyle='#fff';g.fillRect(-4,-35,Math.round(fx+4),7);g.globalAlpha=1;
   g.fillStyle='#14102a';g.fillRect(Math.round(fx-7),-39,15,15);g.fillStyle=c1;g.fillRect(Math.round(fx-6),-38,13,13);g.fillStyle='#fff';g.fillRect(Math.round(fx-6),-38,4,4)}
  g.restore()}
 const btFxDrawTU=btFxDraw;btFxDraw=function(B,t){btFxDrawTU(B,t);try{if(B===OW)tuWorld(B,t)}catch(e){console.error(e)}};
 function tuWorld(O,t){const u=O.tu;
- if(u&&u.ph=='rush')tuStand(u.sx,u.sy,u.sf,u.t,u.t>=TU_HIT?2:u.t>=TU_RUSH1?1:0,O.S,t);
- O.ps.forEach(p=>{const r=p.tr;if(r)tuStand(r.x,r.y,r.f,r.z,r.e,p.st||BDEF,t)})}
+ if(u&&u.ph=='rush')tuStand(O.me.x,O.me.y,u.sf,u.t,u.t>=TU_HIT?2:u.t>=TU_RUSH1?1:0,O.S,t);
+ O.ps.forEach(p=>{const r=p.tr;if(r)tuStand(p.x,p.y,r.f,r.z,r.e,p.st||BDEF,t)})}
 // 화면 왼쪽 위 콤보(타수) 표시
 const drawTU=draw;draw=function(){drawTU();try{tuDraw()}catch(e){}};
 function tuDraw(){const O=OW;if(G.ph!='open'||!O||!O.tu||O.tu.ph!='rush')return;const n=O.tu.cnt;if(n<1)return;

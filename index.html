@@ -1682,7 +1682,7 @@ function upd(k){G.t+=k;ufTick(k);ulTick(k);if(G.hs>0&&G.ph=='play'&&!D){G.hs-=k;
  P.x=Math.max(lo,Math.min(bound,P.x+P.vx*k));P.y=Math.max(GY+14,Math.min(172,P.y+P.vy*k));
  const v=Math.hypot(P.vx,P.vy);if(v>.15){P.w+=v*k*1.5;if(Math.abs(P.vx)>.2&&!(P.kb>0))P.f=P.vx>0?1:-1}else P.w=0;
  if(v>.8&&Math.random()<.35*k)DUST.push({x:P.x-P.vx*2,y:P.y-1,vx:-P.vx*.15+(Math.random()-.5)*.3,vy:-.15-Math.random()*.25,l:22,m:22});DUST.forEach(d=>{d.x+=d.vx*k;d.y+=d.vy*k;d.l-=k});while(DUST.length&&DUST[0].l<=0)DUST.shift();SPK.forEach(p=>{p.x+=p.vx*k;p.y+=p.vy*k;p.vy+=.25*k;p.l-=k});while(SPK.length&&SPK[0].l<=0)SPK.shift();
- G.hold=!!((hA||K.act||K[' ']||K.Enter)&&G.out&&G.ph=='play'&&!D);if(pA){pA=0;if(!roomInteract()&&!mapInteract()&&!interact()&&P.cd<=0){const q=cur();G.ba=1;P.ac=16;P.cd=q.t=='m'?q.cd:Math.min(q.cd,22);efx('swing',P.x,P.y-14,{f:P.f,c:G.st&&G.out?(G.st.pc||'#9fe8ff'):'#fff'})}}else if((hA||K.act||K[' ']||K.Enter)&&P.cd<=0&&!D&&G.ph=='play'){const q=cur();G.ba=1;P.ac=16;P.cd=q.t=='m'?q.cd:Math.min(q.cd,22);efx('swing',P.x,P.y-14,{f:P.f,c:G.st&&G.out?(G.st.pc||'#9fe8ff'):'#fff'})}
+ G.hold=!!((hA||K.act||K.Enter)&&G.out&&G.ph=='play'&&!D);if(pA){pA=0;if(!roomInteract()&&!mapInteract()&&!interact()&&P.cd<=0){const q=cur();G.ba=1;P.ac=16;P.cd=q.t=='m'?q.cd:Math.min(q.cd,22);efx('swing',P.x,P.y-14,{f:P.f,c:G.st&&G.out?(G.st.pc||'#9fe8ff'):'#fff'})}}else if((hA||K.act||K.Enter)&&P.cd<=0&&!D&&G.ph=='play'){const q=cur();G.ba=1;P.ac=16;P.cd=q.t=='m'?q.cd:Math.min(q.cd,22);efx('swing',P.x,P.y-14,{f:P.f,c:G.st&&G.out?(G.st.pc||'#9fe8ff'):'#fff'})}
  if(G.st){if(fC)G.si=(G.si+1)%G.st.sk.length;if(fB){if(!G.out)summon(true);if(!D)useSkill()}G.own.forEach(s=>{for(let i=0;i<s.kc.length;i++)s.kc[i]=Math.max(0,s.kc[i]-k*(1+.12*pv('cd')))})}
  G.tstop=Math.max(0,G.tstop-k);G.buff=Math.max(0,G.buff-k);G.dom=Math.max(0,G.dom-k);if(G.decoy)G.decoy.t-=k;
  if(G.rush>0){G.rush-=k;G.rc+=k;if(G.rc>=5){G.rc=0;foes().forEach(e=>{const dx=(e.x-P.x)*P.f;if(dx>-4&&dx<36&&Math.abs(e.y-P.y)<14)hurt(e,dm()*.9)});P.ac=Math.max(P.ac,6)}}
@@ -2226,7 +2226,7 @@ function ultOn(){const B=visB();if(!B||B.res||(B.sta&&B.sta!='ok'))return;const 
  try{if(isB)btSkill(bi);else owSkill(bi)}catch(e){console.error(e)}
  G.ulf=0;B.um=0;B.ug=0;if(isB)me.ui=90;else B.inv=Math.max(B.inv||0,90);
  try{sfx.ult()}catch(e){}VIS.fl=Math.max(VIS.fl,.6);B.shk=Math.max(B.shk||0,10);try{efx('txt',me.x,me.y-70,{s:'ULTIMATE',c:'#ffd34d',z:12})}catch(e){}}
-const HOLDA=()=>!!(hA||K.act||K[' ']||K.Enter);
+const HOLDA=()=>!!(hA||K.act||K.Enter);
 const VIS={dom:[],decoy:[],fl:0,lt:0,ctx:null};
 // 시전자(c)를 일반 플레이의 P 자리에 잠깐 올려서 일반 플레이 이펙트 코드를 그대로 실행하고, 상태는 원상복구
 function fxAs(c,S,f){
@@ -2368,9 +2368,12 @@ function hubShop(b,msg,ok){hubSkin(b,1);
 function hubVault(b,msg){hubSkin(b,0);const cur=shCur(),isC=a=>cur&&cur[0]==a[0]&&(cur[1]?1:0)==a[1];
  let list=SH.v.map((a,i)=>'<div style="display:flex;align-items:center;gap:8px;margin:6px 0;color:#fff"><div style="flex:1"><b>'+shName(a)+'</b>'+(isC(a)?' <span style="color:#7dffa0">착용 중</span>':'')+'</div>'+(isC(a)?'':hubBtn('vb'+i,'착용'))+'</div>').join('');
  if(!list)list='<div style="color:#ccc;text-align:center;margin:14px 0">아직 스탠드가 없어요. 게임을 시작하면 첫 스탠드가 저장돼요.</div>';
- b.innerHTML='<div class="jj-ttl">스탠드 저장소</div><div style="max-height:52vh;overflow:auto">'+list+'</div><div style="text-align:center;color:#7dffa0;min-height:18px;font-size:13px">'+(msg||'')+'</div>'+hubBtn('vb9','뒤로','width:100%;background:#444');
+ b.innerHTML='<div class="jj-ttl">스탠드 저장소</div><input id="vq" type="search" placeholder="🔍 스탠드 검색" autocomplete="off" style="box-sizing:border-box;width:100%;margin:4px 0 6px;padding:9px 12px;border:2px solid #000;border-radius:10px;font:bold 16px sans-serif;background:#fff;color:#000;user-select:text;-webkit-user-select:text;touch-action:auto"><div id="vl" style="max-height:48vh;overflow:auto">'+list+'</div><div id="vn" style="display:none;color:#ccc;text-align:center;margin:10px 0">검색 결과가 없어요</div><div style="text-align:center;color:#7dffa0;min-height:18px;font-size:13px">'+(msg||'')+'</div>'+hubBtn('vb9','뒤로','width:100%;background:#444');
  SH.v.forEach((a,i)=>{const e=b.querySelector('#vb'+i);if(e)e.onclick=()=>{if(!shCur()){hubVault(b,'먼저 게임을 한 번 시작해 저장한 뒤 착용할 수 있어요');return}shEquip(a);hubVault(b,shName(a)+' 착용! 온라인에도 반영돼요')}});
- b.querySelector('#vb9').onclick=()=>hubMain(b)}
+ b.querySelector('#vb9').onclick=()=>{VQ='';hubMain(b)};
+ const q=b.querySelector('#vq'),vf=()=>{VQ=q.value;const t=VQ.trim().toLowerCase().replace(/\s+/g,'');let n=0;[...b.querySelector('#vl').children].forEach((r,i)=>{const a=SH.v[i];const nm=a?shName(a).toLowerCase().replace(/\s+/g,''):'';const ok=!t||!a||nm.includes(t)||(/[ㄱ-ㅎ]/.test(t)&&VCH(nm).includes(VCH(t)));r.style.display=ok?'flex':'none';if(ok&&a)n++});b.querySelector('#vn').style.display=(t&&SH.v.length&&!n)?'block':'none'};
+ q.value=VQ;q.oninput=vf;q.onkeydown=e=>e.stopPropagation();['pointerdown','touchstart'].forEach(ev=>q.addEventListener(ev,e=>e.stopPropagation()));vf()}
+var VQ='';const VCH=x=>[...x].map(c=>{const k=c.charCodeAt(0)-44032;return k>=0&&k<11172?'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[Math.floor(k/588)]:c}).join('');
 // 처치 코인: 일반 적 100, 보스 800 (스토리 플레이에서만)
 const hurt2=hurt;hurt=function(e,d){if(G.tstop>0)d*=.5;const h=e.hp,r=hurt2(e,d);if(G.ph=='play'&&h>0&&e.hp<=0&&!e.__co){e.__co=1;const c=e.bs?800:100;SH.c+=c;shSave();try{efx('txt',e.x,e.y-52,{s:'+'+c+'코인',c:'#ffd34d',z:9})}catch(x){}}return r};
 // 플레이 중 아이템 버튼

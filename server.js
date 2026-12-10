@@ -13,8 +13,8 @@ const send=(c,o)=>{if(!c.dead)c.s.write(frame(1,Buffer.from(JSON.stringify(o))))
 function pick(m,fs_){const out={};fs_.forEach(f=>{if(typeof m[f]=='number'&&isFinite(m[f]))out[f]=m[f]});return out}
 const NUM=['x','y','f','hp','at','d','k','s','q','v','r','e','z'],AP=['hc','oc','g','s','q'];
 function ident(c,m){const nm=String(m.nm||'').trim().slice(0,20),tok=String(m.tok||'').slice(0,40);if(!nm||!tok||!claim(nm,tok)){send(c,{t:'namedup'});return false}c.nm=nm;return true}
-function leaveWorld(c){if(!c.wid)return;world.delete(c.wid);world.forEach(o=>send(o,{t:'oleft',id:c.wid}));c.wid=0}
-function drop(c){if(c.dead)return;c.dead=true;all.delete(c);if(waitQ===c)waitQ=null;leaveWorld(c);const list=rooms.get(c.room);if(list){const i=list.indexOf(c);if(i>=0)list.splice(i,1);list.forEach(o=>send(o,{t:'left'}));if(!list.length){rooms.delete(c.room);roomPw.delete(c.room)}}c.s.destroy()}
+function leaveWorld(c){if(!c.wid)return;world.delete(c.wid);world.forEach(o=>o.rm===c.rm&&send(o,{t:'oleft',id:c.wid}));c.wid=0}
+function drop(c){if(c.dead)return;c.dead=true;all.delete(c);leaveParty(c);if(waitQ===c)waitQ=null;leaveWorld(c);const list=rooms.get(c.room);if(list){const i=list.indexOf(c);if(i>=0)list.splice(i,1);list.forEach(o=>send(o,{t:'left'}));if(!list.length){rooms.delete(c.room);roomPw.delete(c.room)}}c.s.destroy()}
 // 관리자: 비밀번호는 환경변수 ADMIN_PASSWORD (공백·이모지 변형 문자는 무시하고 비교)
 const norm=v=>String(v||'').normalize('NFC').replace(/[\s\u200B-\u200D\uFE0F]/g,'');
 const hash=v=>crypto.createHash('sha256').update(norm(v)).digest();
@@ -33,6 +33,26 @@ function onAdmin(c,m){if(m.t=='alogin'){const real=process.env.ADMIN_PASSWORD;
  if(m.t=='abcast'){const msg=String(m.msg||'').trim().slice(0,200);if(!msg)return send(c,{t:'asent',n:0});
   const cov=new Set(live.filter(o=>o.pn).map(o=>o.pn)),tg=live.filter(o=>o.pn||(inGame(o)&&!cov.has(o.nm)));tg.forEach(o=>send(o,{t:'bcast',msg}));return send(c,{t:'asent',n:tg.length})}
  send(c,{t:'alist',v:3,conns:live.length,anon:live.filter(o=>!o.pn&&!inGame(o)).length,list:[...new Set(live.map(o=>o.pn||(inGame(o)?o.nm:'')).filter(Boolean))].slice(0,60)})}
+// 친구: friends.json 에 저장
+const FF=path.join(__dirname,'friends.json');let FR={};try{FR=JSON.parse(fs.readFileSync(FF,'utf8'))}catch(e){}
+const frec=n=>{const k='_'+n.toLowerCase();return FR[k]||(FR[k]={nm:n,f:[],req:[]})};
+function fsend(c,msg){const r=frec(c.fn),on=n=>[...all].some(o=>!o.dead&&(o.fn||o.pn||'').toLowerCase()==n);send(c,{t:'flist',msg:msg||'',req:r.req.map(k=>frec(k).nm),f:r.f.map(k=>({nm:frec(k).nm,on:on(k)?1:0}))})}
+function fpush(k,msg){all.forEach(o=>{if(o.fn&&o.fn.toLowerCase()==k)fsend(o,msg)})}
+// 파티: 최대 3명, 첫 번째가 방장
+function party(c){const l=c.pt||[c];l.forEach(o=>send(o,{t:'fparty',m:l.map(x=>x.fn)}))}
+function leaveParty(c){const l=c.pt;if(!l)return;c.pt=null;l.splice(l.indexOf(c),1);if(l.length)party(l[0]);if(l.length==1)l[0].pt=null}
+function onFriend(c,m){if(m.t=='fopen'){if(!c.fn){if(!ident(c,m))return;c.fn=c.nm}return fsend(c)}
+ if(!c.fn)return;
+ if(m.t=='fstart'){if(c.pt&&c.pt[0]!==c)return fsend(c,'방장만 시작할 수 있어요');const room='H'+crypto.randomBytes(4).toString('hex');return (c.pt||[c]).forEach(o=>send(o,{t:'fgo',room}))}
+ if(m.t=='fleave'){leaveParty(c);return party(c)}
+ if(m.t=='finv'||m.t=='fjoin'){const k=String(m.to||'').toLowerCase(),me=c.fn.toLowerCase();if(!frec(c.fn).f.includes(k))return;const o=[...all].find(x=>!x.dead&&x!==c&&x.fn&&x.fn.toLowerCase()==k);if(!o)return fsend(c,'친구가 로비에 없어요');
+  if(m.t=='finv'){if(c.pt&&c.pt.length>=3)return fsend(c,'파티가 가득 찼어요 (최대 3명)');(c.invd||(c.invd=new Set())).add(k);send(o,{t:'finvite',from:c.fn});return fsend(c,'초대를 보냈어요')}
+  if(!o.invd||!o.invd.delete(me))return fsend(c,'만료된 초대예요');if(c.pt&&c.pt===o.pt)return;if(o.pt&&o.pt.length>=3)return fsend(c,'파티가 가득 찼어요');leaveParty(c);if(!o.pt)o.pt=[o];o.pt.push(c);c.pt=o.pt;return party(o)}
+ const me=c.fn.toLowerCase(),k=String(m.to||'').trim().slice(0,20).toLowerCase(),r=frec(c.fn);if(!k||k==me)return fsend(c,'다른 사람의 이름을 적어 주세요');
+ if(m.t=='fadd'){if(!names.has(k))return fsend(c,'그런 이름의 사람이 없어요');if(r.f.includes(k))return fsend(c,'이미 친구예요');if(r.f.length>=50)return fsend(c,'친구가 가득 찼어요');
+  if(!r.req.includes(k)){const o=frec(String(m.to).trim().slice(0,20));if(!o.req.includes(me)&&o.req.length<30)o.req.push(me);fpush(k,c.fn+'님이 친구 요청을 보냈어요');fs.writeFile(FF,JSON.stringify(FR),()=>{});return fsend(c,'친구 요청을 보냈어요')}}
+ if(!r.req.includes(k))return fsend(c);r.req=r.req.filter(x=>x!=k);const o=frec(k);o.req=o.req.filter(x=>x!=me);
+ if(m.t!='fno'){if(!r.f.includes(k))r.f.push(k);if(!o.f.includes(me))o.f.push(me)}fs.writeFile(FF,JSON.stringify(FR),()=>{});fsend(c);fpush(k)}
 function onMsg(c,txt){let m;try{m=JSON.parse(txt)}catch(e){return}if(!m)return;const t=m.t;
  if(t=='alogin'||t=='alist'||t=='awarn'||t=='aact'||t=='abcast')return onAdmin(c,m);
  if(t=='hello'){const nm=String(m.nm||'').trim().slice(0,20),tok=String(m.tok||'').slice(0,40);c.pn=nm&&tok?(claim(nm,tok)?nm:nm+' (이름중복)'):'';return}
@@ -41,13 +61,14 @@ function onMsg(c,txt){let m;try{m=JSON.parse(txt)}catch(e){return}if(!m)return;c
  if(t=='release'){const k=String(m.nm||'').trim().slice(0,20).toLowerCase(),tok=String(m.tok||'').slice(0,40),o=names.get(k);if(o&&(typeof o=='string'?o:o.t)===tok){names.delete(k);saveNames()}return}
  if(t=='rename'){const nm=String(m.nm||'').trim().slice(0,20),old=String(m.old||'').trim().slice(0,20).toLowerCase(),tok=String(m.tok||'').slice(0,40);
   if(!nm||!tok||taken(nm,tok)){send(c,{t:'namedup'});return}const o=names.get(old);if(o&&(typeof o=='string'?o:o.t)===tok)names.delete(old);names.set(nm.toLowerCase(),{t:tok,ts:Date.now()});saveNames();send(c,{t:'nameok'});return}
+ if(t[0]=='f'&&/^f(open|add|yes|no|inv|join|leave|start)$/.test(t))return onFriend(c,m);
  if(t=='ow'){if(c.wid||c.room)return;if(!ident(c,m))return;
   world.forEach(o=>{if(o.nm==c.nm){send(o,{t:'dc'});leaveWorld(o)}});if(world.size>=24){send(c,{t:'full'});return}
-  c.wid=nid++;c.ap=pick(m,AP);const list=[];world.forEach(o=>list.push(Object.assign({id:o.wid,nm:o.nm},o.ap)));
-  send(c,{t:'oready',id:c.wid,list});world.forEach(o=>send(o,Object.assign({t:'ojoin',id:c.wid,nm:c.nm},c.ap)));world.set(c.wid,c);return}
+  c.rm=String(m.hr||'').slice(0,12);c.wid=nid++;c.ap=pick(m,AP);const list=[];world.forEach(o=>o.rm===c.rm&&list.push(Object.assign({id:o.wid,nm:o.nm},o.ap)));
+  send(c,{t:'oready',id:c.wid,list});world.forEach(o=>o.rm===c.rm&&send(o,Object.assign({t:'ojoin',id:c.wid,nm:c.nm},c.ap)));world.set(c.wid,c);return}
  if(t=='ofx'&&m.k==99){if(!c.wid)return;const n=Date.now();if(n-(c.lu||0)<3000)return;const o=world.get(m.z|0);if(o&&o!==c){c.lu=n;send(o,Object.assign({t,id:c.wid},pick(m,NUM)))}return}
- if(t=='ost'||t=='ofx'){if(!c.wid)return;if(t=='ofx'&&m.k==88){const n=Date.now();if(n-(c.le||0)<800||!(m.e>=0&&m.e<64))return;if(n-(c.lk||0)>6000)return;c.le=n}const out=Object.assign({t,id:c.wid},pick(m,NUM));world.forEach(o=>{if(o!==c)send(o,out)});return}
- if(t=='ochat'){if(!c.wid||Date.now()-(c.lc||0)<700)return;const msg=String(m.msg||'').trim().slice(0,60);if(!msg)return;c.lc=Date.now();if(muted.has(c.nm))return send(c,{t:'ochat',nm:'시스템',msg:'채팅이 금지된 상태예요'});world.forEach(o=>send(o,{t:'ochat',nm:c.nm,msg}));return}
+ if(t=='ost'||t=='ofx'){if(!c.wid)return;if(t=='ofx'&&m.k==88){const n=Date.now();if(n-(c.le||0)<800||!(m.e>=0&&m.e<64))return;if(n-(c.lk||0)>6000)return;c.le=n}const out=Object.assign({t,id:c.wid},pick(m,NUM));world.forEach(o=>{if(o!==c&&o.rm===c.rm)send(o,out)});return}
+ if(t=='ochat'){if(!c.wid||Date.now()-(c.lc||0)<700)return;const msg=String(m.msg||'').trim().slice(0,60);if(!msg)return;c.lc=Date.now();if(muted.has(c.nm))return send(c,{t:'ochat',nm:'시스템',msg:'채팅이 금지된 상태예요'});world.forEach(o=>o.rm===c.rm&&send(o,{t:'ochat',nm:c.nm,msg}));return}
  if(t=='ohit'||t=='oko'){if(!c.wid)return;if(t=='oko')c.lk=Date.now();const o=world.get(m.to|0);if(o)send(o,Object.assign({t,from:c.wid},pick(m,NUM)));return}
  if(t=='rand'){if(c.room||c.wid||waitQ===c)return;if(!ident(c,m))return;
   if(waitQ&&!waitQ.dead&&waitQ!==c){const a=waitQ;waitQ=null;const code='#'+crypto.randomBytes(3).toString('hex');a.room=c.room=code;rooms.set(code,[a,c]);[a,c].forEach((p,i)=>send(p,{t:'ready',opp:[a,c][1-i].nm,hp:100,side:i}))}

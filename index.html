@@ -1943,6 +1943,7 @@ function btStart(ws,m,stopPing){if(BT){try{BT.ws.close()}catch(e){}}
   else if(d.t=='bcast'){bcastShow(d.msg)}
   else if(d.t=='acmd'){adminCmd(d.act,d.amt)}
   else if(d.t=='fx'&&d.k==77){rewSelf(btNum(d.r,1,60,6))}
+  else if(d.t=='fx'&&(d.k==99||d.k==98||d.k==95)){try{buRecv(B,d)}catch(x){}}
   else if(d.t=='fx'){const o=B.op,os=B.opSt,c=(os&&os.pc)||'#ff8a8a',x=btNum(d.x,-40,AW+40,o.x),y=btNum(d.y,BMIN-20,BMAX+20,o.y),f=d.f<0?-1:1;
    if(d.k==1){const v=btNum(d.v,.5,8,3),r=btNum(d.r,10,260,100);B.pj.push({x,y,vx:f*v,l:r/v,own:0,z:btNum(d.e,1,5,1),c,th:(B.opTh&&Date.now()-B.opTh.t<1500)?B.opTh.v:null})}
    else if(d.k==2)B.fx.push({k:2,x,y,r:btNum(d.r,6,120,40),c,t:18,T:18});
@@ -2148,15 +2149,17 @@ function owStart(){if(!/^https?:$/.test(location.protocol)){askBox('오픈월드
   else if(t=='okl')O.kills=btNum(d.k,0,999999,O.kills);
   else if(t=='ofx'&&d.k==99)tuHear(d);
   else if(t=='ofx'&&d.k==98)tuRem(d);
+  else if(t=='ofx'&&d.k==94){const p=OW&&OW.ps.get(d.id);if(p){const x=btNum(d.x,-40,OWS+40,p.x),y=btNum(d.y,-40,OWS+40,p.y);p.nail={x,y,f:d.f<0?-1:1,l:10};for(const q of OW.pj)if(q.pid===d.id&&!q.own&&Math.hypot(q.x-x,q.y-y)<90)q.l=0}}
+  else if(t=='ofx'&&d.k==95){const p=OW&&OW.ps.get(d.id);if(p)p.crm={x:btNum(d.x,0,OWS,p.x),y:btNum(d.y,0,OWS,p.y),f:d.f<0?-1:1,z:btNum(d.z,0,999,0),l:10}}
   else if(t=='ofx'&&d.k==96){const p=OW&&OW.ps.get(d.id);if(p)p.kcT=btNum(d.z,0,400,240)}
   else if(t=='ofx'&&d.k==88)emHear(d);
   else if(t=='ofx'&&d.k==77){rewSelf(btNum(d.r,1,60,6));O.pop={s:'시간이 되감겼다!',t:60}}
  else if(t=='ofx'){const p=O.ps.get(d.id),c=(p&&p.st&&p.st.pc)||'#ff8a8a',x=btNum(d.x,-40,OWS+40,0),y=btNum(d.y,-40,OWS+40,0),f=d.f<0?-1:1;
-   if(d.k==1){const v=btNum(d.v,.5,8,3),r=btNum(d.r,10,260,100);O.pj.push({x,y,vx:f*v,l:r/v,own:0,z:btNum(d.e,1,5,1),c,th:(p&&p.opTh&&Date.now()-p.opTh.t<1500)?p.opTh.v:null})}
+   if(d.k==1){const v=btNum(d.v,.5,8,3),r=btNum(d.r,10,260,100);O.pj.push({x,y,vx:f*v,l:r/v,own:0,pid:d.id,z:btNum(d.e,1,5,1),c,th:(p&&p.opTh&&Date.now()-p.opTh.t<1500)?p.opTh.v:null})}
    else if(d.k==2)O.fx.push({k:2,x,y,r:btNum(d.r,6,120,40),c,t:18,T:18});
    else if(d.k==3)O.fx.push({k:3,x,y,f,r:btNum(d.r,10,260,150),c,t:12,T:12});
    else if(d.k==9&&p&&p.st&&p.st.sk&&p.st.sk[d.e|0]){p.opTh={v:skvTheme(p.st.sk[d.e|0][0]),t:Date.now()};try{skillVis(p,p.st,d.e|0)}catch(x){console.error(x)}}}
-  else if(t=='ohit')owHurtMe(btNum(d.d,0,50,0),d.f<0?-1:1,btNum(d.k,0,7,2.5),btNum(d.e,0,600,0),d.from);
+  else if(t=='ohit')owHurtMe(btNum(d.d,0,100,0),d.f<0?-1:1,btNum(d.k,0,7,2.5),btNum(d.e,0,600,0),d.from);
   else if(t=='oko'){O.kills++;O.pop={s:'격파!',t:60};try{sfx.ko()}catch(e){}emUse(1)}
   else if(t=='namedup')O.sta='dup';else if(t=='full')O.sta='full';else if(t=='dc')O.sta='dc'};
  ws.onclose=ws.onerror=()=>{if(OW&&OW.ws===ws&&OW.sta!='dup'&&OW.sta!='full'&&OW.sta!='dc')OW.sta=OW.sta=='conn'?'err':'dc'}}
@@ -2194,7 +2197,7 @@ function owTick(k){const O=OW;if(!O)return;G.t+=k;const m=O.me,S=O.S,pa=pA,pb=pB
  else{
   if(pc&&S.sk.length>1){O.si=(O.si+1)%S.sk.length;try{sfx.ok()}catch(e){}}
   const ux=jx||((K.ArrowRight||K.d?1:0)-(K.ArrowLeft||K.a?1:0)),uy=jy||((K.ArrowDown||K.s?1:0)-(K.ArrowUp||K.w?1:0));
-  gdTick(m,k,1);const sp=(m.atT>0?.6:1.5)*(m.gd?.4:1)*(m.slw>0?.35:1);const stn=m.stun>0;if(stn)m.stun-=k;const vx_=stn?0:ux,vy_=stn?0:uy;m.x+=vx_*sp*k;m.y+=vy_*sp*k;m.mv=Math.abs(vx_)+Math.abs(vy_)>.2?1:0;if(Math.abs(vx_)>.3&&m.atT<=0)m.f=vx_>0?1:-1;
+  gdTick(m,k,1);const sp=(O.boost>Date.now()?1.5:1)*(m.atT>0?.6:1.5)*(m.gd?.4:1)*(m.slw>0?.35:1);const stn=m.stun>0;if(stn)m.stun-=k;const vx_=stn?0:ux,vy_=stn?0:uy;m.x+=vx_*sp*k;m.y+=vy_*sp*k;m.mv=Math.abs(vx_)+Math.abs(vy_)>.2?1:0;if(Math.abs(vx_)>.3&&m.atT<=0)m.f=vx_>0?1:-1;
   if(!stn&&(pa||HOLDA()||m.rush>0)&&m.cd<=0){m.at=1;m.atT=10;m.hit=0;{const c0=(S.t=='m'?S.cd:Math.min(S.cd,22));m.cd=m.rush>0?4:8;m.bsc=m.rush>0?.8:Math.max(.3,Math.min(1,8/c0*1.25))}try{sfx.skill(S.n||'오라')}catch(x){}
    }
   else if(!stn&&pb&&m.atT<=0&&O.kc[O.si]<=0)owSkill(O.si);
@@ -2242,7 +2245,7 @@ function __cpy(B){try{let t=null;if(B===BT)t=B.opSt;else{let bd=1e9;for(const p 
  clearTimeout(B.cpTm);B.cpTm=setTimeout(()=>{if(B.S0){B.S=B.S0.S;B.mi=B.S0.mi;B.mq=B.S0.mq;B.kc=B.S.sk.map(()=>0);B.si=0;B.S0=null;try{B.pop={s:'원래 스탠드로 돌아왔다',t:60}}catch(e){}}},20000);
  try{B.pop={s:'스탠드 복제! '+(t.n||''),t:80}}catch(e){}return t}catch(e){return null}}
 function ultOn(){const B=visB();if(!B||B.res||(B.sta&&B.sta!='ok'))return;const S=B.S;if(!S||!S.sk||(B.ug||0)<100)return;const me=B.me;if(me.hp<=0||me.stun>0)return;
- if(B===OW&&/^킹 크림슨/.test(S.n||'')){kcStart(B);return}if(B===OW&&tuDef(S)){tuStart(B);return}
+ if(B===OW&&S.n=='크림'){crStart(B);return}if(B===OW&&/^킹 크림슨/.test(S.n||'')){kcStart(B);return}if(B===OW&&tuDef(S)){tuStart(B);return}
  const S2=(isEA(B)&&__cpy(B))||S;let bi=0,bc=-1;S2.sk.forEach((x,i)=>{const d=SKT[x[1]];if(d&&d.cd>bc){bc=d.cd;bi=i}});
  const isB=B===BT;B.kc[bi]=0;B.um=(S.rq||/레퀴엠/.test(S.n||''))?3.6:2.4;G.ulf=1;
  try{if(isB)btSkill(bi);else owSkill(bi)}catch(e){console.error(e)}
@@ -2626,13 +2629,110 @@ function tuDraw(){const O=OW;if(G.ph!='open'||!O||!O.tu||O.tu.ph!='rush')return;
  const w=g.measureText(String(n)).width;g.strokeText(String(n),10,58);g.fillText(String(n),10,58);
  g.font='900 11px sans-serif';g.lineWidth=3;g.strokeText('HITS',14+w,58);g.fillText('HITS',14+w,58);g.restore()}
 
+// ===== 크림 전용 필살기: 스탠드가 커짐 → 둥근 암흑 구체로 변함 → 가장 가까운 상대(샌드백 제외) 추적 → 닿으면 0.2초마다 10 데미지 =====
+const CR_GROW=40,CR_ROUND=30,CR_RUN=480,CR_R=22,CR_TICK=12;
+function crStart(O){if(O.cr)return;const m=O.me;O.ug=0;m.cd=24;O.cr={t:0,x:m.x-m.f*13,y:m.y-2,f:m.f,hc:{},sn:0};O.pop={s:'크림: 암흑 공간!',t:80};
+ try{sfx.ult()}catch(e){}tuVoice('クリーム',.9,.7);VIS.fl=Math.max(VIS.fl,.4)}
+function crTick(k){const O=OW;if(!O)return;O.ps.forEach(p=>{if(p.crm){p.crm.l-=k;if(p.crm.l<=0)p.crm=null}});
+ const c=O.cr;if(!c)return;const m=O.me;if(O.sta!='ok'||m.hp<=0){O.cr=null;return}
+ c.t+=k;const P0=CR_GROW+CR_ROUND;
+ if(c.t<P0){c.x+=((m.x-m.f*13)-c.x)*.3;c.y+=((m.y-2)-c.y)*.3;c.f=m.f}
+ else{let q=null,bd=1e9;crTg(O).forEach(p=>{const d=Math.hypot(p.x-c.x,p.y-c.y);if(d<bd){bd=d;q=p}});
+  if(q){const dx=q.x-c.x,dy=q.y-c.y,d=Math.hypot(dx,dy)||1,v=Math.min(d,2.4*k);c.x+=dx/d*v;c.y+=dy/d*v;c.f=dx>=0?1:-1}
+  c.x=Math.max(0,Math.min(OWS,c.x));c.y=Math.max(0,Math.min(OWS,c.y));
+  crTg(O).forEach(p=>{const id=p.id;
+   if(Math.hypot(p.x-c.x,p.y-c.y)<CR_R+8){c.hc[id]=(c.hc[id]||0)-k;if(c.hc[id]<=0){c.hc[id]=CR_TICK;owHit(p,10,c.f,.6,0);try{efx('burst',p.x+rn_(-5,5),p.y-12,{rot:Math.random()})}catch(e){}}}else c.hc[id]=0})}
+ c.sn-=k;if(c.sn<=0){c.sn=2;owFx({k:95,x:+c.x.toFixed(1),y:+c.y.toFixed(1),z:Math.floor(c.t),f:c.f})}
+ if(c.t>=P0+CR_RUN){O.cr=null;O.pop={s:'크림 해제',t:50}}}
+function crDraw(x,y,f,tm,st,t){const P0=CR_GROW+CR_ROUND;
+ if(tm<CR_GROW){const s=1+tm/CR_GROW*1.3;g.save();g.translate(x,y);g.scale(s,s);g.translate(-x,-y);try{stand(x,y,f,0,t,st||BDEF)}catch(e){}g.restore();return}
+ let r=CR_R;
+ if(tm<P0){const p=(tm-CR_GROW)/CR_ROUND,s=2.3-p*.8;r=CR_R*p;g.save();g.globalAlpha=1-p;g.translate(x,y);g.scale(s,s);g.translate(-x,-y);try{stand(x,y,f,0,t,st||BDEF)}catch(e){}g.restore()}
+ if(r<1)return;const cy=y-16;g.save();
+ g.globalAlpha=.35;g.fillStyle='#000';g.beginPath();g.ellipse(x,y+2,r*.9,4,0,0,6.3);g.fill();
+ g.globalAlpha=.25;g.fillStyle='#7a4ac8';g.beginPath();g.arc(x,cy,r+5+Math.sin(t*.3)*2,0,6.3);g.fill();
+ g.globalAlpha=1;g.fillStyle='#08040f';g.beginPath();g.arc(x,cy,r,0,6.3);g.fill();g.strokeStyle='#b07aff';g.lineWidth=2;g.stroke();
+ g.strokeStyle='#4a2a8a';g.lineWidth=1.5;g.beginPath();for(let i=0;i<30;i++){const a=i*.45+t*.15,rr=r*i/30;g.lineTo(x+Math.cos(a)*rr,cy+Math.sin(a)*rr)}g.stroke();g.restore()}
+const owTickCR=owTick;owTick=function(k){owTickCR(k);try{crTick(k)}catch(e){console.error(e)}};
+const btFxDrawCR=btFxDraw;btFxDraw=function(B,t){btFxDrawCR(B,t);try{if(B===OW){const c=B.cr;if(c)crDraw(c.x,c.y,c.f,c.t,B.S,t);B.ps.forEach(p=>{const r=p.crm;if(r)crDraw(r.x,r.y,r.f,r.z,p.st,t)})}}catch(e){console.error(e)}};
+const fighterCR=fighter;fighter=function(c,o){if((OW&&((c===OW.me&&OW.cr)||c.crm))||(BT&&((c===BT.me&&BT.ul&&BT.ul.k=='cr')||(c===BT.op&&BT.opcr))))o=Object.assign({},o,{st:null});return fighterCR(c,o)};
+
+// 추적 손톱(터스크 등 seek 투사체) 위치를 상대에게 계속 전송 → 상대 화면에서도 추적하는 모습이 보임
+function nlTick(k){const O=OW;if(!O)return;O.ps.forEach(p=>{if(p.nail){p.nail.l-=k;if(p.nail.l<=0)p.nail=null}});
+ const u=O.tu;if(!u||u.ph!='shot'||!u.pj||!u.pj.seek||!O.pj.includes(u.pj))return;u.ns=(u.ns||0)-k;
+ if(u.ns<=0){u.ns=3;owFx({k:94,x:+u.pj.x.toFixed(1),y:+u.pj.y.toFixed(1),f:u.pj.vx<0?-1:1})}}
+function nlDraw(n,t){const x=n.x,y=n.y;g.save();g.globalAlpha=.4;g.fillStyle='#ffe27a';g.beginPath();g.arc(x,y,7,0,6.3);g.fill();
+ g.globalAlpha=1;g.strokeStyle='#fff6b0';g.lineWidth=2;g.beginPath();for(let i=0;i<4;i++){const a=t*.5+i*1.57;g.moveTo(x,y);g.lineTo(x+Math.cos(a)*6,y+Math.sin(a)*6)}g.stroke();
+ g.fillStyle='#ffd34d';g.beginPath();g.arc(x,y,3,0,6.3);g.fill();g.restore()}
+const owTickNL=owTick;owTick=function(k){owTickNL(k);try{nlTick(k)}catch(e){console.error(e)}};
+const btFxDrawNL=btFxDraw;btFxDraw=function(B,t){btFxDrawNL(B,t);try{if(B===OW)B.ps.forEach(p=>{if(p.nail)nlDraw(p.nail,t)})}catch(e){console.error(e)}};
+
+function crTg(O){if(O.hr)return owLive().filter(b=>b.hp>0);const a=[];O.ps.forEach(p=>{if(p.seen&&p.hp>0&&!p.sb)a.push(p)});return a}
+// ===== 필살기를 온라인 배틀 · 스토리 · 하드모드에도 =====
+function ulPer(T,D){const fin=Math.round(T*D.fin),rem=T-fin,per=[];for(let i=0;i<D.n;i++)per.push(Math.floor(rem/D.n)+(i<rem%D.n?1:0));return{fin,per}}
+function ulRush(u,k,A){const m=A.me,q=u.q,D=u.D,TM=u.TM;if(!A.ok(q))return 1;u.t+=k;m.f=u.sf;
+ const f=u.sf,tx=Math.max(A.lo,Math.min(A.hi,q.x-f*30)),ty=Math.max(A.ylo,Math.min(A.yhi,q.y+1));
+ if(u.t<D.dash){const p=u.t/D.dash,e=1-(1-p)*(1-p);m.x=u.x0+(tx-u.x0)*e;m.y=u.y0+(ty-u.y0)*e}else{const a=Math.min(1,.4*k);m.x+=(tx-m.x)*a;m.y+=(ty-m.y)*a}
+ if(!u.v1&&u.t>=TM.r0){u.v1=1;tuVoice(D.v1,1.7,1)}
+ while(u.n<D.n&&u.t>=TM.r0+D.gap*(u.n+1)){A.hit(q,u.per[u.n++],f,0);try{efx('burst',q.x+rn_(-6,6),q.y-14+rn_(-8,8),{rot:Math.random()});if(u.n%5==1)efx('txt',q.x+rn_(-16,16),q.y-44,{s:D.t1,c:'#ffe27a',z:8})}catch(e){}}
+ if(!u.done&&u.t>=TM.h){u.done=1;A.hit(q,u.fin,f,1);try{efx('txt',q.x,q.y-52,{s:D.t2,c:'#ffe27a',z:13});sfx.ult()}catch(e){}A.ring(q.x,q.y,50,'#fff');tuVoice(D.v2,.8,1.15)}
+ return u.t>=TM.tot}
+function ulCream(c,k,me,tg,hit,lo,hi,ylo,yhi){c.t+=k;const P0=CR_GROW+CR_ROUND;
+ if(c.t<P0){c.x+=((me.x-me.f*13)-c.x)*.3;c.y+=((me.y-2)-c.y)*.3;c.f=me.f}
+ else{let q=null,bd=1e9;tg.forEach(p=>{const d=Math.hypot(p.x-c.x,p.y-c.y);if(d<bd){bd=d;q=p}});
+  if(q){const dx=q.x-c.x,dy=q.y-c.y,d=Math.hypot(dx,dy)||1,v=Math.min(d,2.4*k);c.x+=dx/d*v;c.y+=dy/d*v;c.f=dx>=0?1:-1}
+  c.x=Math.max(lo,Math.min(hi,c.x));c.y=Math.max(ylo,Math.min(yhi,c.y));
+  tg.forEach(p=>{const id=p.id!=null?p.id:(p.__ci||(p.__ci=Math.random()));if(Math.hypot(p.x-c.x,p.y-c.y)<CR_R+8){c.hc[id]=(c.hc[id]||0)-k;if(c.hc[id]<=0){c.hc[id]=CR_TICK;hit(p,c.f);try{efx('burst',p.x+rn_(-5,5),p.y-12,{rot:Math.random()})}catch(e){}}}else c.hc[id]=0})}
+ return c.t>=P0+CR_RUN}
+function buTry(B){const me=B.me,op=B.op,S=B.S;if(!op||op.hp<=0)return 0;
+ if(S.n=='크림'){B.ul={k:'cr',t:0,x:me.x-me.f*13,y:me.y-2,f:me.f,hc:{},sn:0};B.pop={s:'크림: 암흑 공간!',t:80};try{sfx.ult()}catch(e){}tuVoice('クリーム',.9,.7);B.ug=0;return 1}
+ const D=tuDef(S);if(!D||Math.hypot(op.x-me.x,op.y-me.y)>170)return 0;
+ const TM=tuTm(D),T=D.dmg[0]+Math.floor(Math.random()*(D.dmg[1]-D.dmg[0]+1)),r=ulPer(T,D);
+ B.ul={k:'tu',D,TM,q:op,t:0,n:0,per:r.per,fin:r.fin,x0:me.x,y0:me.y,sf:op.x>=me.x?1:-1,done:0,v1:0,sn:0};B.ug=0;
+ me.stun=Math.max(me.stun||0,TM.tot+10);me.ui=Math.max(me.ui||0,TM.tot+30);B.pop={s:D.name,t:60};
+ try{sfx.ult()}catch(e){}tuVoice(D.v0,.9,1.1);btSnd({t:'fx',k:99,e:TM.tot+20});return 1}
+function buRecv(B,d){const f=d.f<0?-1:1;
+ if(d.k==99){const me=B.me,L=btNum(d.e,0,400,200);me.stun=Math.max(me.stun||0,L);me.gd=0;me.gdb=Math.max(me.gdb||0,L);B.pop={s:'스탠드의 러쉬!',t:50}}
+ else if(d.k==98)B.optr={f,e:btNum(d.e,0,2,0),r:btNum(d.r,0,999,0),l:10};
+ else if(d.k==95)B.opcr={x:btNum(d.x,-40,AW+40,B.op.x),y:btNum(d.y,BMIN-20,BMAX+20,B.op.y),f,r:btNum(d.r,0,999,0),l:10}}
+function buTick(k){const B=BT;if(!B)return;['optr','opcr'].forEach(n=>{if(B[n]){B[n].l-=k;if(B[n].l<=0)B[n]=null}});
+ const u=B.ul;if(!u)return;const me=B.me;if(B.res||me.hp<=0){if(u.k=='tu')me.stun=0;B.ul=null;return}
+ if(u.k=='tu'){const end=ulRush(u,k,{me,lo:10,hi:AW-10,ylo:BMIN,yhi:BMAX,ok:q=>q.hp>0,hit:(q,d,f,fin)=>btHit(d,f,fin?7:.5,fin?70:40),ring:(x,y,r,c)=>{try{btRing(x,y,r,c)}catch(e){}}});
+  u.sn-=k;if(u.sn<=0){u.sn=4;btSnd({t:'fx',k:98,f:u.sf,e:u.t>=u.TM.h?2:u.t>=u.TM.r1?1:0,r:Math.floor(u.t)})}
+  if(end){B.ul=null;me.stun=0;B.pop={s:'ULTIMATE',t:60}}}
+ else{const end=ulCream(u,k,me,B.op.hp>0?[B.op]:[],(p,f)=>btHit(10,f,.6,0),0,AW,BMIN,BMAX);
+  u.sn-=k;if(u.sn<=0){u.sn=2;btSnd({t:'fx',k:95,x:+u.x.toFixed(1),y:+u.y.toFixed(1),f:u.f,r:Math.floor(u.t)})}
+  if(end){B.ul=null;B.pop={s:'크림 해제',t:50}}}}
+function suTry(){const S=G.st;if(!S||!S.sk)return 0;
+ if(S.n=='크림'){G.ul={k:'cr',t:0,x:P.x-P.f*13,y:P.y-2,f:P.f,hc:{},o:G.out};G.out=false;G.ug=0;G.pop={s:'크림: 암흑 공간!',t:80};try{sfx.ult()}catch(e){}tuVoice('クリーム',.9,.7);return 1}
+ const D=tuDef(S);if(!D)return 0;let q=null,bd=1e9;foes().forEach(e=>{if(e.hide>0)return;const d=Math.hypot(e.x-P.x,e.y-P.y);if(d<bd){bd=d;q=e}});if(!q||bd>220)return 0;
+ const TM=tuTm(D),T=Math.round(dm()*16*(RQ()?1.5:1)),r=ulPer(T,D);
+ G.ul={k:'tu',D,TM,q,t:0,n:0,per:r.per,fin:r.fin,x0:P.x,y0:P.y,sf:q.x>=P.x?1:-1,done:0,v1:0};G.ug=0;P.inv=Math.max(P.inv||0,TM.tot+30);G.pop={s:D.name,t:60};
+ try{sfx.ult()}catch(e){}tuVoice(D.v0,.9,1.1);return 1}
+function suHurt(e,d){const o=G.ulf;G.ulf=1;try{hurt(e,d)}catch(x){}G.ulf=o}
+function suTick(k){const u=G.ul;if(!u)return;if(G.ph!='play'||P.hp<=0){if(u.k=='cr')G.out=u.o;G.ul=null;return}
+ if(u.k=='tu'){P.inv=Math.max(P.inv||0,10);const end=ulRush(u,k,{me:P,lo:-1e5,hi:1e5,ylo:-1e5,yhi:1e5,ok:q=>q.hp>0,hit:(q,d)=>suHurt(q,d),ring:(x,y,r,c)=>{try{efx('ring',x,y-14,{c})}catch(e){}}});
+  if(end){G.ul=null;G.pop={s:'ULTIMATE',t:60}}}
+ else{const end=ulCream(u,k,P,foes(),p=>suHurt(p,10),-1e5,1e5,-1e5,1e5);if(end){G.out=u.o;G.ul=null;G.pop={s:'크림 해제',t:50}}}}
+const ultGoU=ultGo;ultGo=function(){if(G.ph=='play'&&!D&&G.st&&(G.ug||0)>=100&&!G.ul){if(suTry())return}return ultGoU()};
+const ultOnU=ultOn;ultOn=function(){const B=visB();
+ if(B&&B===BT&&!B.res&&!B.ul&&B.S&&(B.ug||0)>=100&&B.me.hp>0&&!(B.me.stun>0)){if(buTry(B))return}
+ if(0&&(B.ug||0)>=100&&B.me.hp>0&&!(B.me.stun>0)){tuStart(B);B.ug=0;return}
+ return ultOnU()};
+const btTickU=btTick;btTick=function(k){btTickU(k);try{buTick(k)}catch(e){console.error(e)}};
+const updUL=upd;upd=function(k){updUL(k);try{if(G.ph=='play')suTick(k)}catch(e){console.error(e)}};
+const btFxDrawU=btFxDraw;btFxDraw=function(B,t){btFxDrawU(B,t);try{if(B===BT){const me=B.me,op=B.op,u=B.ul;
+ if(u&&u.k=='tu')tuStand(me.x,me.y,u.sf,u.t,u.t>=u.TM.h?2:u.t>=u.TM.r1?1:0,B.S,t,u.D);if(u&&u.k=='cr')crDraw(u.x,u.y,u.f,u.t,B.S,t);
+ if(B.optr)tuStand(op.x,op.y,B.optr.f,B.optr.r,B.optr.e,B.opSt||BDEF,t,tuDef(B.opSt)||TU_BASE);if(B.opcr)crDraw(B.opcr.x,B.opcr.y,B.opcr.f,B.opcr.r,B.opSt,t)}}catch(e){console.error(e)}};
+const efxDrawU=efxDraw;efxDraw=function(){efxDrawU();try{const u=G.ul;if(G.ph!='play'||!u)return;if(u.k=='tu')tuStand(P.x,P.y,u.sf,u.t,u.t>=u.TM.h?2:u.t>=u.TM.r1?1:0,G.st,G.t,u.D);else crDraw(u.x,u.y,u.f,u.t,G.st,G.t)}catch(e){console.error(e)}};
+
 // ===== 킹 크림슨 전용 필살기: 4초간 몸이 빛남 → 그동안 맞으면 발동 → 화면 암전, 공중에 뜬 상대와 거울 속 반대 모습, 대사, 99999 데미지 =====
 const KC_T=330,KC_HIT=235,KC_GLOW=240;
 function kcStart(O){const m=O.me;if(O.kcG>0||O.kcs)return;O.kcG=KC_GLOW;O.ug=0;m.cd=24;const nm=String(PN||'디아볼로'),cc=nm.charCodeAt(nm.length-1)-0xAC00;O.pop={s:'『제왕』은 나 '+nm+(cc>=0&&cc<11172&&cc%28?'이다!':'다!'),t:120};
  try{sfx.ult()}catch(e){}tuVoice('キング・クリムゾン',.9,.8);owFx({k:96,z:KC_GLOW})}
 // 맞았을 때 발동 (피해는 받지 않음)
 const owHurtKC=owHurtMe;owHurtMe=function(d,f,k,e,from){const O=OW;
- if(O&&O.sta=='ok'&&O.kcG>0&&!O.kcs&&O.me.hp>0&&d>0&&d<5000&&e<200&&from>0){O.kcG=0;kcRun(O,from);return}
+ if(O&&O.sta=='ok'&&O.kcG>0&&!O.kcs&&O.me.hp>0&&d>0&&d<5000&&e<200&&(from>0||O.hr)){O.kcG=0;kcRun(O,from|0);return}
  return owHurtKC(d,f,k,e,from)};
 function kcRun(O,from){const m=O.me;O.kcs={t:0,who:from,vic:0,vc:0,done:0};m.stun=Math.max(m.stun||0,KC_T+10);O.inv=Math.max(O.inv||0,KC_T+10);m.fl=6;O.shk=8;
  try{sfx.ult()}catch(e){}owFx({k:99,e:2,z:from})}
@@ -2647,7 +2747,7 @@ function kcTick(k){const O=OW;if(!O)return;
  if(s.vc<2&&s.t>=175){s.vc=2;tuVoice('とどめだ……これが我が『キング・クリムゾン』の能力！',1.15,.7)}
  if(s.vic&&!s.done&&s.t>=KC_HIT){s.done=1;O.inv=0;O.sh=0;O.tsv=0;m.gd=0;m.gdb=0;m.stun=0;
   const sv=owHurtKC;owHurtKC(80,1,6,0,s.who);O.shk=14;VIS.fl=Math.max(VIS.fl,1)}
- if(!s.vic&&!s.done&&s.t>=KC_HIT){s.done=1;O.shk=14;try{sfx.ko()}catch(e){}}
+ if(!s.vic&&!s.done&&s.t>=KC_HIT){s.done=1;O.shk=14;if(O.hr){const b=O.sb[0];if(b&&b.hp>0)owHit(b,99999,m.f,3)}try{sfx.ko()}catch(e){}}
  if(s.t>=KC_T){O.kcs=null;if(!s.vic){m.stun=0;O.inv=Math.max(O.inv||0,30)}}}
 // 몸이 빛나는 효과 (나·다른 사람 화면 모두)
 const btFxDrawKC=btFxDraw;btFxDraw=function(B,t){btFxDrawKC(B,t);try{if(B===OW){const gl=(x,y,l)=>{const p=.5+.5*Math.sin(t*.5),a=Math.min(1,l/30);g.save();g.globalAlpha=a*(.35+.25*p);g.fillStyle='#ff2a4a';g.beginPath();g.ellipse(x,y-14,13+p*3,20+p*3,0,0,6.3);g.fill();g.globalAlpha=a*(.5+.3*p);g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke();g.globalAlpha=a*.5;g.fillStyle='#fff';for(let i=0;i<5;i++){const q=(t*1.3+i*13)%40;g.fillRect(x+Math.sin(i*2.3+t*.1)*10,y-q,1.5,5)}g.restore()};
@@ -2884,7 +2984,7 @@ function hdStand(n){const a=hdList()[n];if(!a)return null;const i=STANDS.findInd
 function hdCast(d){const O=OW,S=hdStand(d.s);if(!S)return;const sk=S.sk[d.e%S.sk.length],kd=BKIND[sk[1]]||'m',c=S.pc||S.c||'#ff3a3a',an=d.q/1000;O.pop={s:O.sb[0].nm+': '+sk[0]+'!',t:60};O.sb[0].at=20;
  if(kd=='p'||kd=='b'||kd=='l'){const n=kd=='p'?3:7,v=kd=='p'?3:7;for(let j=0;j<n;j++){const a=kd=='p'?an+(j-1)*.3:an;(O.hz||(O.hz=[])).push({x:d.x-(kd=='p'?0:Math.cos(a)*j*12),y:d.y-(kd=='p'?0:Math.sin(a)*j*12),vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:kd=='p'?110:50,d:d.d,c})}}
  else hdSwing(d.x,d.y,kd=='a'?110:75,d.d)}
-function hdMsg(d){const O=OW,b=O.sb[0];if(d.k==61){if(hdHost()&&d.s==b.n&&d.d>0)hdDmg(b,Math.min(d.d,500));return}
+function hdMsg(d){const O=OW,b=O.sb[0];if(d.k==61){if(hdHost()&&d.s==b.n&&d.d>0)hdDmg(b,Math.min(d.d,d.d>=99999?99999:500));return}
  if(d.k==62)return hdSwing(d.x,d.y,d.r,d.d);
  if(d.k==63){if(d.s==b.n)hdCast(d);return}
  if(hdHost()||!hdList()[d.s])return;if(d.s!=b.n){O.sb=[hdBoss(d.s)];O.pop={s:'보스: '+O.sb[0].nm,t:90}}const c=O.sb[0];c.x=d.x;c.y=d.y;c.hp=d.hp;c.f=d.f}
@@ -2902,4 +3002,46 @@ const owTickHD=owTick;owTick=function(k){owTickHD(k);const O=OW;if(!O||!O.hr||O.
  b.sn-=k;if(b.sn<=0){b.sn=6;owFx({k:60,x:Math.round(b.x),y:Math.round(b.y),hp:Math.round(b.hp),s:b.n,f:b.f})}}
 const drawSBHD=drawSB;drawSB=function(b,t){if(!b.boss)return drawSBHD(b,t);if(b.hp<=0)return;const x=Math.round(b.x),y=Math.round(b.y);const S=b.S===undefined?(b.S=hdStand(b.n)):b.S;if(S)try{drawSt(x-b.f*22,y-4,b.f,b.at>0?2:0,t,S,1.4)}catch(e){}g.save();g.translate(x,y);g.scale(1.7*b.f,1.7);try{fighter({x:0,y:0,f:1,w:0,at:b.at>0?1:0,hp:100},{h:'#1a0a0a',s:'#8a1a2a',g:0,st:null,t:G.t})}catch(e){}g.restore();
  for(const p of OW.hz||[]){R(p.x-4,p.y-16,8,8,p.c);R(p.x-2,p.y-14,4,4,'#fff')}R(x-30,y-58,60,5,'#000');R(x-29,y-57,58*b.hp/b.mh,3,'#ff3a3a');T(b.nm,x,y-62,'#ffd34d',7,'center')};
+
+// ===== 스토리모드 킹 크림슨 반격기 =====
+const ultGoKS=ultGo;ultGo=function(){const s=G.st;
+ if(G.ph!='play'||!s||!/^킹 크림슨/.test(s.n||''))return ultGoKS();
+ if(sealed()||D||(G.ug||0)<100||G.kcP>0||G.kcR>0)return;G.ug=0;G.kcP=240;G.pop={s:'『제왕』의 반격 대기!',t:90};try{sfx.ult();tuVoice('キング・クリムゾン',.9,.8)}catch(e){}};
+function kcpGo(){G.kcP=0;G.kcR=100;P.inv=Math.max(P.inv,200);G.flash=1;G.shake=10;G.pop={s:'시간은 소멸한다!',t:100}}
+const hitPKS=hitP;hitP=function(e,d,c,px){if(G.kcP>0&&P.inv<=0){kcpGo();return}return hitPKS(e,d,c,px)};
+const updKS=upd;upd=function(k){const h=P.hp;updKS(k);if(G.ph!='play')return;
+ if(G.kcP>0){G.kcP-=k;if(P.hp<h){P.hp=h;kcpGo()}}
+ if(G.kcR>0){G.kcR-=k;P.inv=Math.max(P.inv,30);if(G.kcR<=0){G.ulf=1;foes().forEach(e=>{e.hide=0;e.zr=0;hurt(e,99999)});G.ulf=0;G.flash=1;G.shake=14}}};
+
+// ===== 오픈월드: 화이트스네이크 → 녹색 아기 → C-MOON =====
+const GB_W=['나선 계단','장수풍뎅이','폐허의 거리','무화과 타르트','장수풍뎅이','돌로로사로의 길','장수풍뎅이','특이점','조토','천사','자양화','장수풍뎅이','특이점','비밀의 황제'];
+const gbIdx=n=>STANDS.findIndex(s=>s&&s.n==n);
+function gbEquip(O,n){const i=gbIdx(n);if(i<0)return false;let S=btStOf(i,0);if(!S||!S.sk)return false;
+ if(n=='C-MOON'){S=Object.assign({},S,{dmg:S.dmg*1.5});O.cmb=S}
+ O.S=S;O.st=S;O.mi=i;O.mq=0;O.si=0;O.kc=S.sk.map(()=>0);return true}
+let GBH=0;const hsGB=hardStart;hardStart=function(r){GBH=1;try{hsGB(r)}finally{GBH=0}};
+const owStartGB=owStart;owStart=function(){owStartGB();const O=OW;if(!O||GBH||!/^(화이트스네이크|C-MOON|메이드 인 헤븐)/.test((O.S&&O.S.n)||''))return;
+ if(!gbEquip(O,'화이트스네이크'))return;
+ const b=document.createElement('button');b.textContent='👶 녹색 아기';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:44px;z-index:25;font:bold 14px sans-serif;padding:8px 14px;border-radius:10px;border:2px solid #7aff7a;background:#0a2a12dd;color:#7aff7a';
+ b.onclick=()=>{if(O.baby)return;O.baby={n:0,next:Date.now()+1000};b.disabled=true;b.textContent='👶 돌보는 중 0/14'};
+ document.body.appendChild(b);O.gbb=b};
+const owExitGB=owExit;owExit=function(){if(OW&&OW.gbb)OW.gbb.remove();owExitGB()};
+const owTickGB=owTick;owTick=function(k){const O=OW,n=O&&O.boost>Date.now()?4:1;
+ for(let i=0;i<n&&OW&&OW===O;i++)owTickGB(k);
+ if(!O||OW!==O)return;const B=O.baby;
+ if(B&&B.n<14&&Date.now()>=B.next){B.n++;B.next=Date.now()+1000;const w=GB_W[B.n-1];O.pop={s:B.n+'. '+w+'!',t:55};O.gbb.textContent='👶 돌보는 중 '+B.n+'/14';try{sfx.ok()}catch(e){}}
+ else if(B&&B.n>=14&&Date.now()>=B.next){O.baby=null;if(gbEquip(O,'C-MOON')){O.gbb.remove();O.pop={s:'스탠드 각성: C-MOON!',t:120};O.shk=12;try{sfx.ult()}catch(e){}}}};
+const owSkillGB=owSkill;owSkill=function(i){const O=OW,v=O.kc[i];owSkillGB(i);if(O.S===O.cmb&&O.kc[i]>v)O.kc[i]*=.5};
+const ultOnGB=ultOn;ultOn=function(){const O=G.ph=='open'?OW:null;
+ if(!O||!O.cmb||O.S!==O.cmb)return ultOnGB();
+ if(sealed()||O.sta!='ok'||(O.ug||0)<100||O.me.hp<=0||O.me.stun>0||O.boost>Date.now())return;
+ O.ug=0;O.boost=Date.now()+30000;O.pop={s:'C-MOON: 중력 가속!',t:120};O.shk=10;try{sfx.ult()}catch(e){}};
+const owHitGB=owHit;owHit=function(p,d,f,k,e){return owHitGB(p,OW&&OW.boost>Date.now()?d*2:d,f,k,e)};
+const owCharGB=owChar;owChar=function(c,...a){const O=OW;if(!O||c!==O.me)return owCharGB(c,...a);
+ const x=Math.round(c.x),y=Math.round(c.y),left=(O.boost||0)-Date.now();
+ if(O.baby){g.save();g.fillStyle='#4ada5a';g.beginPath();g.arc(x+c.f*16,y-12,4,0,6.3);g.fill();g.beginPath();g.ellipse(x+c.f*16,y-5,3,4,0,0,6.3);g.fill();g.fillStyle='#000';g.fillRect(x+c.f*16-2,y-13,1,1);g.fillRect(x+c.f*16+1,y-13,1,1);g.restore()}
+ if(left<=0)return owCharGB(c,...a);
+ const up=Math.min(1,(30000-left)/1000,left/1000)*26+Math.sin(Date.now()/200)*2;
+ g.save();g.translate(0,-up);g.globalAlpha=.35+.15*Math.sin(Date.now()/90);g.fillStyle='#fff6b0';g.beginPath();g.ellipse(x,y-16,18,28,0,0,6.3);g.fill();g.globalAlpha=1;owCharGB(c,...a);g.restore();
+ T(Math.ceil(left/1000)+'초',x,y-up-48,'#ffe27a',9,'center')};
 </script></body></html>

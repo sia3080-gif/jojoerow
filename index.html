@@ -3022,16 +3022,17 @@ function gbEquip(O,n){const i=gbIdx(n);if(i<0)return false;let S=btStOf(i,0);if(
 let GBH=0;const hsGB=hardStart;hardStart=function(r){GBH=1;try{hsGB(r)}finally{GBH=0}};
 const owStartGB=owStart;owStart=function(){owStartGB();const O=OW;if(!O||GBH||!/^(화이트스네이크|C-MOON|메이드 인 헤븐)/.test((O.S&&O.S.n)||''))return;
  if(!gbEquip(O,'화이트스네이크'))return;
- const b=document.createElement('button');b.textContent='👶 녹색 아기';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:44px;z-index:25;font:bold 14px sans-serif;padding:8px 14px;border-radius:10px;border:2px solid #7aff7a;background:#0a2a12dd;color:#7aff7a';
- b.onclick=()=>{if(O.baby)return;O.baby={n:0,next:Date.now()+1000};b.disabled=true;b.textContent='👶 돌보는 중 0/14'};
- document.body.appendChild(b);O.gbb=b};
-const owExitGB=owExit;owExit=function(){if(OW&&OW.gbb)OW.gbb.remove();owExitGB()};
+ // 녹색 아기를 B키 스킬로 추가 (맨 뒤에 넣어 다른 스킬 번호는 그대로)
+ O.S=O.st=Object.assign({},O.S,{sk:[...O.S.sk,['녹색 아기','gbaby']]});O.si=O.S.sk.length-1;O.kc=O.S.sk.map(()=>0);
+ O.pop={s:'B: 녹색 아기 돌보기',t:120}};
 const owTickGB=owTick;owTick=function(k){const O=OW,n=O&&O.boost>Date.now()?4:1;
  for(let i=0;i<n&&OW&&OW===O;i++)owTickGB(k);
  if(!O||OW!==O)return;const B=O.baby;
- if(B&&B.n<14&&Date.now()>=B.next){B.n++;B.next=Date.now()+1000;const w=GB_W[B.n-1];O.pop={s:B.n+'. '+w+'!',t:55};O.gbb.textContent='👶 돌보는 중 '+B.n+'/14';try{sfx.ok()}catch(e){}}
- else if(B&&B.n>=14&&Date.now()>=B.next){O.baby=null;if(gbEquip(O,'C-MOON')){O.gbb.remove();O.pop={s:'스탠드 각성: C-MOON!',t:120};O.shk=12;try{sfx.ult()}catch(e){}}}};
-const owSkillGB=owSkill;owSkill=function(i){const O=OW,v=O.kc[i];owSkillGB(i);if(O.S===O.cmb&&O.kc[i]>v)O.kc[i]*=.5};
+ if(B&&B.n<14&&Date.now()>=B.next){B.n++;B.next=Date.now()+1000;const w=GB_W[B.n-1];O.pop={s:B.n+'. '+w+'!',t:55};try{sfx.ok()}catch(e){}}
+ else if(B&&B.n>=14&&Date.now()>=B.next){O.baby=null;if(gbEquip(O,'C-MOON')){O.pop={s:'스탠드 각성: C-MOON!',t:120};O.shk=12;try{sfx.ult()}catch(e){}}}};
+const owSkillGB=owSkill;owSkill=function(i){const O=OW,v=O.kc[i];
+ if(O.S.sk[i]&&O.S.sk[i][1]=='gbaby'){if(sealed()||O.me.hid||O.baby)return;O.baby={n:0,next:Date.now()+1000};O.kc[i]=60;O.pop={s:'녹색 아기 돌보기 시작!',t:55};return}
+ owSkillGB(i);if(O.S===O.cmb&&O.kc[i]>v)O.kc[i]*=.5};
 const ultOnGB=ultOn;ultOn=function(){const O=G.ph=='open'?OW:null;
  if(!O||!O.cmb||O.S!==O.cmb)return ultOnGB();
  if(sealed()||O.sta!='ok'||(O.ug||0)<100||O.me.hp<=0||O.me.stun>0||O.boost>Date.now())return;

@@ -28,8 +28,8 @@ function onAdmin(c,m){if(m.t=='alogin'){const real=process.env.ADMIN_PASSWORD;
  const live=[...all].filter(o=>o!==c&&!o.dead),inGame=o=>(o.wid||o.room)&&o.nm;
  const find=nm=>{if(!nm)return[];const p=live.filter(o=>o.pn===nm);return p.length?p:live.filter(o=>inGame(o)&&o.nm===nm)};
  if(m.t=='awarn'){const msg=String(m.msg||'').trim().slice(0,100),l=find(String(m.to||''));if(msg)l.forEach(o=>send(o,{t:'warn',msg}));return send(c,{t:'asent',n:msg?l.length:0})}
- if(m.t=='aact'){const nm=String(m.to||''),act=String(m.act);if(!['mute','unmute','stands','money','scare','give'].includes(act))return;const amt=act=='give'?Math.min(1e9,Math.floor(Number(m.amt))):0;if(act=='give'&&!(amt>=1))return send(c,{t:'ano',why:'코인 수가 올바르지 않아요'});const l=find(nm);
-  if(l.length){if(act=='mute')muted.add(nm);if(act=='unmute')muted.delete(nm);l.forEach(o=>send(o,act=='give'?{t:'acmd',act,amt}:{t:'acmd',act}))}return send(c,{t:'asent',n:l.length})}
+ if(m.t=='aact'){const nm=String(m.to||''),act=String(m.act);if(!['mute','unmute','stands','money','scare','give','chapter'].includes(act))return;const amt=act=='give'?Math.min(1e9,Math.floor(Number(m.amt))):0;if(act=='give'&&!(amt>=1))return send(c,{t:'ano',why:'코인 수가 올바르지 않아요'});const chn=act=='chapter'?Math.floor(Number(m.amt)):0;if(act=='chapter'&&!(chn>=0&&chn<200))return send(c,{t:'ano',why:'장 번호가 올바르지 않아요'});const l=find(nm);
+  if(l.length){if(act=='mute')muted.add(nm);if(act=='unmute')muted.delete(nm);l.forEach(o=>send(o,act=='give'?{t:'acmd',act,amt}:act=='chapter'?{t:'acmd',act,amt:chn}:{t:'acmd',act}))}return send(c,{t:'asent',n:l.length})}
  if(m.t=='abcast'){const msg=String(m.msg||'').trim().slice(0,200);if(!msg)return send(c,{t:'asent',n:0});
   const cov=new Set(live.filter(o=>o.pn).map(o=>o.pn)),tg=live.filter(o=>o.pn||(inGame(o)&&!cov.has(o.nm)));tg.forEach(o=>send(o,{t:'bcast',msg}));return send(c,{t:'asent',n:tg.length})}
  send(c,{t:'alist',v:3,conns:live.length,anon:live.filter(o=>!o.pn&&!inGame(o)).length,list:[...new Set(live.map(o=>o.pn||(inGame(o)?o.nm:'')).filter(Boolean))].slice(0,60)})}

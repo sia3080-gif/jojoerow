@@ -2703,7 +2703,9 @@ function adminOpen(pw){if(!/^https?:$/.test(location.protocol))return later0(()=
  sel.value='';const mark=()=>[...sel.children].forEach(b=>{const on=b.dataset.n===sel.value;b.style.background=on?'#ffd34d':'#3a2a6a';b.style.color=on?'#000':'#fff'});
  giveB.onclick=()=>{if(!sel.value){st.textContent='대상을 골라주세요';return}const n=Math.floor(Number(amt.value));if(!(n>=1)){st.textContent='줄 코인 수를 입력하세요';return}if(n>1e9){st.textContent='한 번에 최대 10억까지예요';return}if(!confirm(sel.value+' 에게 코인 '+n+'개를 줄까요?'))return;tx({t:'aact',to:sel.value,act:'give',amt:n})};
  bB.onclick=()=>{const v=bin.value.trim();if(!v){st.textContent='보낼 메시지를 입력하세요';return}if(!confirm('접속 중인 모든 사람에게 보낼까요?\n'+v))return;tx({t:'abcast',msg:v})};
- d.append(info,st,sel,inp,go,...acts,amt,giveB,bin,bB,re,x);document.body.appendChild(d);
+ const chS=document.createElement('select');chS.style.cssText='font-size:16px;padding:6px;margin:4px;width:80%';CH.forEach((c,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(i+1)+'장 · '+String(c.n).slice(0,24);chS.appendChild(o)});
+ const chB=mk('button','📖 선택한 사람을 이 장으로 옮기기');chB.onclick=()=>{if(!sel.value){st.textContent='대상을 골라주세요';return}const n=+chS.value;if(!confirm(sel.value+' 을(를) '+(n+1)+'장으로 옮길까요? (그 사람의 게임이 다시 시작돼요)'))return;tx({t:'aact',to:sel.value,act:'chapter',amt:n})};
+ d.append(info,st,sel,inp,go,...acts,amt,giveB,chS,chB,bin,bB,re,x);document.body.appendChild(d);
  const ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host),tx=o=>{if(ws.readyState==1)ws.send(JSON.stringify(o))};
  const block=e=>{e.stopImmediatePropagation()};addEventListener('keydown',block,true);
  let auto=0,shown=null,say1=1;
@@ -2729,6 +2731,10 @@ function adminCmd(act,amt){const say_=s=>{if(OW)chatAdd('시스템',s);else if(B
  else if(act=='unmute')say_('채팅 금지가 해제됐어요');
  else if(act=='money'){SH.c=0;shSave();say_('관리자가 코인을 삭제했어요')}
  else if(act=='give'){const n=Math.max(0,Math.min(1e9,Math.floor(Number(amt))||0));if(n>0){SH.c=Math.min(2e9,(SH.c||0)+n);shSave();say_('🪙 관리자가 코인 '+n+'개를 줬어요!')}}
+ else if(act=='chapter'){const n=Math.max(0,Math.min(CH.length-1,Math.floor(Number(amt))||0));
+  try{const d=JSON.parse(localStorage.getItem(SKEY)||'null');if(!d||d.v!=1){say_('저장된 스토리가 없어서 장을 옮기지 못했어요');return}
+   d.ch=n;d.wv=0;localStorage.setItem(SKEY,JSON.stringify(d));if(n>=1)setProg('pro');if(n>=8)setProg('c8')}catch(e){return}
+  saveGame=function(){};if(OW)owExit();askBox('관리자가 '+(n+1)+'장으로 옮겼어요. 다시 시작해요',['확인'],()=>location.reload());setTimeout(()=>location.reload(),4000)}
  else if(act=='stands'){saveGame=function(){};SH.v=[];shSave();try{localStorage.removeItem('jojoBtSt');localStorage.removeItem(SKEY)}catch(e){}
   if(OW)owExit();if(window.ASKOPEN)setTimeout(()=>location.reload(),3000);askBox('관리자가 스탠드를 전부 삭제했어요. 다시 시작해 주세요',['확인'],()=>location.reload())}}
 

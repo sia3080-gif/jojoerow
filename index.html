@@ -2164,7 +2164,7 @@ function owTick(k){const O=OW;if(!O)return;G.t+=k;const m=O.me,S=O.S,pa=pA,pb=pB
  if(m.fl>0)m.fl-=k;if(O.shk>0)O.shk-=k;if(O.inv>0)O.inv-=k;if(O.bf>0)O.bf-=k;if(O.ts>0)O.ts-=k;if(O.tsv>0)O.tsv-=k;if(O.me.rush>0)O.me.rush-=k;if(O.me.slw>0)O.me.slw-=k;if(O.me.pz>0){O.me.pz-=k;O.me.hp=Math.max(1,O.me.hp-.08*k)}if(O.sh>0)O.sh-=k;if(O.pop){O.pop.t-=k;if(O.pop.t<=0)O.pop=null}
  O.fx=O.fx.filter(f=>(f.t-=k)>0);O.kc=O.kc.map(v=>v-k);m.cd-=k;
  O.ps.forEach(p=>{if(p.fl>0)p.fl-=k;const e=Math.min(1,.35*k),ox=p.x,oy=p.y;p.x+=(p.tx-p.x)*e;p.y+=(p.ty-p.y)*e;p.mv=Math.abs(p.x-ox)+Math.abs(p.y-oy)>.15?1:0});
- for(const p of O.pj){if(O.ts>0&&!p.own)continue;p.x+=p.vx*k;p.l-=k;if(p.hm&&p.own){let b=null,bd=1e9;for(const q of owLive()){const dd=Math.hypot(q.x-p.x,q.y-p.y);if(dd<bd){bd=dd;b=q}}if(b)p.y+=Math.max(-.9,Math.min(.9,(b.y-p.y)*.08))*k}if(p.own)for(const q of owLive()){if(p.hd.has(q.id)||Math.abs(p.x-q.x)>8+(p.z||1)*4||Math.abs(p.y-q.y)>12+(p.z||1)*2)continue;if(p.tu)p.tu(q);else owHit(q,p.d,p.vx<0?-1:1,p.k);p.hd.add(q.id);if(!p.pi){p.l=0;break}}}
+ for(const p of O.pj){if(O.ts>0&&!p.own)continue;if(p.seek&&p.own){let b=null,bd=1e9;const A=owLive(),P_=A.filter(q=>O.ps.has(q.id));for(const q of P_.length?P_:A){const dd=Math.hypot(q.x-p.x,q.y-p.y);if(dd<bd){bd=dd;b=q}}if(b&&bd>0){const st=Math.min(p.seek,bd/Math.max(k,.01));p.vx=(b.x-p.x)/bd*st;p.y+=(b.y-p.y)/bd*st*k}}p.x+=p.vx*k;p.l-=k;if(p.hm&&p.own){let b=null,bd=1e9;for(const q of owLive()){const dd=Math.hypot(q.x-p.x,q.y-p.y);if(dd<bd){bd=dd;b=q}}if(b)p.y+=Math.max(-.9,Math.min(.9,(b.y-p.y)*.08))*k}if(p.own)for(const q of owLive()){if(p.hd.has(q.id)||Math.abs(p.x-q.x)>8+(p.z||1)*4||Math.abs(p.y-q.y)>12+(p.z||1)*2)continue;if(p.tu)p.tu(q);else owHit(q,p.d,p.vx<0?-1:1,p.k);p.hd.add(q.id);if(!p.pi){p.l=0;break}}}
  O.pj=O.pj.filter(p=>p.l>0&&p.x>-9000&&p.x<OWS+9000);
  if(O.sta!='ok'){if(pb)owExit();return}
  const dead=m.hp<=0;m.mv=0;
@@ -2521,10 +2521,14 @@ function tuVoice(s,rate,pitch){try{if(!s||(typeof MUTE!='undefined'&&MUTE)||!win
  const vs=speechSynthesis.getVoices().find(x=>/^ja/i.test(x.lang));if(vs)u.voice=vs;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 // 1단계: 판정 공격 발사 — 맞아야만 다음 단계로
 function tuStart(O){
- if(O.tu)return;const m=O.me,D=tuDef(O.S);if(!D)return;const n0=O.pj.length;
+ if(O.tu)return;const m=O.me,D=tuDef(O.S);if(!D)return;
+ if(!/^터스크/.test(O.S.n)){m.at=2;m.atT=16;m.cd=24;O.pop={s:D.name,t:50};try{sfx.skill(O.S.n)}catch(e){}
+  let b=null,bd=1e9;for(const q of owLive()){const dx=(q.x-m.x)*m.f,dy=Math.abs(q.y-m.y);if(dx>-8&&dx<55&&dy<24&&dx+dy<bd){bd=dx+dy;b=q}}
+  owRing(m.x+m.f*22,m.y-12,24,'#ffe27a');if(b){O.tu={ph:'shot',D};tuNailHit(O,b)}else O.pop={s:'필살기 빗나감…',t:50};return}
+ const n0=O.pj.length;
  owShoot({vx:m.f*D.sh.vx,l:D.sh.l,d:0,z:D.sh.z,k:0});
  const pj=O.pj[O.pj.length-1];if(!pj||O.pj.length==n0)return;
- if(/^터스크/.test(O.S.n))O.ug=0;pj.pi=0;pj.tu=q=>tuNailHit(O,q);O.tu={ph:'shot',pj,D};
+ if(/^터스크/.test(O.S.n)){O.ug=0;pj.seek=Math.abs(pj.vx)}pj.pi=0;pj.tu=q=>tuNailHit(O,q);O.tu={ph:'shot',pj,D};
  m.at=2;m.atT=16;m.cd=24;O.pop={s:D.name,t:50};
  try{sfx.skill(O.S.n)}catch(e){}
  efx('txt',m.x,m.y-42,{s:D.name,c:'#ffe27a',z:9})}
@@ -2602,7 +2606,7 @@ function tuDraw(){const O=OW;if(G.ph!='open'||!O||!O.tu||O.tu.ph!='rush')return;
 
 // ===== 킹 크림슨 전용 필살기: 4초간 몸이 빛남 → 그동안 맞으면 발동 → 화면 암전, 공중에 뜬 상대와 거울 속 반대 모습, 대사, 99999 데미지 =====
 const KC_T=330,KC_HIT=235,KC_GLOW=240;
-function kcStart(O){const m=O.me;if(O.kcG>0||O.kcs)return;O.kcG=KC_GLOW;O.ug=0;m.cd=24;O.pop={s:'킹 크림슨! 4초간 반격 태세',t:70};
+function kcStart(O){const m=O.me;if(O.kcG>0||O.kcs)return;O.kcG=KC_GLOW;O.ug=0;m.cd=24;const nm=String(PN||'디아볼로'),cc=nm.charCodeAt(nm.length-1)-0xAC00;O.pop={s:'『제왕』은 나 '+nm+(cc>=0&&cc<11172&&cc%28?'이다!':'다!'),t:120};
  try{sfx.ult()}catch(e){}tuVoice('キング・クリムゾン',.9,.8);owFx({k:96,z:KC_GLOW})}
 // 맞았을 때 발동 (피해는 받지 않음)
 const owHurtKC=owHurtMe;owHurtMe=function(d,f,k,e,from){const O=OW;
@@ -2617,8 +2621,8 @@ function kcTick(k){const O=OW;if(!O)return;
  O.ps.forEach(p=>{if(p.kcT>0)p.kcT-=k});if(O.kcG>0)O.kcG-=k;
  const s=O.kcs;if(!s)return;const m=O.me;if(O.sta!='ok'){O.kcs=null;return}
  s.t+=k;
- if(s.vc<1&&s.t>=30){s.vc=1;tuVoice('これが　お前の未来だ',.9,.7)}
- if(s.vc<2&&s.t>=130){s.vc=2;tuVoice('だが　お前は　もう　その未来に　たどり着けない！',.95,.7)}
+ if(s.vc<1&&s.t>=30){s.vc=1;tuVoice('お前が今　目撃し　そして触れたものは……『未来』のお前自身だ',1.1,.7)}
+ if(s.vc<2&&s.t>=175){s.vc=2;tuVoice('とどめだ……これが我が『キング・クリムゾン』の能力！',1.15,.7)}
  if(s.vic&&!s.done&&s.t>=KC_HIT){s.done=1;O.inv=0;O.sh=0;O.tsv=0;m.gd=0;m.gdb=0;m.stun=0;
   const sv=owHurtKC;owHurtKC(99999,1,6,0,s.who);O.shk=14;VIS.fl=Math.max(VIS.fl,1)}
  if(!s.vic&&!s.done&&s.t>=KC_HIT){s.done=1;O.shk=14;try{sfx.ko()}catch(e){}}
@@ -2655,9 +2659,8 @@ function kcScreen(){const O=OW;if(G.ph!='open'||!O||!O.kcs)return;const s=O.kcs,
  // 위아래 시네마 바
  g.globalAlpha=1;g.fillStyle='#000';const bh=Math.min(24,t*.8);g.fillRect(-8,-8,VW+16,bh+8);g.fillRect(-8,VH-bh,VW+16,bh+8);
  g.globalAlpha=a;g.textAlign='center';g.textBaseline='alphabetic';g.lineJoin='round';g.lineWidth=3;g.strokeStyle='#000';g.fillStyle='#ffe6e6';
- const L1='이것이 너의 미래이다.',L2='하지만 너는 더 이상 그 미래에 도달할 수 없다!';
- if(t>=30&&t<130){g.font='bold 11px sans-serif';const n=Math.min(L1.length,Math.floor((t-30)/2.5));g.strokeText(L1.slice(0,n),cx,VH-9);g.fillText(L1.slice(0,n),cx,VH-9)}
- if(t>=130&&t<KC_HIT+20){g.font='bold 9px sans-serif';const n=Math.min(L2.length,Math.floor((t-130)/2));g.strokeText(L2.slice(0,n),cx,VH-9);g.fillText(L2.slice(0,n),cx,VH-9)}
+ for(const[L,t0,t1]of[['네가 방금 목격하고 또한 접촉한 것은……',30,110],['『미래』의 너 자신이다.',110,170],['끝내주마…… 이것이 내 『킹 크림슨』의 능력!',170,KC_T-25]])
+  if(t>=t0&&t<t1){g.font='bold 10px sans-serif';const q=L.slice(0,Math.floor((t-t0)/1.8));g.strokeText(q,cx,VH-9);g.fillText(q,cx,VH-9)}
  if(t>=20&&t<KC_HIT){g.globalAlpha=a*.7;g.font='900 14px sans-serif';g.fillStyle='#b0102a';g.strokeStyle='#000';g.lineWidth=2;g.strokeText('ドドドド',30+H(2)*3,50);g.fillText('ドドドド',30+H(2)*3,50);g.strokeText('ゴゴゴ',VW-34,VH*.78);g.fillText('ゴゴゴ',VW-34,VH*.78)}
  if(t>=KC_HIT&&t<KC_HIT+45){const q=(t-KC_HIT)/45;g.globalAlpha=Math.max(0,1-q*1.6);g.fillStyle='#fff';g.fillRect(-8,-8,VW+16,VH+16);
   g.globalAlpha=Math.max(0,1-q);g.strokeStyle='#e0183a';g.lineWidth=3;g.beginPath();g.moveTo(-8,VH*.7);g.lineTo(VW+8,VH*.25);g.stroke();

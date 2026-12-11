@@ -2638,8 +2638,10 @@ function crTick(k){const O=OW;if(!O)return;O.ps.forEach(p=>{if(p.crm){p.crm.l-=k
  c.t+=k;const P0=CR_GROW+CR_ROUND;
  if(c.t<P0){c.x+=((m.x-m.f*13)-c.x)*.3;c.y+=((m.y-2)-c.y)*.3;c.f=m.f}
  else{let q=null,bd=1e9;crTg(O).forEach(p=>{const d=Math.hypot(p.x-c.x,p.y-c.y);if(d<bd){bd=d;q=p}});
-  if(q){const dx=q.x-c.x,dy=q.y-c.y,d=Math.hypot(dx,dy)||1,v=Math.min(d,2.4*k);c.x+=dx/d*v;c.y+=dy/d*v;c.f=dx>=0?1:-1}
+  if(q){const dx=q.x-c.x,dy=q.y-c.y,d=Math.hypot(dx,dy)||1,v=Math.min(d,1*k);c.x+=dx/d*v;c.y+=dy/d*v;c.f=dx>=0?1:-1}
   c.x=Math.max(0,Math.min(OWS,c.x));c.y=Math.max(0,Math.min(OWS,c.y));
+  // 본체가 구체를 따라감
+  if(c.bx==null){c.bx=m.x;c.by=m.y}{const dx=c.x-c.f*18-c.bx,dy=c.y-c.by,d=Math.hypot(dx,dy),v=Math.min(d,1.1*k);if(d>1){c.bx+=dx/d*v;c.by+=dy/d*v;m.mv=1}m.x=Math.max(14,Math.min(OWS-14,c.bx));m.y=Math.max(14,Math.min(OWS-14,c.by));m.f=c.f;m.kx=m.ky=0}
   crTg(O).forEach(p=>{const id=p.id;
    if(Math.hypot(p.x-c.x,p.y-c.y)<CR_R+8){c.hc[id]=(c.hc[id]||0)-k;if(c.hc[id]<=0){c.hc[id]=CR_TICK;owHit(p,10,c.f,.6,0);try{efx('burst',p.x+rn_(-5,5),p.y-12,{rot:Math.random()})}catch(e){}}}else c.hc[id]=0})}
  c.sn-=k;if(c.sn<=0){c.sn=2;owFx({k:95,x:+c.x.toFixed(1),y:+c.y.toFixed(1),z:Math.floor(c.t),f:c.f})}
@@ -2680,8 +2682,9 @@ function ulRush(u,k,A){const m=A.me,q=u.q,D=u.D,TM=u.TM;if(!A.ok(q))return 1;u.t
 function ulCream(c,k,me,tg,hit,lo,hi,ylo,yhi){c.t+=k;const P0=CR_GROW+CR_ROUND;
  if(c.t<P0){c.x+=((me.x-me.f*13)-c.x)*.3;c.y+=((me.y-2)-c.y)*.3;c.f=me.f}
  else{let q=null,bd=1e9;tg.forEach(p=>{const d=Math.hypot(p.x-c.x,p.y-c.y);if(d<bd){bd=d;q=p}});
-  if(q){const dx=q.x-c.x,dy=q.y-c.y,d=Math.hypot(dx,dy)||1,v=Math.min(d,2.4*k);c.x+=dx/d*v;c.y+=dy/d*v;c.f=dx>=0?1:-1}
+  if(q){const dx=q.x-c.x,dy=q.y-c.y,d=Math.hypot(dx,dy)||1,v=Math.min(d,1*k);c.x+=dx/d*v;c.y+=dy/d*v;c.f=dx>=0?1:-1}
   c.x=Math.max(lo,Math.min(hi,c.x));c.y=Math.max(ylo,Math.min(yhi,c.y));
+  {if(c.bx==null){c.bx=me.x;c.by=me.y}const dx=c.x-c.f*18-c.bx,dy=c.y-c.by,d=Math.hypot(dx,dy),v=Math.min(d,1.1*k);if(d>1){c.bx+=dx/d*v;c.by+=dy/d*v}me.x=c.bx;me.y=c.by;me.f=c.f}
   tg.forEach(p=>{const id=p.id!=null?p.id:(p.__ci||(p.__ci=Math.random()));if(Math.hypot(p.x-c.x,p.y-c.y)<CR_R+8){c.hc[id]=(c.hc[id]||0)-k;if(c.hc[id]<=0){c.hc[id]=CR_TICK;hit(p,c.f);try{efx('burst',p.x+rn_(-5,5),p.y-12,{rot:Math.random()})}catch(e){}}}else c.hc[id]=0})}
  return c.t>=P0+CR_RUN}
 function buTry(B){const me=B.me,op=B.op,S=B.S;if(!op||op.hp<=0)return 0;
@@ -3020,7 +3023,7 @@ function gbEquip(O,n){const i=gbIdx(n);if(i<0)return false;let S=btStOf(i,0);if(
  if(n=='C-MOON'){S=Object.assign({},S,{dmg:S.dmg*1.5});O.cmb=S}
  O.S=S;O.st=S;O.mi=i;O.mq=0;O.si=0;O.kc=S.sk.map(()=>0);return true}
 let GBH=0;const hsGB=hardStart;hardStart=function(r){GBH=1;try{hsGB(r)}finally{GBH=0}};
-const owStartGB=owStart;owStart=function(){owStartGB();const O=OW;if(!O||GBH||!/^(화이트스네이크|C-MOON|메이드 인 헤븐)/.test((O.S&&O.S.n)||''))return;
+const owStartGB=owStart;owStart=function(){owStartGB();const O=OW;if(!O||!/^(화이트스네이크|C-MOON|메이드 인 헤븐)/.test((O.S&&O.S.n)||''))return;
  if(!gbEquip(O,'화이트스네이크'))return;
  // 녹색 아기를 B키 스킬로 추가 (맨 뒤에 넣어 다른 스킬 번호는 그대로)
  O.S=O.st=Object.assign({},O.S,{sk:[...O.S.sk,['녹색 아기','gbaby']]});O.si=O.S.sk.length-1;O.kc=O.S.sk.map(()=>0);
@@ -3047,7 +3050,7 @@ const owCharGB=owChar;owChar=function(c,...a){const O=OW;if(!O||c!==O.me)return 
  T(Math.ceil(left/1000)+'초',x,y-up-48,'#ffe27a',9,'center')};
 
 // ===== 오픈월드 전용: C-MOON 필살기 → 상승·발광·하강 → 메이드 인 헤븐 진화 / 일순(20초 시간 가속) =====
-const MH_RISE=900,MH_GLOW=2000,MH_END=2800,MH_DUR=20000;
+const MH_RISE=1200,MH_GLOW=4200,MH_END=5000,MH_DUR=20000;
 function mhStart(O){O.ug=0;O.mhc={t0:Date.now()};owSend({t:'ofx',k:70,x:+O.me.x.toFixed(1),y:+O.me.y.toFixed(1),f:O.me.f});O.pop={s:'C-MOON: 시간이 가속한다…',t:90};try{sfx.ult()}catch(e){}}
 function mhEvolve(O){
  // 원래 C-MOON 필살기(중력 가속)를 실행하고 메이드 인 헤븐으로 진화
@@ -3072,7 +3075,7 @@ const owStartMH=owStart;owStart=function(){owStartMH.apply(this,arguments);const
 const owTickMH=owTick;owTick=function(k){const O=OW;
  if(O&&O.mhc){const m=O.me,dt=Date.now()-O.mhc.t0;
   if(m.hp<=0)O.mhc=null;
-  else{m.stun=Math.max(m.stun||0,3);O.inv=Math.max(O.inv||0,5);
+  else{m.stun=Math.max(m.stun||0,3);m.gd=0;
    if(dt>=MH_END){owTickMH(k);if(OW===O)mhEvolve(O);return}}}
  owTickMH(k);
  if(!O||OW!==O||O.sta!='ok')return;
@@ -3105,4 +3108,90 @@ const owCharMH=owChar;owChar=function(c,...a){const O=OW;if(!O)return owCharMH(c
  g.globalAlpha=1;owCharMH(c,...a);
  if(dt>=MH_RISE&&dt<MH_GLOW){g.globalAlpha=.35+.35*Math.sin(dt/45);g.fillStyle='#fff';g.beginPath();g.ellipse(x,y-16,10,20,0,0,6.3);g.fill()}
  g.restore()};
+
+// ===== 오픈월드: MP (화이트스네이크 / C-MOON / 메이드 인 헤븐) =====
+const MPMAX=10,mpOn=O=>!!(O&&O.S&&/^(화이트스네이크|C-MOON|메이드 인 헤븐)/.test(O.S.n||''));
+const mpAdd=O=>{O.mp=Math.min(MPMAX,(O.mp||0)+1)};
+let MP_RNG=0;
+const owHitMP=owHit;owHit=function(p,d,f,k,e){const O=OW;if(!O||p.hp<=0)return owHitMP(p,d,f,k,e);
+ if(d>0&&mpOn(O)){const n=Date.now();if(n-(O.mpT||0)>250){O.mpT=n;mpAdd(O)}}
+ const fast=O.mhT>Date.now();if(!fast||!O.ws)return owHitMP(p,d,f,k,e);
+ // 메이드 인 헤븐 가속 중: 데미지 반감 + 가드(쉴드) 무피해 표시(z=7)
+ const ws=O.ws,os=ws.send;ws.send=x=>os.call(ws,String(x).replace('{"t":"ohit",','{"t":"ohit","z":7,'));try{return owHitMP(p,d*.5,f,k,e)}finally{ws.send=os}};
+const owHurtMP=owHurtMe;owHurtMe=function(d,f,k,e,from){const O=OW,m=O&&O.me;if(!O||!m)return owHurtMP(d,f,k,e,from);
+ if(MP_RNG&&m.gd&&f*m.f<0)return;
+ if(O.mhc&&d>0&&e<200&&m.hp>0&&!(O.inv>0)&&!(O.sh>0)){O.mhc=null;m.stun=0;m.gd=0;owFx({k:72});owHurtMP(d,f,k,e,from);if(m.hp>0)m.stun=Math.max(m.stun||0,120);O.pop={s:'필살기 무효! 2초 스턴',t:90};return}
+ const gg=m.gg,hp=m.hp;owHurtMP(d,f,k,e,from);if(mpOn(O)&&m.hp===hp&&m.gg<gg)mpAdd(O)};
+const owSkillMP=owSkill;owSkill=function(i){const O=OW;if(!mpOn(O))return owSkillMP(i);
+ const sk=O.S.sk[i],gb=!!(sk&&sk[1]=='gbaby'),cost=gb?2:1;
+ if((O.mp||0)<cost){O.pop={s:'MP 부족! (필요 '+cost+')',t:45};return}
+ if(gb){if(sealed()||O.me.hid)return;const B=O.baby||(O.baby={n:0});O.mp-=cost;B.n++;O.kc[i]=20;O.pop={s:B.n+'. '+GB_W[B.n-1]+'!',t:55};try{sfx.ok()}catch(e){}
+  if(B.n>=GB_W.length){O.baby=null;if(gbEquip(O,'C-MOON')){O.pop={s:'스탠드 각성: C-MOON!',t:120};O.shk=12;try{sfx.ult()}catch(e){}}}return}
+ const v=O.kc[i];owSkillMP(i);if(OW===O&&O.kc[i]>v)O.mp-=cost};
+const ultOnMP=ultOn;ultOn=function(){const O=G.ph=='open'?OW:null;
+ if(!O||!O.cmb||O.S!==O.cmb||O.mhc)return ultOnMP();
+ if((O.mp||0)<MPMAX){O.pop={s:'MP를 꽉 채워야 해! ('+(O.mp||0)+'/10)',t:60};return}
+ ultOnMP();if(O.mhc){O.mp=0;O.sh=0;O.inv=0}};
+const mhEvolveMP=mhEvolve;mhEvolve=function(O){mhEvolveMP(O)};
+const owStartMP=owStart;owStart=function(){owStartMP.apply(this,arguments);const O=OW,ws=O&&O.ws;if(O)O.mp=MPMAX;if(!ws||!ws.onmessage)return;const old=ws.onmessage;
+ ws.onmessage=ev=>{let d=null;try{d=JSON.parse(ev.data)}catch(e){}
+  if(d&&d.t=='ofx'&&d.k==72){const p=OW&&OW.ps.get(d.id);if(p)p.mhc=null;return}
+  MP_RNG=d&&d.t=='ohit'&&d.z==7?1:0;try{old(ev)}finally{MP_RNG=0}}};
+const owCharMP=owChar;owChar=function(c,...a){owCharMP(c,...a);const O=OW;if(!O||c!==O.me||!mpOn(O))return;
+ const x=Math.round(c.x),y=Math.round(c.y);R(x-9,y-27,18,3,'#000a');R(x-9,y-27,18*(O.mp||0)/MPMAX,3,'#ff5ac8')};
+
+// ===== 스토리 · 배틀: MP / 녹색 아기 / C-MOON → 메이드 인 헤븐 =====
+SKT.gbaby={cd:20,f:()=>{}};
+const MPRE=/^(화이트스네이크|C-MOON|메이드 인 헤븐)/,MIH_T=20000,RISE=5000;
+const stMake=(n,base,cur)=>{let t=btStOf(gbIdx(n),0);if(!t||!t.sk)return null;const sk=n=='화이트스네이크'?[...t.sk,['녹색 아기','gbaby']]:t.sk.slice();
+ return Object.assign({},t,{sk,kc:sk.map(()=>0),k:sk.map(x=>x[1]),base,pot:n,dmg:n=='C-MOON'?t.dmg*1.5:t.dmg})};
+const soCtx=()=>G.ph=='play'?{G:1,o:G,S:G.st,me:P}:G.ph=='battle'&&BT?{G:0,o:BT,S:BT.S,me:BT.me}:null;
+const soOn=c=>!!(c&&c.S&&MPRE.test(c.S.n||''));
+function soEquip(c,n){const base=c.S.base||c.S,t=stMake(n,base);if(!t)return false;
+ if(c.G){G.st=t;G.si=n=='화이트스네이크'?t.sk.length-1:0}else{const B=c.o;B.S=B.st=t;B.mi=gbIdx(n);B.mq=0;B.si=n=='화이트스네이크'?t.sk.length-1:0;B.kc=t.sk.map(()=>0)}c.S=t;return true}
+const soPop=(c,s,t)=>{c.o.pop={s,t:t||60}};
+const soReset=c=>{c.o.mp=10;c.o.baby=0;c.o.mhc=null;c.o.mhT=0};
+function soSync(c){if(!soOn(c))return false;if(!c.S.pot){soReset(c);soEquip(c,'화이트스네이크')}return true}
+function soSkill(c,i,run){const o=c.o,sk=c.S.sk[i],kc=c.G?c.S.kc:o.kc;if(!sk||!kc||kc[i]>0)return;
+ const gb=sk[1]=='gbaby',cost=gb?2:1;if((o.mp||0)<cost){soPop(c,'MP 부족! (필요 '+cost+')',45);return}
+ if(gb){o.mp-=cost;o.baby=(o.baby||0)+1;kc[i]=20;soPop(c,o.baby+'. '+GB_W[o.baby-1]+'!',55);try{sfx.ok()}catch(e){}
+  if(o.baby>=GB_W.length){o.baby=0;if(soEquip(c,'C-MOON')){soPop(c,'스탠드 각성: C-MOON!',120);try{sfx.ult()}catch(e){}}}return}
+ run();if(kc[i]>0)o.mp-=cost}
+const useSkillSO=useSkill;useSkill=function(){const c=soCtx();if(G.ulf||!c||!c.G||!soSync(c))return useSkillSO();c.S=G.st;soSkill(c,G.si%c.S.sk.length,useSkillSO)};
+const btSkillSO=btSkill;btSkill=function(i){const c=soCtx();if(!c||c.G||!soOn(c))return btSkillSO(i);soSkill(c,i,()=>btSkillSO(i))};
+const soGain=c=>{const n=Date.now();if(n-(c.o.mpT||0)>250){c.o.mpT=n;c.o.mp=Math.min(10,(c.o.mp||0)+1)}};
+const hurtSO=hurt;hurt=function(e,d){const c=soCtx();if(!c||!c.G||!soOn(c))return hurtSO(e,d);
+ if(G.mhT>Date.now()){if(e.v=='shield'&&e.shd>0)return;d*=.5}if(!G.ulf&&d>0)soGain(c);return hurtSO(e,d)};
+const btHitSO=btHit;btHit=function(d,f,k,e){const c=soCtx();if(!c||c.G||!soOn(c))return btHitSO(d,f,k,e);if(d>0)soGain(c);
+ if(!(BT.mhT>Date.now()))return btHitSO(d,f,k,e);
+ const ws=BT.ws,os=ws.send;ws.send=x=>os.call(ws,e?x:String(x).replace('"e":0','"e":0.5'));try{return btHitSO(d*.5,f,k,e)}finally{ws.send=os}};
+// C-MOON 필살기: MP 10 → 5초 상승(맞으면 무효 + 2초 스턴) → 메이드 인 헤븐
+function soUlt(c){const o=c.o;if(o.mhc)return true;if(!soOn(c))return false;const n=c.S.pot;
+ if(n=='C-MOON'){if((o.ug||0)<100||c.me.hp<=0||c.me.stun>0||c.me.fz>0)return true;if((o.mp||0)<10){soPop(c,'MP를 꽉 채워야 해! ('+(o.mp||0)+'/10)');return true}
+  o.ug=0;o.mp=0;o.mhc={t0:Date.now(),hp:c.me.hp};soPop(c,'C-MOON: 시간이 가속한다…',90);try{sfx.ult()}catch(e){}return true}
+ if(n=='메이드 인 헤븐'){if((o.ug||0)<100||c.me.hp<=0||c.me.stun>0)return true;o.ug=0;o.mhT=Date.now()+MIH_T;soPop(c,'메이드 인 헤븐: 일순!',120);try{sfx.ult()}catch(e){}return true}
+ return false}
+const ultGoSO=ultGo;ultGo=function(){const c=soCtx();if(c&&c.G&&!D&&soSync(c)){c.S=G.st;if(soUlt(c))return}return ultGoSO()};
+const ultOnSO=ultOn;ultOn=function(){const c=soCtx();if(c&&!c.G&&!BT.res&&soUlt(c))return;return ultOnSO()};
+function soTick(k){const c=soCtx();if(!c)return;
+ if(!c.G){const B=BT;if(B.res){B.soEnd=1;B.mhc=null;B.mhT=0;return}
+  if(B.soEnd){B.soEnd=0;if(c.S.pot){soReset(c);soEquip(c,'화이트스네이크')}}
+  if(B.ws&&B.ws.onmessage&&B.soWs!==B.ws.onmessage){const old=B.ws.onmessage;B.soWs=B.ws.onmessage=ev=>{try{const d=JSON.parse(ev.data);if(d.t=='hit'&&d.e==.5){const m=B.me;if(m.gd&&d.f*m.f<0)return}}catch(e){}old(ev)}}}
+ if(!soSync(c))return;const o=c.o,m=c.me;
+ if(m.gg<o.soGg)soGain(c);o.soGg=m.gg;
+ if(o.mhc){if(m.hp<=0)o.mhc=null;else if(m.hp<o.mhc.hp-.6){o.mhc=null;if(c.G)m.fz=120;else m.stun=120;soPop(c,'필살기 무효! 2초 스턴',90)}
+  else{o.mhc.hp=m.hp;if(Date.now()-o.mhc.t0>=RISE){o.mhc=null;if(c.G)m.fz=0;else m.stun=0;if(soEquip(c,'메이드 인 헤븐')){soPop(c,'스탠드 진화: 메이드 인 헤븐!',140);try{sfx.ult()}catch(e){}}}else if(c.G)m.fz=3;else m.stun=3}}
+ if(o.mhT>Date.now()){const kc=c.G?c.S.kc:o.kc;for(let i=0;i<kc.length;i++)kc[i]-=3*k;
+  const ux=jx||((K.ArrowRight||K.d?1:0)-(K.ArrowLeft||K.a?1:0)),uy=jy||((K.ArrowDown||K.s?1:0)-(K.ArrowUp||K.w?1:0));
+  if(c.G?!(m.fz>0):!(m.stun>0)){m.x+=ux*2*k;m.y+=uy*1.2*k;if(!c.G){m.x=Math.max(10,Math.min(AW-10,m.x));m.y=Math.max(BMIN,Math.min(BMAX,m.y))}}}}
+const updSO=upd;upd=function(k){updSO(k);try{if(G.ph=='play'&&!D)soTick(k)}catch(e){console.error(e)}};
+const btTickSO=btTick;btTick=function(k){btTickSO(k);try{if(G.ph=='battle')soTick(k)}catch(e){console.error(e)}};
+// 저장할 때는 원래 장착 스탠드로
+const saveSO=saveGame;saveGame=function(){const t=G.st;if(t&&t.base)G.st=t.base;try{return saveSO.apply(this,arguments)}finally{G.st=t}};
+const drawSO=draw;draw=function(){const c=soCtx();if(!soOn(c)||!c.S.pot)return drawSO.apply(this,arguments);
+ const o=c.o,m=c.me,y=m.y;let up=0;if(o.mhc){const t=Date.now()-o.mhc.t0;up=50*Math.min(1,t/1200,(RISE-t)/800)}
+ m.y-=Math.max(0,up);try{drawSO.apply(this,arguments)}finally{m.y=y}
+ g.save();if(c.G){R(7,18,100,5,'#000b');R(7,18,10*(o.mp||0),5,'#ff5ac8');T('MP '+(o.mp||0)+'/10',112,23,'#ff9ade',6)}
+ else{R(8,40,80,5,'#000b');R(8,40,8*(o.mp||0),5,'#ff5ac8');T('MP '+(o.mp||0)+'/10',92,45,'#ff9ade',6)}
+ const left=o.mhc?RISE-(Date.now()-o.mhc.t0):o.mhT-Date.now();if(left>0)T((o.mhc?'상승 ':'일순 ')+Math.ceil(left/1000)+'초',c.G?60:48,c.G?34:56,'#ffe27a',8,'center');g.restore()};
 </script></body></html>

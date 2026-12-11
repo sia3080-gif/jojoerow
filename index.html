@@ -3252,11 +3252,52 @@ function syTick(k){const B=G.ph=='battle'?BT:G.ph=='open'?OW:null;if(!B||!B.ws)r
  if(RC&&RC.o===B)send({k:73,x:Math.round(RC.x),y:Math.round(RC.y)});
  if(DISC&&DISC.ph==G.ph)send({k:74,x:Math.round(DISC.x),y:Math.round(DISC.y)});
  if(B.mhc){const t=Date.now()-B.mhc.t0,u=50*Math.max(0,Math.min(1,t/1200,(RISE-t)/800));send({k:75,r:Math.round(u)})}}
-function syDraw(p){if(syFresh(p.sbody))fighter({x:p.sbody.x,y:p.sbody.y,f:p.f||1,at:0,fl:0},{h:'#5a1a1a',s:'#d84a4a',g:0,st:null,t:G.t});if(syFresh(p.sdisc))discDraw(p.sdisc)}
+function syDraw(p){if(syFresh(p.sdisc))discDraw(p.sdisc)}
+const fighterSY=fighter;fighter=function(c,o){if(rcIn||!c||!syFresh(c.sbody)||!o||!o.st)return fighterSY.apply(this,arguments);
+ rcIn=1;try{fighterSY(Object.assign({},c,{x:c.sbody.x,y:c.sbody.y,at:0}),Object.assign({},o,{st:null}));stand(c.x,c.y,c.f,c.at>0?1:0,o.t,o.st)}finally{rcIn=0}};
 const updSY=upd;upd=function(k){updSY(k);if(G.ph=='open')syTick(k)};
 const btTickSY=btTick;btTick=function(k){btTickSY(k);syTick(k)};
 const btFxSY=btFxDraw;btFxDraw=function(B,t){btFxSY(B,t);if(B===BT&&B.op)syDraw(B.op)};
 const owCharSY=owChar;owChar=function(c,...a){if(OW&&c===OW.me)OW.ps.forEach(syDraw);return owCharSY(c,...a)};
 const drawSY=draw;draw=function(){const L=G.ph=='battle'&&BT&&BT.op?[BT.op]:G.ph=='open'&&OW?[...OW.ps.values()]:[],back=[];
  L.forEach(p=>{if(syFresh(p.sup)){back.push([p,p.y]);p.y-=p.sup.r}});try{drawSY.apply(this,arguments)}finally{back.forEach(([p,y])=>p.y=y)}};
+
+// ===== 오픈월드: 낮/밤 · 마트(암시장) · 석가면(흡혈귀) =====
+const MART={x:24,w:170,h:96},martY=()=>OWS-MART.h-22,MART_DOOR=()=>({x:MART.x+MART.w-34,y:OWS-26});
+const MASK_PRICE=50000;let VAMP=0;
+const dayN=()=>{const p=(Date.now()/1000)%360;return p<200?0:p<230?(p-200)/30:p<320?1:1-(p-320)/40};
+const inMart=m=>m.x>MART.x&&m.x<MART.x+MART.w&&m.y>martY()+30&&m.y<OWS-4;
+const maskOwned=()=>{try{return localStorage.getItem('ow_mask')=='1'}catch(e){return false}};
+function vampSet(on){const O=OW;if(!O||!O.me)return;if(on==!!VAMP)return;
+ if(on){if(!O.mh0)O.mh0=O.mh;O.mh=O.mh0*2;O.me.hp=Math.min(O.mh,O.me.hp*2);VAMP=1;O.pop={s:'석가면 착용… 흡혈귀가 되었다!',t:120}}
+ else{O.mh=O.mh0||O.mh;O.me.hp=Math.min(O.mh,O.me.hp);VAMP=0;O.pop={s:'석가면을 벗었다',t:70}}}
+const visUnderMT=visUnder;visUnder=function(){visUnderMT();if(G.ph!='open')return;const y=martY(),x=MART.x,w=MART.w,h=MART.h;
+ R(x-6,y+h-4,w+12,8,'#6b6b73');R(x,y+26,w,h-26,'#b9a58a');R(x,y+26,w,4,'#8a7a64');R(x-6,y+10,w+12,18,'#a8322f');for(let i=0;i<w+12;i+=16)R(x-6+i,y+10,8,18,'#e8e0d0');
+ R(x+14,y+44,46,30,'#7fc4e8');R(x+14,y+44,46,3,'#fff8');R(x+66,y+44,40,30,'#7fc4e8');T('마트',x+w/2-26,y+8,'#fff',11,'center');
+ const d=MART_DOOR();R(d.x-14,y+40,30,h-36,'#1b1620');R(d.x-14,y+40,30,3,'#7a4ad8');T('암시장',d.x+1,y+36,'#d8b0ff',7,'center')};
+const owCharMT=owChar;owChar=function(c,...a){owCharMT(c,...a);if(VAMP&&OW&&c===OW.me){g.save();g.fillStyle='#b0102233';g.beginPath();g.ellipse(c.x,c.y+2,13,5,0,0,6.3);g.fill();R(Math.round(c.x)-4,Math.round(c.y)-34,2,2,'#ff2a3a');R(Math.round(c.x)+2,Math.round(c.y)-34,2,2,'#ff2a3a');g.restore()}};
+const hudOnMT=hudOn;hudOn=function(O,...a){if(O&&O===OW){const n=dayN();if(n>0)R(0,0,VW,VH,'#0a0f32'+Math.round(Math.min(.55,n*.55)*255).toString(16).padStart(2,'0'));
+  T(n<.5?(n>0?'노을':'낮'):'밤',VW-22,12,n<.5?'#ffe27a':'#9fb4ff',8,'center');if(VAMP&&n<.5&&!inMart(O.me))T('햇빛! 마트나 밤을 찾아가세요',VW/2,40,'#ff6a6a',7,'center')}
+ return hudOnMT.call(this,O,...a)};
+const owTickMT=owTick;owTick=function(k){owTickMT(k);const O=OW;if(!O||!O.me||O.sta!='ok')return;const m=O.me;mtUi();if(!VAMP||m.hp<=0)return;const n=dayN();
+ if(n>=.5){if(!(m.stun>0)){const ux=jx||((K.ArrowRight||K.d?1:0)-(K.ArrowLeft||K.a?1:0)),uy=jy||((K.ArrowDown||K.s?1:0)-(K.ArrowUp||K.w?1:0)),l=Math.hypot(ux,uy)||1,sp=(O.boost>Date.now()?1.5:1)*(m.atT>0?.6:1.5)*(m.gd?.4:1)*(m.slw>0?.35:1);
+   m.x=Math.max(10,Math.min(OWS-10,m.x+ux/Math.max(1,l)*sp*k));m.y=Math.max(10,Math.min(OWS-10,m.y+uy/Math.max(1,l)*sp*k))}}
+ else if(!inMart(m)&&!(O.inv>0)){m.hp-=2/60*k;m.fl=Math.max(m.fl||0,2);if(m.hp<=0){m.hp=0;VAMP=0;O.mh=O.mh0||O.mh;O.pop={s:'햇빛에 타 죽었다…',t:90}}}};
+const owHitMT=owHit;owHit=function(p,d,f,k,e){return owHitMT(p,VAMP?d*3:d,f,k,e)};
+const owStartMT=owStart;owStart=function(){owStartMT.apply(this,arguments);VAMP=0;const O=OW;if(O)O.mh0=O.mh;const ws=O&&O.ws;if(!ws||ws.__mt)return;ws.__mt=1;const os=ws.send;
+ ws.send=x=>{if(VAMP&&OW&&typeof x=='string'&&x.indexOf('"ost"')>0){try{const d=JSON.parse(x);if(d.t=='ost'&&typeof d.hp=='number'){d.hp=Math.round(d.hp/OW.mh*100);x=JSON.stringify(d)}}catch(e){}}return os.call(ws,x)}};
+// 암시장 UI
+let mtBtn=null,mtPanel=null;
+function mtMk(){if(mtBtn)return;mtBtn=document.createElement('button');mtBtn.textContent='암시장';
+ mtBtn.style.cssText='position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);padding:10px 18px;border-radius:10px;background:#1b1620;color:#d8b0ff;border:2px solid #7a4ad8;font-weight:bold;font-size:14px;z-index:30;display:none';
+ mtBtn.onpointerdown=e=>{e.preventDefault();mtOpen()};document.body.appendChild(mtBtn);
+ mtPanel=document.createElement('div');mtPanel.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(300px,86vw);background:#14101c;color:#fff;border:2px solid #7a4ad8;border-radius:12px;padding:14px;z-index:40;display:none;font-size:14px;text-align:center';document.body.appendChild(mtPanel)}
+function mtOpen(){mtMk();const own=maskOwned(),c=(typeof SH=='object'&&SH)?SH.c|0:0;
+ mtPanel.innerHTML='<b style="color:#d8b0ff;font-size:16px">암시장</b><div style="margin:10px 0;font-size:34px">🎭</div><div><b>석가면</b></div><div style="font-size:12px;opacity:.85;margin:6px 0">쓰면 흡혈귀: 체력 2배 · 공격력 3배 · 밤엔 이동속도 2배<br>단, 햇빛(낮, 건물 밖)에선 1초에 2 피해</div><div style="margin:8px 0">내 코인: '+c.toLocaleString()+'</div>';
+ const b=(t,fn,dis)=>{const x=document.createElement('button');x.textContent=t;x.style.cssText='margin:4px;padding:9px 14px;border-radius:8px;border:0;background:'+(dis?'#444':'#7a4ad8')+';color:#fff;font-weight:bold';x.onclick=fn;mtPanel.appendChild(x)};
+ if(!own)b('구매 '+MASK_PRICE.toLocaleString()+'코인(5만원)',()=>{if((SH.c|0)<MASK_PRICE){OW.pop={s:'코인이 부족해요',t:70};mtOpen();return}SH.c-=MASK_PRICE;try{shSave()}catch(e){}try{localStorage.setItem('ow_mask','1')}catch(e){}mtOpen()},(c<MASK_PRICE));
+ else b(VAMP?'석가면 벗기':'석가면 쓰기',()=>{vampSet(!VAMP);mtPanel.style.display='none'});
+ b('닫기',()=>{mtPanel.style.display='none'},1);mtPanel.style.display='block'}
+function mtUi(){mtMk();const O=OW,m=O&&O.me,d=MART_DOOR(),near=m&&m.hp>0&&Math.hypot(m.x-d.x,m.y-d.y)<46;mtBtn.style.display=near?'block':'none';if(!near&&mtPanel.style.display!='none')mtPanel.style.display='none'}
+const owExitMT=owExit;owExit=function(){VAMP=0;if(mtBtn)mtBtn.style.display='none';if(mtPanel)mtPanel.style.display='none';return owExitMT.apply(this,arguments)};
 </script></body></html>

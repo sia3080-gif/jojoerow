@@ -9,7 +9,7 @@ const DAY30=30*864e5;
 function taken(nm,tok){const o=names.get(nm.toLowerCase());if(!o)return false;const t=typeof o=='string'?o:o.t,ts=typeof o=='string'?0:o.ts;return t!==tok&&Date.now()-ts<DAY30}
 function claim(nm,tok){if(taken(nm,tok))return false;names.set(nm.toLowerCase(),{t:tok,ts:Date.now()});saveNames();return true}
 function frame(op,data){const n=data.length,h=n<126?Buffer.from([128|op,n]):Buffer.from([128|op,126,n>>8,n&255]);return Buffer.concat([h,data])}
-const send=(c,o)=>{if(!c.dead)c.s.write(frame(1,Buffer.from(JSON.stringify(o))))};
+const send=(c,o)=>{if(!c.dead&&c.s.writableLength<262144)c.s.write(frame(1,Buffer.from(JSON.stringify(o))))};
 function pick(m,fs_){const out={};fs_.forEach(f=>{if(typeof m[f]=='number'&&isFinite(m[f]))out[f]=m[f]});return out}
 const NUM=['x','y','f','hp','at','d','k','s','q','v','r','e','z'],AP=['hc','oc','g','s','q'];
 function ident(c,m){const nm=String(m.nm||'').trim().slice(0,20),tok=String(m.tok||'').slice(0,40);if(!nm||!tok||!claim(nm,tok)){send(c,{t:'namedup'});return false}c.nm=nm;return true}
@@ -82,7 +82,7 @@ function onMsg(c,txt){let m;try{m=JSON.parse(txt)}catch(e){return}if(!m)return;c
  if(list.length<2)send(c,{t:'wait'});else list.forEach((p,i)=>send(p,{t:'ready',opp:list[1-i].nm,hp:100,side:i}))}
 srv.on('upgrade',(q,s)=>{const k=q.headers['sec-websocket-key'];if(!k)return s.destroy();
  const a=crypto.createHash('sha1').update(k+'258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
- s.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: '+a+'\r\n\r\n');
+ s.setNoDelay(true);s.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: '+a+'\r\n\r\n');
  const c={s,room:null,wid:0,dead:false,seen:Date.now()};all.add(c);let buf=Buffer.alloc(0);
  s.on('data',d=>{c.seen=Date.now();buf=Buffer.concat([buf,d]);while(buf.length>=2){const op=buf[0]&15;let n=buf[1]&127,o=2;if(!(buf[1]&128)||n==127)return drop(c);if(n==126){if(buf.length<4)return;n=buf.readUInt16BE(2);o=4}if(n>4096)return drop(c);if(buf.length<o+4+n)return;
   const mk=buf.subarray(o,o+4),p=Buffer.from(buf.subarray(o+4,o+4+n));for(let i=0;i<n;i++)p[i]^=mk[i%4];buf=buf.subarray(o+4+n);

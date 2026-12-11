@@ -23,7 +23,7 @@ canvas{position:fixed;left:0;top:0;width:100vw;height:100vh;image-rendering:pixe
 <div id="js"><div id="kn"></div></div><button id="a">A</button><button id="b">B</button><button id="sw">↻</button><button id="gd">가드</button><button id="ul">필살</button><button id="sm">스탠드<br>넣기</button><button id="rs" title="메뉴로">☰</button><button id="mu">🔊</button>
 <script>
 let VG=null;const c=document.getElementById('c'),g=c.getContext('2d'),VH=180;let VW=320;
-function fit(){const d=Math.min(devicePixelRatio||1,2),w=innerWidth,h=innerHeight;VW=Math.max(320,Math.min(480,Math.round(VH*w/h)));VG=null;c.width=w*d;c.height=h*d;{const s=Math.min(w/VW,h/VH);g.setTransform(s*d,0,0,s*d,(w-VW*s)/2*d,(h-VH*s)/2*d)}}
+function fit(){const w=innerWidth,h=innerHeight,d=Math.max(1,Math.min(devicePixelRatio||1,2,Math.sqrt(2.2e6/(w*h))));VW=Math.max(320,Math.min(480,Math.round(VH*w/h)));VG=null;c.width=w*d;c.height=h*d;{const s=Math.min(w/VW,h/VH);g.setTransform(s*d,0,0,s*d,(w-VW*s)/2*d,(h-VH*s)/2*d)}}
 fit();addEventListener('resize',fit);
 document.getElementById('fs').onclick=()=>{try{const e=document.documentElement;if(!document.fullscreenElement)e.requestFullscreen().then(()=>screen.orientation.lock('landscape')).catch(()=>{});else document.exitFullscreen()}catch(x){}};
 const bkE=document.getElementById('bk');setTimeout(()=>{bkE.style.opacity=0},80);
@@ -3045,4 +3045,64 @@ const owCharGB=owChar;owChar=function(c,...a){const O=OW;if(!O||c!==O.me)return 
  const up=Math.min(1,(30000-left)/1000,left/1000)*26+Math.sin(Date.now()/200)*2;
  g.save();g.translate(0,-up);g.globalAlpha=.35+.15*Math.sin(Date.now()/90);g.fillStyle='#fff6b0';g.beginPath();g.ellipse(x,y-16,18,28,0,0,6.3);g.fill();g.globalAlpha=1;owCharGB(c,...a);g.restore();
  T(Math.ceil(left/1000)+'초',x,y-up-48,'#ffe27a',9,'center')};
+
+// ===== 오픈월드 전용: C-MOON 필살기 → 상승·발광·하강 → 메이드 인 헤븐 진화 / 일순(20초 시간 가속) =====
+const MH_RISE=900,MH_GLOW=2000,MH_END=2800,MH_DUR=20000;
+function mhStart(O){O.ug=0;O.mhc={t0:Date.now()};owSend({t:'ofx',k:70,x:+O.me.x.toFixed(1),y:+O.me.y.toFixed(1),f:O.me.f});O.pop={s:'C-MOON: 시간이 가속한다…',t:90};try{sfx.ult()}catch(e){}}
+function mhEvolve(O){
+ // 원래 C-MOON 필살기(중력 가속)를 실행하고 메이드 인 헤븐으로 진화
+ O.boost=Date.now()+30000;
+ O.mhc=null;O.me.stun=0;
+ if(gbEquip(O,'메이드 인 헤븐')){O.mhS=O.S;O.cmb=null;O.pop={s:'스탠드 진화: 메이드 인 헤븐!',t:140};O.shk=14;VIS.fl=Math.max(VIS.fl,.8);try{sfx.ult()}catch(e){}}}
+function mhUlt(O){
+ owSend({t:'ofx',k:71,x:+O.me.x.toFixed(1),y:+O.me.y.toFixed(1),f:O.me.f});O.ug=0;O.boost=0;O.mhT=Date.now()+MH_DUR;O.mhTr=[];O.mhBl=0;
+ O.pop={s:'메이드 인 헤븐: 일순!',t:120};O.shk=12;O.inv=Math.max(O.inv||0,60);VIS.fl=Math.max(VIS.fl,.9);try{sfx.ult()}catch(e){}}
+const ultOnMH=ultOn;ultOn=function(){const O=G.ph=='open'?OW:null;
+ if(O&&(O.mhc||O.mhT>Date.now()))return;
+ if(O&&O.cmb&&O.S===O.cmb){
+  if(sealed()||O.sta!='ok'||(O.ug||0)<100||O.me.hp<=0||O.me.stun>0||O.boost>Date.now())return;
+  return mhStart(O)}
+ if(O&&O.mhS&&O.S===O.mhS){
+  if(sealed()||O.sta!='ok'||(O.ug||0)<100||O.me.hp<=0||O.me.stun>0)return;
+  return mhUlt(O)}
+ return ultOnMH()};
+const owStartMH=owStart;owStart=function(){owStartMH.apply(this,arguments);const O=OW,ws=O&&O.ws;if(!ws||!ws.onmessage)return;const old=ws.onmessage;
+ {const os=ws.send.bind(ws);let lastS=0;ws.send=function(d){if(typeof d=='string'&&d.startsWith('{"t":"ost"')){const n=performance.now();if(n-lastS<70&&d.indexOf('"hp":0,')<0)return;lastS=n}return os(d)}}
+ ws.onmessage=ev=>{try{const d=JSON.parse(ev.data);if(d.t=='ofx'&&(d.k==70||d.k==71)){const o=OW,p=o&&o.ps.get(d.id);if(p){if(d.k==70)p.mhc={t0:Date.now()};else{p.mhc=null;p.mhT=Date.now()+MH_DUR;p.mhTr=[];VIS.fl=Math.max(VIS.fl,.3)}}return}}catch(e){}old(ev)}};
+const owTickMH=owTick;owTick=function(k){const O=OW;
+ if(O&&O.mhc){const m=O.me,dt=Date.now()-O.mhc.t0;
+  if(m.hp<=0)O.mhc=null;
+  else{m.stun=Math.max(m.stun||0,3);O.inv=Math.max(O.inv||0,5);
+   if(dt>=MH_END){owTickMH(k);if(OW===O)mhEvolve(O);return}}}
+ owTickMH(k);
+ if(!O||OW!==O||O.sta!='ok')return;
+ const m=O.me,now=Date.now();
+ O.ps.forEach(p=>{if(p.mhc&&now-p.mhc.t0>MH_END)p.mhc=null;if(p.mhT>0){if(now>=p.mhT){p.mhT=0;p.mhTr=null}else{(p.mhTr||(p.mhTr=[])).push({x:p.x,y:p.y});if(p.mhTr.length>10)p.mhTr.shift()}}});
+ if(O.mhT>0){
+  if(now>=O.mhT){O.mhT=0;O.mhTr=null;O.pop={s:'시간이 원래대로 흐른다',t:80};return}
+  // ① 게임 시간 100배: 쿨타임·상태이상·부활 대기 같은 '시간' 값만 100배로 흐름 (스킬/투사체 속도는 그대로)
+  const e=99*k;O.kc=O.kc.map(v=>v-e);m.cd-=e;
+  if(m.stun>0)m.stun=Math.max(0,m.stun-e);if(m.slw>0)m.slw-=e;if(m.pz>0)m.pz-=e;if(O.ts>0)O.ts-=e;if(O.tsv>0)O.tsv-=e;if(m.hp<=0&&O.rs>0)O.rs-=e;
+  // ② 내 이동속도만 6배 (기본 이동 1배 + 추가 5배)
+  if(m.hp>0&&m.stun<=0){const ux=jx||((K.ArrowRight||K.d?1:0)-(K.ArrowLeft||K.a?1:0)),uy=jy||((K.ArrowDown||K.s?1:0)-(K.ArrowUp||K.w?1:0));
+   const sp=(m.atT>0?.6:1.5)*(m.gd?.4:1)*(m.slw>0?.35:1)*5;
+   m.x=Math.max(14,Math.min(OWS-14,m.x+ux*sp*k));m.y=Math.max(14,Math.min(OWS-14,m.y+uy*sp*k));
+   if(Math.abs(ux)+Math.abs(uy)>.2)m.mv=1}
+  // ③ 일순 연출: 잔상 + 주기적 번쩍임
+  (O.mhTr||(O.mhTr=[])).push({x:m.x,y:m.y});if(O.mhTr.length>10)O.mhTr.shift();
+  if(now>=O.mhBl){O.mhBl=now+450;VIS.fl=Math.max(VIS.fl,.25);O.shk=Math.max(O.shk||0,3)}}};
+const owCharMH=owChar;owChar=function(c,...a){const O=OW;if(!O)return owCharMH(c,...a);const me=c===O.me,H=me?O:c;if(!H||(!H.mhc&&!(H.mhT>0)))return owCharMH(c,...a);
+ const now=Date.now(),x=Math.round(c.x),y=Math.round(c.y);
+ if(H.mhT>now&&H.mhTr){g.save();H.mhTr.forEach((p,i)=>{g.globalAlpha=.08+.22*i/H.mhTr.length;g.fillStyle=i%2?'#e8d8ff':'#c0a0ff';g.beginPath();g.ellipse(Math.round(p.x),Math.round(p.y)-16,9,19,0,0,6.3);g.fill()});g.restore();
+  owCharMH(c,...a);if(me)T(Math.ceil((H.mhT-now)/1000)+'초',x,y-48,'#c0a0ff',9,'center');return}
+ if(!H.mhc)return owCharMH(c,...a);
+ const dt=now-H.mhc.t0;let up;
+ if(dt<MH_RISE){const q=dt/MH_RISE;up=70*(1-(1-q)*(1-q))}else if(dt<MH_GLOW)up=70+Math.sin(dt/90)*3;else{const q=Math.min(1,(dt-MH_GLOW)/(MH_END-MH_GLOW));up=70*(1-q*q)}
+ const glow=Math.min(1,dt/MH_GLOW)*(dt<MH_GLOW?1:1-Math.min(1,(dt-MH_GLOW)/(MH_END-MH_GLOW))*.4);
+ g.save();g.globalAlpha=.25;g.fillStyle='#000';g.beginPath();g.ellipse(x,y+2,10,3,0,0,6.3);g.fill();g.restore();
+ g.save();g.translate(0,-up);
+ for(let i=3;i>=1;i--){g.globalAlpha=(.12+.14*glow)*(1+.3*Math.sin(dt/60+i));g.fillStyle=i==1?'#ffffff':i==2?'#fff6b0':'#c0a0ff';g.beginPath();g.ellipse(x,y-16,12+i*8*glow+4,22+i*10*glow+4,0,0,6.3);g.fill()}
+ g.globalAlpha=1;owCharMH(c,...a);
+ if(dt>=MH_RISE&&dt<MH_GLOW){g.globalAlpha=.35+.35*Math.sin(dt/45);g.fillStyle='#fff';g.beginPath();g.ellipse(x,y-16,10,20,0,0,6.3);g.fill()}
+ g.restore()};
 </script></body></html>

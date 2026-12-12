@@ -3276,8 +3276,8 @@ const visUnderMT=visUnder;visUnder=function(){visUnderMT();if(G.ph!='open')retur
  R(x+14,y+44,46,30,'#7fc4e8');R(x+14,y+44,46,3,'#fff8');R(x+66,y+44,40,30,'#7fc4e8');T('마트',x+w/2-26,y+8,'#fff',11,'center');
  const d=MART_DOOR();R(d.x-14,y+40,30,h-36,'#5a3a1a');R(d.x-14,y+40,30,3,'#f0c060');R(d.x+8,y+66,3,3,'#f0c060');T('마트 입구',d.x+1,y+36,'#fff',7,'center')};
 const visUnderMS=visUnder;visUnder=function(){visUnderMS();if(G.ph!='open')return;const x=Math.round(MST.x),y=Math.round(MST.y),b=Math.round(Math.sin(G.t/16)*.7);
- R(x-14,y-1,28,4,'#0003');R(x-7,y-4,5,5,'#3a2a1a');R(x+2,y-4,5,5,'#3a2a1a');R(x-9,y-26+b,18,22,'#2f6f8a');R(x-9,y-8+b,18,3,'#e8c060');R(x-7,y-34+b,14,10,'#e0b890');R(x-8,y-38+b,16,6,'#e8e8f0');R(x-5,y-30+b,2,2,'#222');R(x+3,y-30+b,2,2,'#222');R(x-13,y-22+b,5,14,'#2f6f8a');R(x+8,y-22+b,5,14,'#2f6f8a');R(x-3,y-45+b,6,6,'#e8c060');
- T('리사',x,y-48+b,'#fff',7,'center');T('스승',x,y-56+b,'#9fe8ff',6,'center')};
+ R(x-8,y-1,16,3,'#0003');fighter({x,y,f:MST.f||1,at:0,w:MST.w||0,fl:0},{h:'#e8e8f0',s:'#2f6f8a',g:1,st:null,t:G.t});g.save();g.strokeStyle='#ffd34daa';g.lineWidth=1.5;g.beginPath();g.ellipse(x,y-12,12+Math.sin(G.t/4)*1.5,18,0,0,6.3);g.stroke();g.restore();R(x-9,y-31,18,3,'#000a');R(x-9,y-31,18,3,'#4fe28a');
+ T('리사',x,y-34,'#fff',7,'center');T('스승',x,y-42,'#9fe8ff',6,'center')};
 const owCharMT=owChar;owChar=function(c,...a){owCharMT(c,...a);if(VAMP&&OW&&c===OW.me){g.save();g.fillStyle='#b0102233';g.beginPath();g.ellipse(c.x,c.y+2,13,5,0,0,6.3);g.fill();R(Math.round(c.x)-4,Math.round(c.y)-34,2,2,'#ff2a3a');R(Math.round(c.x)+2,Math.round(c.y)-34,2,2,'#ff2a3a');g.restore()}};
 const hudOnMT=hudOn;hudOn=function(O,...a){if(O&&O===OW&&!MI.s){const n=dayN();if(n>0)R(0,0,VW,VH,'#0a0f32'+Math.round(Math.min(.55,n*.55)*255).toString(16).padStart(2,'0'));
   T(n<.5?(n>0?'노을':'낮'):'밤',VW-22,12,n<.5?'#ffe27a':'#9fb4ff',8,'center');if(VAMP&&n<.5&&!inMart(O.me))T('햇빛! 마트나 밤을 찾아가세요',VW/2,40,'#ff6a6a',7,'center')}
@@ -3324,16 +3324,14 @@ function mtUi(){mtMk();const O=OW,m=O&&O.me;let act=null,txt='';
 function miTick(k){const p=MI.p,n=MI.n,K_=K;const ux=jx||((K_.ArrowRight||K_.d?1:0)-(K_.ArrowLeft||K_.a?1:0)),uy=jy||((K_.ArrowDown||K_.s?1:0)-(K_.ArrowUp||K_.w?1:0)),l=Math.max(1,Math.hypot(ux,uy)),sp=1.7*(VAMP&&dayN()>=.5?2:1);
  if(!(mtPanel&&mtPanel.style.display=='block')){p.x+=ux/l*sp*k;p.y+=uy/l*sp*k}
  p.x=Math.max(12,Math.min(VW-12,p.x));p.y=Math.max(46,Math.min(VH-8,p.y));
- const q=MI.s==1?n.clerk:n.dealer,lo=MI.s==1?50:170,hi=MI.s==1?112:240;q.x+=q.f*.22*k;if(q.x>hi){q.x=hi;q.f=-1}if(q.x<lo){q.x=lo;q.f=1}
+ const q=MI.s==1?n.clerk:n.dealer,lo=MI.s==1?50:170,hi=MI.s==1?112:240;const qy=MI.s==1?q.y+20:q.y+8,near=Math.hypot(p.x-q.x,p.y-qy)<46;if(near){q.f=p.x>=q.x?1:-1;q.w=0}else{q.x+=q.f*.22*k;q.w=(q.w||0)+k*.5;if(q.x>hi){q.x=hi;q.f=-1}if(q.x<lo){q.x=lo;q.f=1}}
  if(MI.s==1){if(p.x>34&&p.x<128&&p.y<78)p.y=78;
   if(p.y>VH-12&&Math.abs(p.x-VW/2)<24){miLeave();return}
   if(p.x>VW-20&&p.y>44&&p.y<92){MI.s=2;MI.p={x:30,y:VH-34};miSave();if(mtPanel)mtPanel.style.display='none'}}
  else if(MI.s==2){if(p.x<16&&p.y>VH-70){MI.s=1;MI.p={x:VW-38,y:68};miSave();if(mtPanel)mtPanel.style.display='none'}}}
-function miNpc(x,y,f,kind,t){x=Math.round(x);y=Math.round(y);const b=Math.round(Math.sin(t/14)*.6);
- R(x-6,y-1,12,3,'#0003');
- if(kind==1){R(x-4,y-3,3,4,'#2b2b33');R(x+1,y-3,3,4,'#2b2b33');R(x-5,y-16+b,10,13,'#3a8a5a');R(x-4,y-12+b,8,9,'#f4f4f4');R(x-4,y-24+b,8,8,'#f0c8a0');R(x-5,y-27+b,10,4,'#2f8a4a');R(x+(f>0?2:-8),y-24+b,6,2,'#2f8a4a');R(x-2+f*1,y-21+b,1,2,'#222');R(x+2+f*1,y-21+b,1,2,'#222')}
- else{R(x-4,y-3,3,4,'#15101e');R(x+1,y-3,3,4,'#15101e');R(x-7,y-22+b,14,19,'#2a1e3d');R(x-7,y-5+b,14,2,'#7a4ad8');R(x-6,y-31+b,12,11,'#2a1e3d');R(x-3,y-26+b,6,5,'#d8a888');R(x-4,y-25+b,8,2,'#0a0a0a');R(x-1,y-20+b,2,1,'#7a4ad8')}
- T(kind==1?'점원':'상인',x,y-(kind==1?30:34)+b,'#fff',6,'center')}
+function miNpc(x,y,f,kind,t,w){x=Math.round(x);y=Math.round(y);
+ R(x-8,y-1,16,3,'#0003');fighter({x,y,f:f<0?-1:1,at:0,w:w||0,fl:0},kind==1?{h:'#5a3a1a',s:'#3a8a5a',g:0,st:null,t}:{h:'#15101e',s:'#2a1e3d',g:0,st:null,t});
+ R(x-9,y-31,18,3,'#000a');R(x-9,y-31,18,3,'#4fe28a');T(kind==1?'점원':'상인',x,y-34,'#fff',7,'center')}
 function miDraw(O,t){const m=O.me,s=MI.s,n=MI.n;
  if(s==1){R(0,0,VW,VH,'#d8cbb0');R(0,0,VW,40,'#b9a58a');R(0,38,VW,3,'#8a7a64');for(let i=0;i<10;i++)for(let j=0;j<5;j++)if((i+j)&1)R(i*32,40+j*28,32,28,'#cfc0a2');
   for(let i=0;i<5;i++){R(10+i*60,8,48,28,'#8a5a30');for(let j=0;j<3;j++)for(let q=0;q<4;q++)R(14+i*60+q*11,11+j*8,8,6,['#e84a4a','#4aa8e8','#e8c84a','#5ac86a'][(i+j+q)%4])}
@@ -3347,7 +3345,7 @@ function miDraw(O,t){const m=O.me,s=MI.s,n=MI.n;
   R(0,VH-66,4,46,'#0a0710');T('←',9,VH-42,'#d8b0ff',8,'center')}
  const L=[{y:s==1?n.clerk.y+20:n.dealer.y+8,npc:s==1?1:2},{y:MI.p.y,me:1}];L.sort((a,b)=>a.y-b.y);
  for(const e of L){if(e.me){const px=m.x,py=m.y;m.x=MI.p.x;m.y=MI.p.y;try{owChar(m,Math.max(0,HC.indexOf(PL.h)),Math.max(0,OC.indexOf(PL.o)),PL.g,O.st,t,false,PN,m.hp/O.mh)}finally{m.x=px;m.y=py}}
-  else{const q=e.npc==1?n.clerk:n.dealer;miNpc(q.x,e.npc==1?q.y+20:q.y+8,q.f,e.npc,t)}}
+  else{const q=e.npc==1?n.clerk:n.dealer;miNpc(q.x,e.npc==1?q.y+20:q.y+8,q.f,e.npc,t,q.w)}}
  hudOn(O,0)}
 const owDrawMI=owDraw;owDraw=function(){const O=OW;if(!O||!MI.s||!O.me)return owDrawMI.apply(this,arguments);miDraw(O,G.t)};
 const owTickMI=owTick;owTick=function(k){const O=OW,m=O&&O.me;if(O&&m&&pA&&mtAct&&!(mtPanel&&mtPanel.style.display=='block')){pA=0;hA=0;mtAct()}
@@ -3366,41 +3364,68 @@ function lisaOpen(st){mtMk();const O=OW,tr=trSt();MI.n.master=(MI.n.master|0)+1;
   if(!st){mtPanelBox('파문의 스승 리사','🧘','너는 흡혈귀를 아느냐?','밤에 움직이고 햇빛을 두려워하는 자들 말이다.');mtBtnAdd('안다',()=>lisaOpen(1));mtBtnAdd('모른다',()=>lisaOpen(1))}
   else{mtPanelBox('파문의 스승 리사','🧘','…그렇군. 그럼 대충 파문이나 배워 둬라.','호흡으로 햇빛의 힘을 일으키는 기술이에요. <b>배우면 스탠드는 사라져요.</b>');
    mtBtnAdd('파문을 배운다',()=>{try{localStorage.setItem(HB_KEY,'1')}catch(e){}hamonEquip(O);O.pop={s:'파문을 익혔다! 스탠드는 사라졌다',t:150};lisaOpen(2)});mtBtnAdd('그만둔다',close,1)}}
- else{const ck=k=>tr[k]?'✅':'⬜';mtPanelBox('파문의 스승 리사','🧘',st==2?'좋아, 이제 수행이다. 가드를 유지하면 호흡이 쌓인다.':'수행은 거르지 않았겠지?','가드(호흡) 1초에 호흡 +1 · 호흡 10마다 파문 1단계(최대 3)<br>필살기 1단계: 줌 펀치 · 2~3단계: 발차기 → 하-트 → 히-트 → 비-트 → 오버드라이브<br>흡혈귀에게는 대미지 2배');
-  mtBtnAdd(ck('water')+' 물 위 걷기',()=>htStart(11));mtBtnAdd(ck('oil')+' 기름 기둥 오르기',()=>htStart(12));mtBtnAdd(ck('rock')+' 바위 부수기',()=>htStart(13));
+ else{const ck=k=>tr[k]?'✅':'⬜';mtPanelBox('파문의 스승 리사','🧘',st==2?'좋아, 이제 수행이다. 가드를 유지하면 호흡이 쌓인다.':'수행은 거르지 않았겠지?','가드(호흡) 0.5초에 호흡 +1 · 호흡 10마다 파문 1단계(최대 3)<br>필살기 1단계: 줌 펀치 · 2~3단계: 발차기 → 하-트 → 히-트 → 비-트 → 오버드라이브<br>흡혈귀에게는 대미지 2배');
+  mtBtnAdd(ck('water')+' ① 물 건너기',()=>htStart(11));mtBtnAdd(ck('oil')+' ② 기름 기둥 오르기',()=>htStart(12));mtBtnAdd(ck('zoom')+' ③ 줌 펀치 수련',()=>htStart(13));mtBtnAdd(ck('sun')+' ④ 선라이트 수련',()=>htStart(14));mtBtnAdd(ck('rock')+' ⑤ 바위 부수기',()=>htStart(15));
   mtBtnAdd('파문 버리고 스탠드로',()=>{if(confirm('파문을 버리고 스탠드로 돌아갈까요?')){hamonDrop(O);close()}},1)}
  mtBtnAdd('닫기',close,1);mtPanel.style.display='block'}
-function htStart(s){const O=OW;if(!O||!O.me)return;MI.s=s;MI.onP=0;if(s==11)MI.p={x:30,y:105};else if(s==12)MI.p={x:70,y:VH-14};else{MI.p={x:40,y:130};if(MI.rock==null)MI.rock=100}
- O.inv=Math.max(O.inv||0,40);if(mtPanel)mtPanel.style.display='none';O.pop={s:['','','','','','','','','','','','물 위 걷기: 가드로 호흡을 모은 뒤 건너자!','기름 기둥: 호흡을 모으고 ↑로 오르자!','바위 부수기: 호흡 10 소모 · A로 강타!'][s],t:130}}
-const htReward=k=>{const tr=trSt(),O=OW;if(tr[k]){O.pop={s:'수행 완료!',t:80};return}tr[k]=1;try{SH.c=(SH.c|0)+2000;shSave()}catch(e){}miSave();O.pop={s:'수행 완료! +2000코인',t:120}};
+const DUM={x:226,y:110},HT_MSG={11:'수련 1/5 물 건너기: 가드로 호흡을 모은 뒤 건너자!',12:'수련 2/5 기름 기둥: 호흡을 모으고 ↑로 오르자!',13:'수련 3/5 줌 펀치: 호흡 10을 모아 샌드백에 버튼!',14:'수련 4/5 선라이트: 호흡 20을 모아 오버드라이브!',15:'수련 5/5 바위 부수기: 호흡 10 소모 · 버튼으로 강타!'};
+function htStart(s){const O=OW;if(!O||!O.me)return;MI.s=s;MI.onP=0;MI.nt=0;MI.nx=0;MI.fx=null;MI.dj=0;if(s==11)MI.p={x:30,y:105};else if(s==12)MI.p={x:70,y:VH-14};else{MI.p={x:40,y:130};if(s==15){if(MI.rock==null)MI.rock=100}else MI.dm=100}
+ O.inv=Math.max(O.inv||0,40);if(mtPanel)mtPanel.style.display='none';O.pop={s:HT_MSG[s],t:130}}
+const htReward=k=>{const tr=trSt(),O=OW,last=MI.s>=15;if(tr[k]){O.pop={s:last?'5개 수련 완료! 잘했다!':'리사: 잘했다! 다음 수련!',t:105};return}tr[k]=1;try{SH.c=(SH.c|0)+2000;shSave()}catch(e){}miSave();O.pop={s:last?'5개 수련 완료! 잘했다! +2000코인':'리사: 잘했다! +2000코인',t:105}};
+const htDone=k=>{htReward(k);MI.nx=MI.s+1;MI.nt=110};
 function htTick(k){const O=OW,m=O.me,p=MI.p,s=MI.s;if(p.x<8&&p.y>VH-44&&!MI.onP){miLeave();return}
+ if(MI.dj>0)MI.dj-=k;
+ if(MI.nt>0){MI.nt-=k;if(MI.nt<=0){const n=MI.nx;MI.nt=0;MI.nx=0;if(n>15)miLeave();else htStart(n)}return}
+ if(MI.fx){htFx(k);return}
  if(m.gd>0||(mtPanel&&mtPanel.style.display=='block'))return;
  const ux=jx||((K.ArrowRight||K.d?1:0)-(K.ArrowLeft||K.a?1:0)),uy=jy||((K.ArrowDown||K.s?1:0)-(K.ArrowUp||K.w?1:0)),l=Math.max(1,Math.hypot(ux,uy)),sp=1.7*k,hb=O.hb||0;
  if(s==11){p.x=Math.max(8,Math.min(VW-8,p.x+ux/l*sp));p.y=Math.max(46,Math.min(VH-8,p.y+uy/l*sp));
   if(p.x>70&&p.x<250){O.hb=Math.max(0,hb-6*k/60);if(O.hb<=0){p.x=30;p.y=105;O.pop={s:'물에 빠졌다! 호흡이 모자라…',t:90}}}
-  else if(p.x>272){htReward('water');p.x=30;p.y=105}}
+  else if(p.x>272){p.x=30;p.y=105;htDone('water')}}
  else if(s==12){if(!MI.onP){p.x=Math.max(8,Math.min(VW-8,p.x+ux/l*sp));p.y=VH-14;if(uy<-.3&&Math.abs(p.x-150)<28&&hb>0){MI.onP=1;p.x=150}}
   else{if(uy<-.3&&hb>0){p.y-=.75*k;O.hb=Math.max(0,hb-4*k/60)}else p.y+=(hb>0?.5:1.4)*k;
-   if(p.y>=VH-14){p.y=VH-14;MI.onP=0;O.pop={s:'기름에 미끄러졌다!',t:70}}else if(p.y<=30){MI.onP=0;htReward('oil');p.x=70;p.y=VH-14}}}
+   if(p.y>=VH-14){p.y=VH-14;MI.onP=0;O.pop={s:'기름에 미끄러졌다!',t:70}}else if(p.y<=30){MI.onP=0;p.x=70;p.y=VH-14;htDone('oil')}}}
  else{p.x=Math.max(8,Math.min(VW-8,p.x+ux/l*sp));p.y=Math.max(60,Math.min(VH-8,p.y+uy/l*sp))}}
-function htRock(){const O=OW;if((O.hb||0)<10){O.pop={s:'호흡 부족! 가드를 유지해서 호흡하자',t:70};return}O.hb-=10;MI.rock-=34;O.shk=6;O.pop={s:'파문 강타!',t:40};try{sfx.hit()}catch(e){}if(MI.rock<=0){MI.rock=100;htReward('rock')}}
+function htRock(){const O=OW;if((O.hb||0)<10){O.pop={s:'호흡 부족! 가드를 유지해서 호흡하자',t:70};return}O.hb-=10;MI.rock-=34;O.shk=6;O.pop={s:'파문 강타!',t:40};try{sfx.hit()}catch(e){}if(MI.rock<=0){MI.rock=100;htDone('rock')}}
+function htZoom(){const O=OW;if((O.hb||0)<10){O.pop={s:'호흡 부족! 가드를 유지해서 호흡하자',t:70};return}O.hb-=10;MI.fx={k:13,t:0}}
+function htSun(){const O=OW;if((O.hb||0)<20){O.pop={s:'호흡 20 필요! 가드를 유지해서 호흡하자',t:70};return}O.hb-=20;MI.fx={k:14,t:0,ev:0,bt:95,ot:150}}
+const HT_SUN=[[0,'발차기!',8],[30,'하-트!',8],[60,'히-트!!',10],[95,'혈액의 비-트!!',0],[150,'선라이트 옐로-오버드라이브!!',0]];
+function htFx(k){const O=OW,m=O.me,f=MI.fx,t0=f.t;f.t+=k;m.f=DUM.x>=MI.p.x?1:-1;m.atT=Math.max(m.atT||0,3);O.inv=Math.max(O.inv||0,20);
+ const dh=(d,sh)=>{MI.dm=Math.max(0,MI.dm-d);MI.dj=8;O.shk=sh||4;try{sfx.hit()}catch(e){}};
+ if(f.k==13){if(t0==0){O.pop={s:'파문 줌 펀치!!',t:60};dh(34,8)}if(f.t>25){MI.fx=null;if(MI.dm<=0)htDone('zoom')}return}
+ if(f.ev<HT_SUN.length&&f.t>=HT_SUN[f.ev][0]){const e=HT_SUN[f.ev];f.ev++;O.pop={s:e[1],t:60};if(e[2])dh(e[2],6)}
+ if(f.t>=f.bt&&f.t<125){f.bt+=5;dh(2,3)}
+ if(f.t>=f.ot&&f.t<210){f.ot+=4;dh(3,4)}
+ if(f.t>220){MI.fx=null;MI.dm=0;htDone('sun')}}
 const miTickH=miTick;miTick=function(k){if(MI.s>=11)return htTick(k);return miTickH(k)};
+function htDojo(s,t){const p=MI.p,dm=Math.max(0,MI.dm==null?100:MI.dm),jx_=MI.dj>0?Math.random()*4-2:0;
+ R(0,0,VW,VH,'#6a4a30');R(0,0,VW,56,'#3a2a20');for(let i=0;i<10;i++)for(let j=0;j<4;j++)if((i+j)&1)R(i*32,56+j*32,32,32,'#76543a');
+ const x=DUM.x+jx_,y=DUM.y;R(x-2,y-44,4,60,'#6b4a2a');R(x-14,y-30,28,38,'#c8a064');R(x-14,y-18,28,3,'#7a5a30');R(x-14,y-4,28,3,'#7a5a30');R(DUM.x-24,y-52,48,4,'#000c');R(DUM.x-24,y-52,48*dm/100,4,'#e8c84a');
+ T(s==13?'수련 3/5 · 줌 펀치':'수련 4/5 · 선라이트 옐로 오버드라이브',160,16,'#fff',s==13?10:8,'center');T(s==13?'가드로 호흡 10을 모아 샌드백에 줌 펀치 (3번)':'가드로 호흡 20을 모아 필살기를 날리자',160,28,'#fff',6.5,'center');
+ const f=MI.fx;if(f){g.save();g.strokeStyle='#ffd34d';g.fillStyle='#ffd34d';g.lineWidth=2;
+  if(f.k==13){const L=Math.min(1,f.t/6)*Math.abs(DUM.x-p.x),d=DUM.x>=p.x?1:-1;R(d>0?p.x:p.x-L,p.y-14,L,4,'#ffd34d');R(p.x+d*L-3,p.y-17,6,10,'#fff2a0')}
+  else{for(let i=0;i<3;i++){g.beginPath();g.ellipse(DUM.x,DUM.y-14,8+((f.t*2+i*14)%40),8+((f.t*2+i*14)%40)*.7,0,0,6.3);g.stroke()}if(f.t>=150){for(let i=0;i<8;i++){const a=i*.785+f.t/9;R(DUM.x+Math.cos(a)*30-2,DUM.y-14+Math.sin(a)*30-2,4,4,'#ffe27a')}}}
+  g.restore()}}
 function htDraw(O,t){const s=MI.s,p=MI.p,m=O.me,tr=trSt();
  if(s==11){R(0,0,VW,VH,'#bfe8ff');R(0,0,VW,46,'#8fd0f0');R(0,46,70,VH-46,'#e8d8a8');R(250,46,70,VH-46,'#e8d8a8');R(70,46,180,VH-46,'#2f7fb8');
   for(let i=0;i<14;i++){const x=76+((i*47+t*.5)%168),y=52+(i*29)%(VH-62);R(x,y,12,1,'#bfe8ffaa')}
-  R(292,86,2,34,'#fff');R(294,86,14,9,'#e84a4a');T('물 위 걷기',160,16,'#fff',10,'center');T('호흡이 있는 동안만 물 위를 걸을 수 있다',160,28,'#fff',6.5,'center')}
+  R(292,86,2,34,'#fff');R(294,86,14,9,'#e84a4a');T('수련 1/5 · 물 건너기',160,16,'#fff',10,'center');T('호흡이 있는 동안만 물 위를 걸을 수 있다',160,28,'#fff',6.5,'center')}
  else if(s==12){R(0,0,VW,VH,'#4a3a2e');R(0,VH-12,VW,12,'#6b5a48');R(135,20,30,VH-30,'#c9a64a');R(139,20,4,VH-30,'#ffe9a0');R(155,20,3,VH-30,'#8a6a20');
-  for(let i=0;i<6;i++){const y=(t*.8+i*40)%(VH-30)+22;R(141+(i%3)*8,y,2,5,'#ffe9a0')}R(130,14,40,6,'#e84a4a');T('기름 기둥 오르기',160,12,'#fff',9,'center');T('↑로 오른다 · 호흡이 끊기면 미끄러진다',160,VH-2,'#fff',6.5,'center')}
+  for(let i=0;i<6;i++){const y=(t*.8+i*40)%(VH-30)+22;R(141+(i%3)*8,y,2,5,'#ffe9a0')}R(130,14,40,6,'#e84a4a');T('수련 2/5 · 기름 기둥 오르기',160,12,'#fff',9,'center');T('↑로 오른다 · 호흡이 끊기면 미끄러진다',160,VH-2,'#fff',6.5,'center')}
+ else if(s==13||s==14){htDojo(s,t)}
  else{R(0,0,VW,VH,'#5a5a66');R(0,0,VW,56,'#3a3a46');for(let i=0;i<10;i++)for(let j=0;j<4;j++)if((i+j)&1)R(i*32,56+j*32,32,32,'#50505c');
   const hp=Math.max(0,MI.rock==null?100:MI.rock);R(180,92,48,40,'#8a8a96');R(184,88,40,8,'#a0a0ac');R(188,100,6,14,'#6a6a76');if(hp<70)R(200,96,2,30,'#2a2a30');if(hp<35){R(210,100,2,28,'#2a2a30');R(194,110,16,2,'#2a2a30')}
-  R(180,82,48,4,'#000c');R(180,82,48*hp/100,4,'#e8c84a');T('바위 부수기',160,16,'#fff',10,'center')}
+  R(180,82,48,4,'#000c');R(180,82,48*hp/100,4,'#e8c84a');T('수련 5/5 · 바위 부수기',160,16,'#fff',10,'center')}
  R(0,VH-44,6,44,'#1b1620');T('←출구',16,VH-6,'#d8b0ff',6.5,'center');
  if(s==11&&p.x>70&&p.x<250){g.save();g.strokeStyle='#fff9';g.beginPath();g.ellipse(p.x,p.y,11+Math.sin(t/6)*2,4,0,0,6.3);g.stroke();g.restore()}
  const px=m.x,py=m.y;m.x=p.x;m.y=p.y;try{owChar(m,Math.max(0,HC.indexOf(PL.h)),Math.max(0,OC.indexOf(PL.o)),PL.g,O.st,t,false,PN,m.hp/O.mh)}finally{m.x=px;m.y=py}
  hudOn(O,0)}
 const miDrawH=miDraw;miDraw=function(O,t){if(MI.s>=11)return htDraw(O,t);return miDrawH(O,t)};
 const mtUiH=mtUi;mtUi=function(){if(MI.s<11)return mtUiH();mtMk();const O=OW,m=O&&O.me;let act=null,txt='';
- if(MI.s==13&&m&&m.hp>0&&Math.hypot(MI.p.x-204,MI.p.y-118)<56){act=htRock;txt='파문 강타 (호흡 10)'}
+ if(m&&m.hp>0&&!MI.nt&&!MI.fx){const s=MI.s,dd=Math.hypot(MI.p.x-DUM.x,MI.p.y-DUM.y);
+  if(s==15&&Math.hypot(MI.p.x-204,MI.p.y-118)<56){act=htRock;txt='파문 강타 (호흡 10)'}
+  else if(s==13&&dd<130){act=htZoom;txt='줌 펀치 (호흡 10)'}
+  else if(s==14&&dd<130){act=htSun;txt='선라이트 오버드라이브 (호흡 20)'}}
  mtAct=act;mtBtn.textContent=txt;mtBtn.style.display=act?'block':'none'};
 // 호흡 / 필살기 / 흡혈귀 대미지 2배
 function hmLive(){return typeof owLive=='function'?owLive():[]}
@@ -3411,7 +3436,7 @@ function hamonUlt(O){const m=O.me;if(O.sta!='ok'||m.hp<=0||m.stun>0||O.hx)return
  O.hb-=lv*10;O.hx={t:0,lv,tg,ev:0};O.inv=Math.max(O.inv||0,30)}
 const HM_EV=[[0,'발차기!',6,70],[30,'하-트!',6,0],[60,'히-트!!',8,0],[95,'혈액의 비-트!!',0,0],[150,'선라이트 옐로-오버드라이브!!',0,0]];
 function hmTick(k){const O=OW;if(!O||!O.me)return;const m=O.me;
- if(hamonOn(O)&&m.hp>0&&O.sta=='ok'&&m.gd&&!O.hx)O.hb=Math.min(30,(O.hb||0)+k/60);
+ if(hamonOn(O)&&m.hp>0&&O.sta=='ok'&&m.gd&&!O.hx)O.hb=Math.min(30,(O.hb||0)+k/30);
  const x=O.hx;if(!x)return;if(m.hp<=0||x.tg.hp<=0||O.sta!='ok'){O.hx=null;return}
  const tg=x.tg,mult=x.lv==3?1.5:1;m.f=tg.x>=m.x?1:-1;O.inv=Math.max(O.inv||0,20);m.atT=Math.max(m.atT||0,3);
  const near=()=>{m.x=tg.x-m.f*20;m.y=tg.y};const t0=x.t;x.t+=k;const hit=(d,kb,e)=>{owHit(tg,d*mult,m.f,kb,e|0);owRing(tg.x+rn_(-10,10),tg.y-14,8+rn_(0,8),'#ffd34d')};
@@ -3430,4 +3455,11 @@ const owCharHM=owChar;owChar=function(c,...a){const r=owCharHM(c,...a);if(OW&&c=
 const owStartHM=owStart;owStart=function(){owStartHM.apply(this,arguments);const O=OW;if(!O)return;O.hb=0;if(hamonOwned())hamonEquip(O);const ws=O.ws;if(!ws||ws.__hm)return;ws.__hm=1;const os=ws.send;
  ws.send=x=>os.call(ws,x);const oldMsg=()=>0;let last=0;const iv=setInterval(()=>{if(!OW||OW!==O){clearInterval(iv);return}if(VAMP&&ws.readyState==1)ws.send(JSON.stringify({t:'ofx',k:76,r:1}))},1000);
  const hook=()=>{if(ws.onmessage&&!ws.__hm2){ws.__hm2=1;const old=ws.onmessage;ws.onmessage=ev=>{let d=null;try{d=JSON.parse(ev.data)}catch(e){}if(d&&d.t=='ofx'&&d.k==76){const p=OW&&OW.ps.get(d.id);if(p)p.vamp=Date.now();return}old(ev)}}};hook();setTimeout(hook,500)};
+
+MST.hx=MST.x;MST.hy=MST.y;MST.f=1;MST.w=0;MST.wt=60;
+const owTickLisa=owTick;owTick=function(k){owTickLisa(k);const O=OW,m=O&&O.me;if(!O||!m||G.ph!='open'||MI.s)return;
+ if(Math.hypot(m.x-MST.x,m.y-MST.y)<60){MST.f=m.x>=MST.x?1:-1;MST.w=0;MST.tx=null;return}
+ if(MST.tx==null){MST.wt-=k;MST.w=0;if(MST.wt<=0){MST.tx=MST.hx+(Math.random()*2-1)*40;MST.ty=MST.hy+(Math.random()*2-1)*40}return}
+ const dx=MST.tx-MST.x,dy=MST.ty-MST.y,d=Math.hypot(dx,dy);if(d<2){MST.tx=null;MST.wt=90+Math.random()*120;MST.w=0;return}
+ MST.x+=dx/d*.5*k;MST.y+=dy/d*.5*k;MST.f=dx>=0?1:-1;MST.w=(MST.w||0)+k*.5};
 </script></body></html>

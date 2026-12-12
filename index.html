@@ -3274,9 +3274,12 @@ function vampSet(on){const O=OW;if(!O||!O.me)return;if(on==!!VAMP)return;
 const visUnderMT=visUnder;visUnder=function(){visUnderMT();if(G.ph!='open')return;const y=martY(),x=MART.x,w=MART.w,h=MART.h;
  R(x-6,y+h-4,w+12,8,'#6b6b73');R(x,y+26,w,h-26,'#b9a58a');R(x,y+26,w,4,'#8a7a64');R(x-6,y+10,w+12,18,'#a8322f');for(let i=0;i<w+12;i+=16)R(x-6+i,y+10,8,18,'#e8e0d0');
  R(x+14,y+44,46,30,'#7fc4e8');R(x+14,y+44,46,3,'#fff8');R(x+66,y+44,40,30,'#7fc4e8');T('마트',x+w/2-26,y+8,'#fff',11,'center');
- const d=MART_DOOR();R(d.x-14,y+40,30,h-36,'#1b1620');R(d.x-14,y+40,30,3,'#7a4ad8');T('암시장',d.x+1,y+36,'#d8b0ff',7,'center')};
+ const d=MART_DOOR();R(d.x-14,y+40,30,h-36,'#5a3a1a');R(d.x-14,y+40,30,3,'#f0c060');R(d.x+8,y+66,3,3,'#f0c060');T('마트 입구',d.x+1,y+36,'#fff',7,'center')};
+const visUnderMS=visUnder;visUnder=function(){visUnderMS();if(G.ph!='open')return;const x=Math.round(MST.x),y=Math.round(MST.y),b=Math.round(Math.sin(G.t/16)*.7);
+ R(x-14,y-1,28,4,'#0003');R(x-7,y-4,5,5,'#3a2a1a');R(x+2,y-4,5,5,'#3a2a1a');R(x-9,y-26+b,18,22,'#2f6f8a');R(x-9,y-8+b,18,3,'#e8c060');R(x-7,y-34+b,14,10,'#e0b890');R(x-8,y-38+b,16,6,'#e8e8f0');R(x-5,y-30+b,2,2,'#222');R(x+3,y-30+b,2,2,'#222');R(x-13,y-22+b,5,14,'#2f6f8a');R(x+8,y-22+b,5,14,'#2f6f8a');R(x-3,y-45+b,6,6,'#e8c060');
+ T('리사',x,y-48+b,'#fff',7,'center');T('스승',x,y-56+b,'#9fe8ff',6,'center')};
 const owCharMT=owChar;owChar=function(c,...a){owCharMT(c,...a);if(VAMP&&OW&&c===OW.me){g.save();g.fillStyle='#b0102233';g.beginPath();g.ellipse(c.x,c.y+2,13,5,0,0,6.3);g.fill();R(Math.round(c.x)-4,Math.round(c.y)-34,2,2,'#ff2a3a');R(Math.round(c.x)+2,Math.round(c.y)-34,2,2,'#ff2a3a');g.restore()}};
-const hudOnMT=hudOn;hudOn=function(O,...a){if(O&&O===OW){const n=dayN();if(n>0)R(0,0,VW,VH,'#0a0f32'+Math.round(Math.min(.55,n*.55)*255).toString(16).padStart(2,'0'));
+const hudOnMT=hudOn;hudOn=function(O,...a){if(O&&O===OW&&!MI.s){const n=dayN();if(n>0)R(0,0,VW,VH,'#0a0f32'+Math.round(Math.min(.55,n*.55)*255).toString(16).padStart(2,'0'));
   T(n<.5?(n>0?'노을':'낮'):'밤',VW-22,12,n<.5?'#ffe27a':'#9fb4ff',8,'center');if(VAMP&&n<.5&&!inMart(O.me))T('햇빛! 마트나 밤을 찾아가세요',VW/2,40,'#ff6a6a',7,'center')}
  return hudOnMT.call(this,O,...a)};
 const owTickMT=owTick;owTick=function(k){owTickMT(k);const O=OW;if(!O||!O.me||O.sta!='ok')return;const m=O.me;mtUi();if(!VAMP||m.hp<=0)return;const n=dayN();
@@ -3284,20 +3287,147 @@ const owTickMT=owTick;owTick=function(k){owTickMT(k);const O=OW;if(!O||!O.me||O.
    m.x=Math.max(10,Math.min(OWS-10,m.x+ux/Math.max(1,l)*sp*k));m.y=Math.max(10,Math.min(OWS-10,m.y+uy/Math.max(1,l)*sp*k))}}
  else if(!inMart(m)&&!(O.inv>0)){m.hp-=2/60*k;m.fl=Math.max(m.fl||0,2);if(m.hp<=0){m.hp=0;VAMP=0;O.mh=O.mh0||O.mh;O.pop={s:'햇빛에 타 죽었다…',t:90}}}};
 const owHitMT=owHit;owHit=function(p,d,f,k,e){return owHitMT(p,VAMP?d*3:d,f,k,e)};
-const owStartMT=owStart;owStart=function(){owStartMT.apply(this,arguments);VAMP=0;const O=OW;if(O)O.mh0=O.mh;const ws=O&&O.ws;if(!ws||ws.__mt)return;ws.__mt=1;const os=ws.send;
+const owStartMT=owStart;owStart=function(){owStartMT.apply(this,arguments);VAMP=0;MI.s=0;const O=OW;if(O)O.mh0=O.mh;const ws=O&&O.ws;if(!ws||ws.__mt)return;ws.__mt=1;const os=ws.send;
  ws.send=x=>{if(VAMP&&OW&&typeof x=='string'&&x.indexOf('"ost"')>0){try{const d=JSON.parse(x);if(d.t=='ost'&&typeof d.hp=='number'){d.hp=Math.round(d.hp/OW.mh*100);x=JSON.stringify(d)}}catch(e){}}return os.call(ws,x)}};
 // 암시장 UI
-let mtBtn=null,mtPanel=null;
+let mtBtn=null,mtPanel=null,mtAct=null;
 function mtMk(){if(mtBtn)return;mtBtn=document.createElement('button');mtBtn.textContent='암시장';
  mtBtn.style.cssText='position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);padding:10px 18px;border-radius:10px;background:#1b1620;color:#d8b0ff;border:2px solid #7a4ad8;font-weight:bold;font-size:14px;z-index:30;display:none';
- mtBtn.onpointerdown=e=>{e.preventDefault();mtOpen()};document.body.appendChild(mtBtn);
+ mtBtn.onpointerdown=e=>{e.preventDefault();mtAct&&mtAct()};document.body.appendChild(mtBtn);
  mtPanel=document.createElement('div');mtPanel.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(300px,86vw);background:#14101c;color:#fff;border:2px solid #7a4ad8;border-radius:12px;padding:14px;z-index:40;display:none;font-size:14px;text-align:center';document.body.appendChild(mtPanel)}
-function mtOpen(){mtMk();const own=maskOwned(),c=(typeof SH=='object'&&SH)?SH.c|0:0;
- mtPanel.innerHTML='<b style="color:#d8b0ff;font-size:16px">암시장</b><div style="margin:10px 0;font-size:34px">🎭</div><div><b>석가면</b></div><div style="font-size:12px;opacity:.85;margin:6px 0">쓰면 흡혈귀: 체력 2배 · 공격력 3배 · 밤엔 이동속도 2배<br>단, 햇빛(낮, 건물 밖)에선 1초에 2 피해</div><div style="margin:8px 0">내 코인: '+c.toLocaleString()+'</div>';
- const b=(t,fn,dis)=>{const x=document.createElement('button');x.textContent=t;x.style.cssText='margin:4px;padding:9px 14px;border-radius:8px;border:0;background:'+(dis?'#444':'#7a4ad8')+';color:#fff;font-weight:bold';x.onclick=fn;mtPanel.appendChild(x)};
- if(!own)b('구매 '+MASK_PRICE.toLocaleString()+'코인(5만원)',()=>{if((SH.c|0)<MASK_PRICE){OW.pop={s:'코인이 부족해요',t:70};mtOpen();return}SH.c-=MASK_PRICE;try{shSave()}catch(e){}try{localStorage.setItem('ow_mask','1')}catch(e){}mtOpen()},(c<MASK_PRICE));
- else b(VAMP?'석가면 벗기':'석가면 쓰기',()=>{vampSet(!VAMP);mtPanel.style.display='none'});
- b('닫기',()=>{mtPanel.style.display='none'},1);mtPanel.style.display='block'}
-function mtUi(){mtMk();const O=OW,m=O&&O.me,d=MART_DOOR(),near=m&&m.hp>0&&Math.hypot(m.x-d.x,m.y-d.y)<46;mtBtn.style.display=near?'block':'none';if(!near&&mtPanel.style.display!='none')mtPanel.style.display='none'}
-const owExitMT=owExit;owExit=function(){VAMP=0;if(mtBtn)mtBtn.style.display='none';if(mtPanel)mtPanel.style.display='none';return owExitMT.apply(this,arguments)};
+// ---- 마트 내부 / 암시장 (밖으로 나갔다 들어와도 상태 유지) ----
+const MST={x:OWS-60,y:OWS/2};const MS_LINES=['스탠드는 힘이 아니라 마음의 균형이다. 서두르지 마라.','가드는 도망이 아니야. 흐름을 읽는 첫걸음이지.','밤에는 소리가 멀리 퍼진다. 발소리를 아껴라.','강한 자는 자신의 약점을 정확히 아는 자란다.'];const MI_KEY='ow_mart_state';
+const MI={s:0,p:{x:160,y:150},n:null};
+try{MI.n=JSON.parse(localStorage.getItem(MI_KEY)||'null')}catch(e){}
+if(!MI.n||!MI.n.clerk||!MI.n.dealer)MI.n={clerk:{x:70,y:50,f:1,talk:0},dealer:{x:205,y:70,f:-1,talk:0},drinks:5};
+const miSave=()=>{try{localStorage.setItem(MI_KEY,JSON.stringify(MI.n))}catch(e){}};
+const CL_LINES=['어서 오세요! 오늘도 신선한 음료가 있어요.','저 안쪽 문은… 모른 척해 주세요.','단골이시네요. 음료는 아직 시원해요!','밤엔 손님이 줄어요. 햇빛이 싫다는 분들만 늘죠.'];
+const DL_LINES=['…조용히 들어오셨군.','물건은 하나뿐이야. 값은 깎아주지 않아.','여긴 없는 곳이야. 알겠지?','쓸 사람은 알아서 쓰겠지. 대가는 감수해.'];
+function mtPanelBox(title,emoji,lines,desc){mtMk();const c=(typeof SH=='object'&&SH)?SH.c|0:0;
+ mtPanel.innerHTML='<b style="color:#d8b0ff;font-size:16px">'+title+'</b><div style="margin:8px 0;font-size:34px">'+emoji+'</div><div style="font-size:12px;opacity:.9;margin:4px 0;font-style:italic">“'+lines+'”</div><div style="font-size:12px;opacity:.85;margin:6px 0">'+desc+'</div><div style="margin:8px 0">내 코인: '+c.toLocaleString()+'</div>';return c}
+function mtBtnAdd(t,fn,dis){const x=document.createElement('button');x.textContent=t;x.style.cssText='margin:4px;padding:9px 14px;border-radius:8px;border:0;background:'+(dis?'#444':'#7a4ad8')+';color:#fff;font-weight:bold';x.onclick=fn;mtPanel.appendChild(x)}
+function mtOpen(kind){mtMk();const O=OW;
+ if(kind=='master'){lisaOpen(0);return}
+ if(kind=='drink'){const n=MI.n,l=CL_LINES[(n.clerk.talk++)%CL_LINES.length],c=mtPanelBox('마트 점원','🥤',l,'회복 음료 — 체력 절반 회복 · 500코인 · 재고 '+n.drinks+'개');miSave();
+  mtBtnAdd('구매 500코인',()=>{if(n.drinks<=0){O.pop={s:'재고가 없어요',t:60};mtOpen('drink');return}if((SH.c|0)<500){O.pop={s:'코인이 부족해요',t:60};mtOpen('drink');return}SH.c-=500;n.drinks--;O.me.hp=Math.min(O.mh,O.me.hp+O.mh*.5);try{shSave()}catch(e){}miSave();O.pop={s:'체력 회복!',t:50};mtOpen('drink')},n.drinks<=0||c<500)}
+ else{const n=MI.n,own=maskOwned(),l=DL_LINES[(n.dealer.talk++)%DL_LINES.length],c=mtPanelBox('암시장 상인','🎭',l,'<b>석가면</b> — 쓰면 흡혈귀: 체력 2배 · 공격력 3배 · 밤엔 이동속도 2배<br>단, 낮에 건물 밖에선 1초에 2 피해');miSave();
+  if(!own)mtBtnAdd('구매 '+MASK_PRICE.toLocaleString()+'코인(5만원)',()=>{if((SH.c|0)<MASK_PRICE){O.pop={s:'코인이 부족해요',t:70};mtOpen('mask');return}SH.c-=MASK_PRICE;try{shSave()}catch(e){}try{localStorage.setItem('ow_mask','1')}catch(e){}mtOpen('mask')},c<MASK_PRICE);
+  else mtBtnAdd(VAMP?'석가면 벗기':'석가면 쓰기',()=>{vampSet(!VAMP);mtPanel.style.display='none'})}
+ mtBtnAdd('닫기',()=>{mtPanel.style.display='none'},1);mtPanel.style.display='block'}
+const miEnter=s=>{MI.s=s;if(mtPanel)mtPanel.style.display='none'};
+function miEnterMart(){const O=OW;if(!O||!O.me||O.me.hp<=0)return;MI.s=1;MI.p={x:VW/2,y:VH-26};O.inv=Math.max(O.inv||0,40);mtPanel&&(mtPanel.style.display='none')}
+function miLeave(){MI.s=0;miSave();const O=OW;if(O)O.inv=Math.max(O.inv||0,45);if(mtPanel)mtPanel.style.display='none'}
+function mtUi(){mtMk();const O=OW,m=O&&O.me;let act=null,txt='';
+ if(m&&m.hp>0&&O.sta=='ok'){if(!MI.s){const d=MART_DOOR();if(Math.hypot(m.x-d.x,m.y-d.y)<46){act=miEnterMart;txt='마트 들어가기'}else if(Math.hypot(m.x-MST.x,m.y-MST.y)<48){act=()=>mtOpen('master');txt='리사와 대화'}}
+  else{const n=MI.n,q=MI.s==1?n.clerk:n.dealer;if(Math.hypot(MI.p.x-q.x,MI.p.y-q.y)<42){act=()=>mtOpen(MI.s==1?'drink':'mask');txt=MI.s==1?'점원과 대화':'상인과 대화'}}}
+ mtAct=act;mtBtn.textContent=txt;mtBtn.style.display=act?'block':'none';if(!act&&mtPanel.style.display!='none')mtPanel.style.display='none'}
+function miTick(k){const p=MI.p,n=MI.n,K_=K;const ux=jx||((K_.ArrowRight||K_.d?1:0)-(K_.ArrowLeft||K_.a?1:0)),uy=jy||((K_.ArrowDown||K_.s?1:0)-(K_.ArrowUp||K_.w?1:0)),l=Math.max(1,Math.hypot(ux,uy)),sp=1.7*(VAMP&&dayN()>=.5?2:1);
+ if(!(mtPanel&&mtPanel.style.display=='block')){p.x+=ux/l*sp*k;p.y+=uy/l*sp*k}
+ p.x=Math.max(12,Math.min(VW-12,p.x));p.y=Math.max(46,Math.min(VH-8,p.y));
+ const q=MI.s==1?n.clerk:n.dealer,lo=MI.s==1?50:170,hi=MI.s==1?112:240;q.x+=q.f*.22*k;if(q.x>hi){q.x=hi;q.f=-1}if(q.x<lo){q.x=lo;q.f=1}
+ if(MI.s==1){if(p.x>34&&p.x<128&&p.y<78)p.y=78;
+  if(p.y>VH-12&&Math.abs(p.x-VW/2)<24){miLeave();return}
+  if(p.x>VW-20&&p.y>44&&p.y<92){MI.s=2;MI.p={x:30,y:VH-34};miSave();if(mtPanel)mtPanel.style.display='none'}}
+ else if(MI.s==2){if(p.x<16&&p.y>VH-70){MI.s=1;MI.p={x:VW-38,y:68};miSave();if(mtPanel)mtPanel.style.display='none'}}}
+function miNpc(x,y,f,kind,t){x=Math.round(x);y=Math.round(y);const b=Math.round(Math.sin(t/14)*.6);
+ R(x-6,y-1,12,3,'#0003');
+ if(kind==1){R(x-4,y-3,3,4,'#2b2b33');R(x+1,y-3,3,4,'#2b2b33');R(x-5,y-16+b,10,13,'#3a8a5a');R(x-4,y-12+b,8,9,'#f4f4f4');R(x-4,y-24+b,8,8,'#f0c8a0');R(x-5,y-27+b,10,4,'#2f8a4a');R(x+(f>0?2:-8),y-24+b,6,2,'#2f8a4a');R(x-2+f*1,y-21+b,1,2,'#222');R(x+2+f*1,y-21+b,1,2,'#222')}
+ else{R(x-4,y-3,3,4,'#15101e');R(x+1,y-3,3,4,'#15101e');R(x-7,y-22+b,14,19,'#2a1e3d');R(x-7,y-5+b,14,2,'#7a4ad8');R(x-6,y-31+b,12,11,'#2a1e3d');R(x-3,y-26+b,6,5,'#d8a888');R(x-4,y-25+b,8,2,'#0a0a0a');R(x-1,y-20+b,2,1,'#7a4ad8')}
+ T(kind==1?'점원':'상인',x,y-(kind==1?30:34)+b,'#fff',6,'center')}
+function miDraw(O,t){const m=O.me,s=MI.s,n=MI.n;
+ if(s==1){R(0,0,VW,VH,'#d8cbb0');R(0,0,VW,40,'#b9a58a');R(0,38,VW,3,'#8a7a64');for(let i=0;i<10;i++)for(let j=0;j<5;j++)if((i+j)&1)R(i*32,40+j*28,32,28,'#cfc0a2');
+  for(let i=0;i<5;i++){R(10+i*60,8,48,28,'#8a5a30');for(let j=0;j<3;j++)for(let q=0;q<4;q++)R(14+i*60+q*11,11+j*8,8,6,['#e84a4a','#4aa8e8','#e8c84a','#5ac86a'][(i+j+q)%4])}
+  R(34,58,96,14,'#6b4a2a');R(34,58,96,3,'#8a6a40');R(40,62,12,6,'#e8e0d0');R(VW/2-24,VH-7,48,7,'#3a2a1a');T('출구',VW/2,VH-9,'#f0c060',6,'center');
+  R(VW-14,42,14,48,'#1b1620');R(VW-14,42,14,2,'#7a4ad8');R(VW-14,88,14,2,'#7a4ad8');T('암시장',VW-30,40,'#d8b0ff',7,'center');T('→',VW-8,68,'#d8b0ff',8,'center');
+  R(150,92,26,22,'#b8863a');R(152,94,22,3,'#d8a850');R(200,100,36,16,'#b8863a');R(202,102,32,3,'#d8a850')}
+ else{R(0,0,VW,VH,'#1a1224');R(0,0,VW,40,'#120b1c');for(let i=0;i<10;i++)for(let j=0;j<5;j++)if((i+j)&1)R(i*32,40+j*28,32,28,'#241833');
+  R(20,10,10,26,'#7a4ad8');R(24,14,2,18,'#d8b0ff');T('암시장',VW/2,20,'#d8b0ff',10,'center');T('BLACK MARKET',VW/2,32,'#7a4ad866',6,'center');
+  R(150,50,100,16,'#3a2a4a');R(150,50,100,3,'#5a4a6a');R(160,44,14,8,'#8a2a3a');R(190,43,10,9,'#3a6a8a');R(214,45,18,7,'#d8a850');
+  R(260,76,30,26,'#3a2a1a');R(262,78,26,3,'#5a4a2a');R(30,110,28,24,'#3a2a1a');R(32,112,24,3,'#5a4a2a');
+  R(0,VH-66,4,46,'#0a0710');T('←',9,VH-42,'#d8b0ff',8,'center')}
+ const L=[{y:s==1?n.clerk.y+20:n.dealer.y+8,npc:s==1?1:2},{y:MI.p.y,me:1}];L.sort((a,b)=>a.y-b.y);
+ for(const e of L){if(e.me){const px=m.x,py=m.y;m.x=MI.p.x;m.y=MI.p.y;try{owChar(m,Math.max(0,HC.indexOf(PL.h)),Math.max(0,OC.indexOf(PL.o)),PL.g,O.st,t,false,PN,m.hp/O.mh)}finally{m.x=px;m.y=py}}
+  else{const q=e.npc==1?n.clerk:n.dealer;miNpc(q.x,e.npc==1?q.y+20:q.y+8,q.f,e.npc,t)}}
+ hudOn(O,0)}
+const owDrawMI=owDraw;owDraw=function(){const O=OW;if(!O||!MI.s||!O.me)return owDrawMI.apply(this,arguments);miDraw(O,G.t)};
+const owTickMI=owTick;owTick=function(k){const O=OW,m=O&&O.me;if(O&&m&&pA&&mtAct&&!(mtPanel&&mtPanel.style.display=='block')){pA=0;hA=0;mtAct()}
+ if(!O||!m||!MI.s)return owTickMI(k);
+ const x=m.x,y=m.y,vx=m.vx,vy=m.vy;owTickMI(k);m.x=x;m.y=y;if(vx!=null){m.vx=vx;m.vy=vy}O.inv=Math.max(O.inv||0,40);if(O.sta=='ok'&&m.hp>0)miTick(k)};
+const owExitMT=owExit;owExit=function(){VAMP=0;MI.s=0;if(mtBtn)mtBtn.style.display='none';if(mtPanel)mtPanel.style.display='none';return owExitMT.apply(this,arguments)};
+
+// ===== 파문(호흡) : 입문 · 호흡 게이지 · 필살기 · 수행 맵 =====
+const HB_KEY='ow_hamon',hamonOwned=()=>{try{return localStorage.getItem(HB_KEY)=='1'}catch(e){return false}};
+const hamonOn=O=>!!(O&&O.S&&O.S.hamon);
+function hamonEquip(O){const S=Object.assign({},BDEF,{n:'파문',hamon:1,dmg:3.4});O.S=S;O.st=null;O.mi=btIdx(null);O.mq=0;O.si=0;O.kc=S.sk.map(()=>0);O.cmb=null;O.mhS=null;O.hb=0;O.hx=null}
+function hamonDrop(O){try{localStorage.setItem(HB_KEY,'0')}catch(e){}const st=btMyStand(),S=st||BDEF;O.S=S;O.st=st;O.mi=btIdx(st);O.mq=st&&st.rq?1:0;O.si=0;O.kc=S.sk.map(()=>0);O.hb=0;O.hx=null}
+const trSt=()=>MI.n.tr||(MI.n.tr={});
+function lisaOpen(st){mtMk();const O=OW,tr=trSt();MI.n.master=(MI.n.master|0)+1;miSave();const close=()=>{mtPanel.style.display='none'};
+ if(!hamonOwned()){
+  if(!st){mtPanelBox('파문의 스승 리사','🧘','너는 흡혈귀를 아느냐?','밤에 움직이고 햇빛을 두려워하는 자들 말이다.');mtBtnAdd('안다',()=>lisaOpen(1));mtBtnAdd('모른다',()=>lisaOpen(1))}
+  else{mtPanelBox('파문의 스승 리사','🧘','…그렇군. 그럼 대충 파문이나 배워 둬라.','호흡으로 햇빛의 힘을 일으키는 기술이에요. <b>배우면 스탠드는 사라져요.</b>');
+   mtBtnAdd('파문을 배운다',()=>{try{localStorage.setItem(HB_KEY,'1')}catch(e){}hamonEquip(O);O.pop={s:'파문을 익혔다! 스탠드는 사라졌다',t:150};lisaOpen(2)});mtBtnAdd('그만둔다',close,1)}}
+ else{const ck=k=>tr[k]?'✅':'⬜';mtPanelBox('파문의 스승 리사','🧘',st==2?'좋아, 이제 수행이다. 가드를 유지하면 호흡이 쌓인다.':'수행은 거르지 않았겠지?','가드(호흡) 1초에 호흡 +1 · 호흡 10마다 파문 1단계(최대 3)<br>필살기 1단계: 줌 펀치 · 2~3단계: 발차기 → 하-트 → 히-트 → 비-트 → 오버드라이브<br>흡혈귀에게는 대미지 2배');
+  mtBtnAdd(ck('water')+' 물 위 걷기',()=>htStart(11));mtBtnAdd(ck('oil')+' 기름 기둥 오르기',()=>htStart(12));mtBtnAdd(ck('rock')+' 바위 부수기',()=>htStart(13));
+  mtBtnAdd('파문 버리고 스탠드로',()=>{if(confirm('파문을 버리고 스탠드로 돌아갈까요?')){hamonDrop(O);close()}},1)}
+ mtBtnAdd('닫기',close,1);mtPanel.style.display='block'}
+function htStart(s){const O=OW;if(!O||!O.me)return;MI.s=s;MI.onP=0;if(s==11)MI.p={x:30,y:105};else if(s==12)MI.p={x:70,y:VH-14};else{MI.p={x:40,y:130};if(MI.rock==null)MI.rock=100}
+ O.inv=Math.max(O.inv||0,40);if(mtPanel)mtPanel.style.display='none';O.pop={s:['','','','','','','','','','','','물 위 걷기: 가드로 호흡을 모은 뒤 건너자!','기름 기둥: 호흡을 모으고 ↑로 오르자!','바위 부수기: 호흡 10 소모 · A로 강타!'][s],t:130}}
+const htReward=k=>{const tr=trSt(),O=OW;if(tr[k]){O.pop={s:'수행 완료!',t:80};return}tr[k]=1;try{SH.c=(SH.c|0)+2000;shSave()}catch(e){}miSave();O.pop={s:'수행 완료! +2000코인',t:120}};
+function htTick(k){const O=OW,m=O.me,p=MI.p,s=MI.s;if(p.x<8&&p.y>VH-44&&!MI.onP){miLeave();return}
+ if(m.gd>0||(mtPanel&&mtPanel.style.display=='block'))return;
+ const ux=jx||((K.ArrowRight||K.d?1:0)-(K.ArrowLeft||K.a?1:0)),uy=jy||((K.ArrowDown||K.s?1:0)-(K.ArrowUp||K.w?1:0)),l=Math.max(1,Math.hypot(ux,uy)),sp=1.7*k,hb=O.hb||0;
+ if(s==11){p.x=Math.max(8,Math.min(VW-8,p.x+ux/l*sp));p.y=Math.max(46,Math.min(VH-8,p.y+uy/l*sp));
+  if(p.x>70&&p.x<250){O.hb=Math.max(0,hb-6*k/60);if(O.hb<=0){p.x=30;p.y=105;O.pop={s:'물에 빠졌다! 호흡이 모자라…',t:90}}}
+  else if(p.x>272){htReward('water');p.x=30;p.y=105}}
+ else if(s==12){if(!MI.onP){p.x=Math.max(8,Math.min(VW-8,p.x+ux/l*sp));p.y=VH-14;if(uy<-.3&&Math.abs(p.x-150)<28&&hb>0){MI.onP=1;p.x=150}}
+  else{if(uy<-.3&&hb>0){p.y-=.75*k;O.hb=Math.max(0,hb-4*k/60)}else p.y+=(hb>0?.5:1.4)*k;
+   if(p.y>=VH-14){p.y=VH-14;MI.onP=0;O.pop={s:'기름에 미끄러졌다!',t:70}}else if(p.y<=30){MI.onP=0;htReward('oil');p.x=70;p.y=VH-14}}}
+ else{p.x=Math.max(8,Math.min(VW-8,p.x+ux/l*sp));p.y=Math.max(60,Math.min(VH-8,p.y+uy/l*sp))}}
+function htRock(){const O=OW;if((O.hb||0)<10){O.pop={s:'호흡 부족! 가드를 유지해서 호흡하자',t:70};return}O.hb-=10;MI.rock-=34;O.shk=6;O.pop={s:'파문 강타!',t:40};try{sfx.hit()}catch(e){}if(MI.rock<=0){MI.rock=100;htReward('rock')}}
+const miTickH=miTick;miTick=function(k){if(MI.s>=11)return htTick(k);return miTickH(k)};
+function htDraw(O,t){const s=MI.s,p=MI.p,m=O.me,tr=trSt();
+ if(s==11){R(0,0,VW,VH,'#bfe8ff');R(0,0,VW,46,'#8fd0f0');R(0,46,70,VH-46,'#e8d8a8');R(250,46,70,VH-46,'#e8d8a8');R(70,46,180,VH-46,'#2f7fb8');
+  for(let i=0;i<14;i++){const x=76+((i*47+t*.5)%168),y=52+(i*29)%(VH-62);R(x,y,12,1,'#bfe8ffaa')}
+  R(292,86,2,34,'#fff');R(294,86,14,9,'#e84a4a');T('물 위 걷기',160,16,'#fff',10,'center');T('호흡이 있는 동안만 물 위를 걸을 수 있다',160,28,'#fff',6.5,'center')}
+ else if(s==12){R(0,0,VW,VH,'#4a3a2e');R(0,VH-12,VW,12,'#6b5a48');R(135,20,30,VH-30,'#c9a64a');R(139,20,4,VH-30,'#ffe9a0');R(155,20,3,VH-30,'#8a6a20');
+  for(let i=0;i<6;i++){const y=(t*.8+i*40)%(VH-30)+22;R(141+(i%3)*8,y,2,5,'#ffe9a0')}R(130,14,40,6,'#e84a4a');T('기름 기둥 오르기',160,12,'#fff',9,'center');T('↑로 오른다 · 호흡이 끊기면 미끄러진다',160,VH-2,'#fff',6.5,'center')}
+ else{R(0,0,VW,VH,'#5a5a66');R(0,0,VW,56,'#3a3a46');for(let i=0;i<10;i++)for(let j=0;j<4;j++)if((i+j)&1)R(i*32,56+j*32,32,32,'#50505c');
+  const hp=Math.max(0,MI.rock==null?100:MI.rock);R(180,92,48,40,'#8a8a96');R(184,88,40,8,'#a0a0ac');R(188,100,6,14,'#6a6a76');if(hp<70)R(200,96,2,30,'#2a2a30');if(hp<35){R(210,100,2,28,'#2a2a30');R(194,110,16,2,'#2a2a30')}
+  R(180,82,48,4,'#000c');R(180,82,48*hp/100,4,'#e8c84a');T('바위 부수기',160,16,'#fff',10,'center')}
+ R(0,VH-44,6,44,'#1b1620');T('←출구',16,VH-6,'#d8b0ff',6.5,'center');
+ if(s==11&&p.x>70&&p.x<250){g.save();g.strokeStyle='#fff9';g.beginPath();g.ellipse(p.x,p.y,11+Math.sin(t/6)*2,4,0,0,6.3);g.stroke();g.restore()}
+ const px=m.x,py=m.y;m.x=p.x;m.y=p.y;try{owChar(m,Math.max(0,HC.indexOf(PL.h)),Math.max(0,OC.indexOf(PL.o)),PL.g,O.st,t,false,PN,m.hp/O.mh)}finally{m.x=px;m.y=py}
+ hudOn(O,0)}
+const miDrawH=miDraw;miDraw=function(O,t){if(MI.s>=11)return htDraw(O,t);return miDrawH(O,t)};
+const mtUiH=mtUi;mtUi=function(){if(MI.s<11)return mtUiH();mtMk();const O=OW,m=O&&O.me;let act=null,txt='';
+ if(MI.s==13&&m&&m.hp>0&&Math.hypot(MI.p.x-204,MI.p.y-118)<56){act=htRock;txt='파문 강타 (호흡 10)'}
+ mtAct=act;mtBtn.textContent=txt;mtBtn.style.display=act?'block':'none'};
+// 호흡 / 필살기 / 흡혈귀 대미지 2배
+function hmLive(){return typeof owLive=='function'?owLive():[]}
+function hmTarget(r){const m=OW.me;let q=null,bd=r;hmLive().forEach(e=>{if(e.hp<=0||e.hid)return;const d=Math.hypot(e.x-m.x,e.y-m.y);if(d<bd){bd=d;q=e}});return q}
+function hamonUlt(O){const m=O.me;if(O.sta!='ok'||m.hp<=0||m.stun>0||O.hx)return;const lv=Math.min(3,Math.floor((O.hb||0)/10));
+ if(lv<1){O.pop={s:'호흡이 부족해! (가드로 호흡 10 이상)',t:70};return}
+ const tg=hmTarget(lv==1?110:150);if(!tg){O.pop={s:'가까이에 대상이 없다',t:50};return}
+ O.hb-=lv*10;O.hx={t:0,lv,tg,ev:0};O.inv=Math.max(O.inv||0,30)}
+const HM_EV=[[0,'발차기!',6,70],[30,'하-트!',6,0],[60,'히-트!!',8,0],[95,'혈액의 비-트!!',0,0],[150,'선라이트 옐로-오버드라이브!!',0,0]];
+function hmTick(k){const O=OW;if(!O||!O.me)return;const m=O.me;
+ if(hamonOn(O)&&m.hp>0&&O.sta=='ok'&&m.gd&&!O.hx)O.hb=Math.min(30,(O.hb||0)+k/60);
+ const x=O.hx;if(!x)return;if(m.hp<=0||x.tg.hp<=0||O.sta!='ok'){O.hx=null;return}
+ const tg=x.tg,mult=x.lv==3?1.5:1;m.f=tg.x>=m.x?1:-1;O.inv=Math.max(O.inv||0,20);m.atT=Math.max(m.atT||0,3);
+ const near=()=>{m.x=tg.x-m.f*20;m.y=tg.y};const t0=x.t;x.t+=k;const hit=(d,kb,e)=>{owHit(tg,d*mult,m.f,kb,e|0);owRing(tg.x+rn_(-10,10),tg.y-14,8+rn_(0,8),'#ffd34d')};
+ if(x.lv==1){if(t0==0){near();O.pop={s:'파문 줌 펀치!!',t:70};m.x-=m.f*10;hit(26,7,0);O.shk=8}if(x.t>25)O.hx=null;return}
+ if(x.t>40&&x.t<95&&0){}
+ if(x.ev<HM_EV.length&&x.t>=HM_EV[x.ev][0]){const e=HM_EV[x.ev];x.ev++;near();O.pop={s:e[1],t:60};if(e[2])hit(e[2],3,e[3])}
+ if(x.t>=95&&x.t<125&&((x.t|0)%5==0)){near();hit(3,1.5,0)}
+ if(x.t>=150&&x.t<(x.lv==3?240:210)&&((x.t|0)%(x.lv==3?3:4)==0)){near();hit(4,1.5,0);O.shk=4}
+ if(x.t>(x.lv==3?250:220))O.hx=null}
+const owTickHM=owTick;owTick=function(k){owTickHM(k);try{hmTick(k)}catch(e){console.error(e)}};
+const ultGoHM=ultGo;ultGo=function(){const O=G.ph=='open'?OW:null;if(O&&hamonOn(O)){hamonUlt(O);return}return ultGoHM.apply(this,arguments)};
+const owHitHM=owHit;owHit=function(p,d,f,k,e){const O=OW;if(O&&hamonOn(O)&&p&&Date.now()-(p.vamp||0)<2500)d*=2;return owHitHM(p,d,f,k,e)};
+const hudOnHM=hudOn;hudOn=function(O,...a){const r=hudOnHM.call(this,O,...a);if(O&&O===OW&&hamonOn(O)){const hb=O.hb||0,lv=Math.min(3,Math.floor(hb/10));g.save();R(5,44,60,9,'#000c');R(7,46,56,4,'#3a2a00');R(7,46,56*hb/30,4,'#ffd34d');R(7+56/3,46,1,4,'#000');R(7+56*2/3,46,1,4,'#000');T('파문 Lv'+lv+'  '+Math.floor(hb)+'/30',69,52,'#ffe27a',6.5);g.restore()}return r};
+const owCharHM=owChar;owChar=function(c,...a){const r=owCharHM(c,...a);if(OW&&c===OW.me&&hamonOn(OW)&&(c.gd||OW.hx)){g.save();g.strokeStyle='#ffd34dcc';g.lineWidth=1.5;g.beginPath();g.ellipse(c.x,c.y-12,12+Math.sin(G.t/4)*1.5,18,0,0,6.3);g.stroke();g.restore()}return r};
+// 흡혈귀 표시를 상대에게 알림(파문 대미지 2배용) + 접속 시 파문 복원
+const owStartHM=owStart;owStart=function(){owStartHM.apply(this,arguments);const O=OW;if(!O)return;O.hb=0;if(hamonOwned())hamonEquip(O);const ws=O.ws;if(!ws||ws.__hm)return;ws.__hm=1;const os=ws.send;
+ ws.send=x=>os.call(ws,x);const oldMsg=()=>0;let last=0;const iv=setInterval(()=>{if(!OW||OW!==O){clearInterval(iv);return}if(VAMP&&ws.readyState==1)ws.send(JSON.stringify({t:'ofx',k:76,r:1}))},1000);
+ const hook=()=>{if(ws.onmessage&&!ws.__hm2){ws.__hm2=1;const old=ws.onmessage;ws.onmessage=ev=>{let d=null;try{d=JSON.parse(ev.data)}catch(e){}if(d&&d.t=='ofx'&&d.k==76){const p=OW&&OW.ps.get(d.id);if(p)p.vamp=Date.now();return}old(ev)}}};hook();setTimeout(hook,500)};
 </script></body></html>

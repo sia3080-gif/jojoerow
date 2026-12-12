@@ -2646,12 +2646,14 @@ function crTick(k){const O=OW;if(!O)return;O.ps.forEach(p=>{if(p.crm){p.crm.l-=k
   // 가까운 맵 모서리로 이동 → 걷기(1.5)의 3배 속도(4.5)로 사각형 회오리처럼 중심으로
   if(!c.pa){const M=40,S=OWS-2*M,SP=110,sx=m.x<OWS/2?1:-1,sy=m.y<OWS/2?1:-1,mp=(u,v)=>[sx>0?M+u:OWS-M-u,sy>0?M+v:OWS-M-v],n=[[0,0]];
    for(let lo=0;S-2*lo>=SP;lo+=SP){const hi=S-lo;n.push([hi,lo],[hi,hi],[lo,hi],[lo,lo+SP])}n.push([S/2,S/2]);c.pa=n.map(q=>mp(q[0],q[1]));c.pi=0}
-  let rem=4.5*k;
-  while(rem>0&&c.pi<c.pa.length){const w=c.pa[c.pi],dx=w[0]-c.x,dy=w[1]-c.y,d=Math.hypot(dx,dy);if(d<=rem){c.x=w[0];c.y=w[1];rem-=d;c.pi++;if(d>.01)c.f=dx>=0?1:-1}else{c.x+=dx/d*rem;c.y+=dy/d*rem;c.f=dx>=0?1:-1;rem=0}}
-  if(c.pi>=c.pa.length)c.done=1;
-  {if(c.bx==null){c.bx=m.x;c.by=m.y}const dx=c.x-c.f*18-c.bx,dy=c.y-c.by,d=Math.hypot(dx,dy),v=Math.min(d,4.6*k);if(d>1){c.bx+=dx/d*v;c.by+=dy/d*v;m.mv=1}m.x=Math.max(14,Math.min(OWS-14,c.bx));m.y=Math.max(14,Math.min(OWS-14,c.by));m.f=c.f;m.kx=m.ky=0}
-  crTg(O).forEach(p=>{const id=p.id;
-   if(Math.hypot(p.x-c.x,p.y-c.y)<CR_R+8){c.hc[id]=(c.hc[id]||0)-k;if(c.hc[id]<=0){c.hc[id]=CR_TICK;owHit(p,10,c.f,.6,0);try{efx('burst',p.x+rn_(-5,5),p.y-12,{rot:Math.random()})}catch(e){}}}else c.hc[id]=0})}
+  const tg=crTg(O),sweep=()=>tg.forEach(p=>{const id=p.id;if(!(c.hc[id]>0)&&Math.hypot(p.x-c.x,p.y-c.y)<CR_R+8){c.hc[id]=CR_TICK;owHit(p,10,c.f,.6,0);try{efx('burst',p.x+rn_(-5,5),p.y-12,{rot:Math.random()})}catch(e){}}});
+  if(c.dur==null){let L=0,q=[c.x,c.y];for(const w of c.pa){L+=Math.hypot(w[0]-q[0],w[1]-q[1]);q=w}c.dur=L/4.5}
+  for(const id in c.hc)c.hc[id]-=k;
+  let rem=90*k,guard=400;
+  while(rem>0&&guard--){if(c.pi>=c.pa.length)c.pi=0;const w=c.pa[c.pi],dx=w[0]-c.x,dy=w[1]-c.y,d=Math.hypot(dx,dy),st=Math.min(d,rem,8);if(d>.01){c.x+=dx/d*st;c.y+=dy/d*st;c.f=dx>=0?1:-1;rem-=st;sweep()}if(d-st<.01)c.pi++}
+  if(c.t-P0>=c.dur)c.done=1;
+  {if(c.bx==null){c.bx=m.x;c.by=m.y}const dx=c.x-c.f*18-c.bx,dy=c.y-c.by,d=Math.hypot(dx,dy),v=Math.min(d,92*k);if(d>1){c.bx+=dx/d*v;c.by+=dy/d*v;m.mv=1}m.x=Math.max(14,Math.min(OWS-14,c.bx));m.y=Math.max(14,Math.min(OWS-14,c.by));m.f=c.f;m.kx=m.ky=0}
+  }
  c.sn-=k;if(c.sn<=0){c.sn=2;owFx({k:95,x:+c.x.toFixed(1),y:+c.y.toFixed(1),z:Math.floor(c.t),f:c.f})}
  if(c.done||c.t>=P0+4000){O.cr=null;O.pop={s:'크림 해제',t:50}}}
 function crDraw(x,y,f,tm,st,t){const P0=CR_GROW+CR_ROUND;
@@ -2693,11 +2695,14 @@ function ulCream(c,k,me,tg,hit,lo,hi,ylo,yhi){c.t+=k;const P0=CR_GROW+CR_ROUND;
   if(!c.pa){const M=10,SP=28,x0=lo+M,y0=ylo+M,W=hi-lo-2*M,H=yhi-ylo-2*M,sx=me.x<(lo+hi)/2?1:-1,sy=me.y<(ylo+yhi)/2?1:-1,mp=(u,v)=>[sx>0?x0+u:x0+W-u,sy>0?y0+v:y0+H-v],n=[[0,0]];
    for(let o=0;W-2*o>=0&&H-2*o>=0;o+=SP){const a=o,b=W-o,cc=o,d=H-o;n.push([b,cc],[b,d],[a,d]);if(d-SP>cc)n.push([a,cc+SP]);else break}
    n.push([W/2,H/2]);c.pa=n.map(q=>mp(q[0],q[1]));c.pi=0}
-  let rem=3.5*k;
-  while(rem>0&&c.pi<c.pa.length){const w=c.pa[c.pi],dx=w[0]-c.x,dy=w[1]-c.y,d=Math.hypot(dx,dy);if(d<=rem){c.x=w[0];c.y=w[1];rem-=d;c.pi++;if(d>.01)c.f=dx>=0?1:-1}else{c.x+=dx/d*rem;c.y+=dy/d*rem;c.f=dx>=0?1:-1;rem=0}}
-  if(c.pi>=c.pa.length)c.done=1;
-  {if(c.bx==null){c.bx=me.x;c.by=me.y}const dx=c.x-c.f*18-c.bx,dy=c.y-c.by,d=Math.hypot(dx,dy),v=Math.min(d,3.6*k);if(d>1){c.bx+=dx/d*v;c.by+=dy/d*v}me.x=Math.max(lo,Math.min(hi,c.bx));me.y=Math.max(ylo,Math.min(yhi,c.by));me.f=c.f}
-  tg.forEach(p=>{const id=p.id!=null?p.id:(p.__ci||(p.__ci=Math.random()));if(Math.hypot(p.x-c.x,p.y-c.y)<CR_R+8){c.hc[id]=(c.hc[id]||0)-k;if(c.hc[id]<=0){c.hc[id]=CR_TICK;hit(p,c.f);try{efx('burst',p.x+rn_(-5,5),p.y-12,{rot:Math.random()})}catch(e){}}}else c.hc[id]=0})}
+  const ids=p=>p.id!=null?p.id:(p.__ci||(p.__ci=Math.random())),sweep=()=>tg.forEach(p=>{const id=ids(p);if(!(c.hc[id]>0)&&Math.hypot(p.x-c.x,p.y-c.y)<CR_R+8){c.hc[id]=CR_TICK;hit(p,c.f);try{efx('burst',p.x+rn_(-5,5),p.y-12,{rot:Math.random()})}catch(e){}}});
+  if(c.dur==null){let L=0,q=[c.x,c.y];for(const w of c.pa){L+=Math.hypot(w[0]-q[0],w[1]-q[1]);q=w}c.dur=L/3.5}
+  for(const id in c.hc)c.hc[id]-=k;
+  let rem=35*k,guard=200;
+  while(rem>0&&guard--){if(c.pi>=c.pa.length)c.pi=0;const w=c.pa[c.pi],dx=w[0]-c.x,dy=w[1]-c.y,d=Math.hypot(dx,dy),st=Math.min(d,rem,8);if(d>.01){c.x+=dx/d*st;c.y+=dy/d*st;c.f=dx>=0?1:-1;rem-=st;sweep()}if(d-st<.01)c.pi++}
+  if(c.t-P0>=c.dur)c.done=1;
+  {if(c.bx==null){c.bx=me.x;c.by=me.y}const dx=c.x-c.f*18-c.bx,dy=c.y-c.by,d=Math.hypot(dx,dy),v=Math.min(d,36*k);if(d>1){c.bx+=dx/d*v;c.by+=dy/d*v}me.x=Math.max(lo,Math.min(hi,c.bx));me.y=Math.max(ylo,Math.min(yhi,c.by));me.f=c.f}
+  }
  return c.done||c.t>=P0+3000}
 function buTry(B){const me=B.me,op=B.op,S=B.S;if(!op||op.hp<=0)return 0;
  if(S.n=='크림'){B.ul={k:'cr',t:0,x:me.x-me.f*13,y:me.y-2,f:me.f,hc:{},sn:0};B.pop={s:'크림: 암흑 공간!',t:80};try{sfx.ult()}catch(e){}tuVoice('クリーム',.9,.7);B.ug=0;return 1}
@@ -3511,7 +3516,7 @@ function hit(e,f,gm){const d=e.d;if(P.hp<=0||(d.s?d.immune:P.inv>60))return;let 
  if(P.gd){v*=gm==null?.3:gm;P.gg-=3;if(P.gg<=0){P.gg=0;P.gd=0;P.gdb=90;G.pop={s:'가드 브레이크!',t:50}}}
  P.hp-=v;G.combo=0;G.shake=Math.max(G.shake||0,3);try{sfx.hit()}catch(x){}
  for(let i=0;i<5;i++)d.fx.push({x:P.x,y:P.y-12,vx:(Math.random()-.5)*4,vy:(Math.random()-.5)*4,l:12})}
-function clearField(e){EP=[];EM=[];PR=[];e.wu=0;e.dsh=0;e.at=0;e.sh=0;e.sc=0;e.hit=0;G.tstop=0;G.rush=0;G.dom=0;e.d.dash=e.d.kn=e.d.rl=null}
+function clearField(e){EP=[];EM=[];PR=[];e.wu=0;e.dsh=0;e.at=0;e.sh=0;e.sc=0;e.hit=0;G.tstop=0;G.rush=0;G.dom=0;e.d.dash=e.d.kn=e.d.rl=null;FH=[];e.rush=null;e.bar=null}
 function resume(e){e.d.s=null;e.at=0;G.pop={s:'그리고 시간은 움직이기 시작한다',t:60}}
 function scene(e,d,k){const s=d.s,t0=s.t;s.t+=k;const t=s.t,at=n=>t0<n&&t>=n;
  if(s.n=='wake'){if(!t0){clearField(e);e.hide=0;G.shake=10;try{sfx.ko()}catch(x){}}
@@ -3594,6 +3599,38 @@ const drawDio=draw;draw=function(){drawDio.apply(this,arguments);const e=boss();
   portrait(s.t);R(0,142,VW,38,'#000c');
   if(s.t<130){T('DIO: …손가락이… 뇌를 자극한다…',VW/2,156,'#fff',9,'center');T('꾸득… 꾸드득…',VW/2,171,'#ff6a6a',9,'center')}
   else{T('최고로 「HIGH」! 한 기분이다!!',VW/2+((t%4)<2?1:0),161,'#ffd34d',15,'center');if(s.t>200)T('DIO 각성 — 대미지 2배',VW/2,175,'#ff6a6a',8,'center')}}
+ g.restore()};
+}
+</script>
+<script>
+// ===== 7장: 열쇠(잠입) 미션 삭제 → 중간 보스 바닐라 아이스 〈크림〉 =====
+{
+MS[7]=null;
+TY.vice={hp:1,sp:1.25,sc:1.2,o:{h:'#d8c8a8',s:'#4a2a6a'}};
+ET[7][1]=[['바닐라 아이스','DIO 님의 저택에 발을 들인 이상, 살아서는 못 나간다.'],['렌','DIO를 만나러 왔어. 비켜.'],['바닐라 아이스','네놈이 감히 그분의 이름을 입에 담아? 크림!!'],['렌','…몸이 스탠드 입속으로 사라진다?!']];
+const spawnVI=spawn;spawn=function(){spawnVI();if(G.ch!=7||G.wv!=1)return;EN=[{x:G.lx+VW-40,y:GY+36,hp:330,mh:330,hit:0,cd:60,at:0,f:-1,w:0,bs:0,ty:'vice',sk:99,v:0,scaled:1,vi:{cd:150,o:null,tr:[]}}];G.pop={s:'ゴ ゴ ゴ ゴ',t:100};G.shake=8;G.flash=.45};
+const ice=()=>G.ph=='play'&&!G.room?EN.find(e=>e.vi&&e.hp>0):null;
+function tick(e,k){const s=e.vi;s.tr=s.tr.filter(h=>(h.l-=k)>0);if(G.tstop>0||e.fr>0){if(s.o&&s.o.t>=40)e.hide=1;return}
+ if(!s.o){s.cd-=k;if(s.cd<=0){s.o={t:0,x:e.x,y:e.y,vx:0,vy:0,ht:0};G.pop={s:'크림: 암흑 공간! (가드 불가)',t:80};try{sfx.ult()}catch(x){}}return}
+ const o=s.o;o.t+=k;e.cd=99;e.sk=99;e.at=0;
+ if(o.t<40){e.x=o.x;e.y=o.y;return}
+ const dx=P.x-o.x,dy=P.y-o.y,L=Math.hypot(dx,dy)||1,sp=e.hp<e.mh*.5?1.65:1.3;
+ o.vx+=(dx/L*sp-o.vx)*Math.min(1,.06*k);o.vy+=(dy/L*sp-o.vy)*Math.min(1,.06*k);o.x+=o.vx*k;o.y+=o.vy*k;e.x=o.x;e.y=o.y;e.hide=1;
+ o.ht-=k;s.td=(s.td||0)+k;if(s.td>7){s.td=0;s.tr.push({x:o.x,y:o.y,l:90})}
+ if(o.ht<=0&&P.inv<=0&&Math.hypot(P.x-o.x,(P.y-o.y)*1.4)<17){o.ht=60;P.hp-=P.mh*.2;P.inv=45;P.vx=(P.x<o.x?-4:4);G.combo=0;G.shake=10;G.flash=.3;try{sfx.hurt()}catch(x){}}
+ if(o.t>=250){s.o=null;s.cd=230;e.hide=0;e.x=Math.max(G.lx+14,Math.min(G.lx+VW-14,e.x));e.y=Math.max(GY+8,Math.min(GY+58,e.y));e.fr=80;e.cd=80;G.pop={s:'빈틈이다! 지금 공격!',t:70}}}
+const updVI=upd;upd=function(k){const e=ice();updVI(k);if(!e||G.ph!='play')return;
+ if(e.hp<=0){if(!e.vi.end){e.vi.end=1;gainXp(6);say([['바닐라 아이스','DIO… 님…'],['렌','크림은 쓰러뜨렸어. 이제 DIO 차례다.']])}return}
+ if(!D&&!window.ASKOPEN&&EN.includes(e)&&P.hp>0)tick(e,k)};
+const drawVI=draw;draw=function(){drawVI.apply(this,arguments);const e=ice();if(!e)return;const s=e.vi,o=s.o,cx=Math.round(G.cx),t=G.t;g.save();
+ const disc=(x,y,r,c,a)=>{g.globalAlpha=a;g.fillStyle=c;g.beginPath();g.arc(x,y,Math.max(0,r),0,7);g.fill();g.globalAlpha=1};
+ for(const h of s.tr){g.globalAlpha=Math.min(.7,h.l/60);g.fillStyle='#05020c';g.beginPath();g.ellipse(h.x-cx,h.y,11,5,0,0,7);g.fill();g.globalAlpha=1}
+ if(o){const x=o.x-cx,y=o.y-14,r=o.t<40?4+o.t*.35:18+Math.sin(t*.5)*1.5;
+  disc(x,y,r+5,'#7a4ac8',.35);disc(x,y,r,'#05020c',o.t<40?.7:1);g.strokeStyle='#b080ff';g.lineWidth=1.5;for(let i=0;i<3;i++){g.beginPath();g.arc(x,y,Math.max(1,r+2-i*4),t*.2+i*2,t*.2+i*2+2.2);g.stroke()}
+  if(o.to&&o.w>0){g.strokeStyle='#ff3040';g.globalAlpha=(t/4|0)%2?.85:.4;g.lineWidth=12;g.beginPath();g.moveTo(x,o.y);g.lineTo(o.to[0]-cx,o.to[1]);g.stroke();g.globalAlpha=1}
+  if(o.t>=40){R(x-8,y-6,5,3,'#fff');R(x+3,y-6,5,3,'#fff');R(x-6,y-5,2,2,'#d01020');R(x+4,y-5,2,2,'#d01020');R(x-9,y+3,18,7,'#3a1a5a');for(let i=0;i<5;i++){R(x-8+i*4,y+3,2,3,'#eee');R(x-7+i*4,y+8,2,2,'#eee')}}
+  g.globalAlpha=.6;g.fillStyle='#000';g.beginPath();g.ellipse(x,o.y,r*.9,4,0,0,7);g.fill();g.globalAlpha=1}
+ if(!D&&!G.pk){const w=Math.min(200,VW-120),x=((VW-w)/2)|0;R(x-30,9,w+60,24,'#000d');T('중간 보스  바닐라 아이스 〈크림〉',VW/2,18,'#c9a0ff',8,'center');R(x,23,w,6,'#1a0a2a');R(x,23,w*Math.max(0,e.hp/e.mh),6,'#9a4aff');R(x,23,w*Math.max(0,e.hp/e.mh),1,'#fff6')}
  g.restore()};
 }
 </script>

@@ -357,7 +357,7 @@ const hx=(h,sa,l)=>{const a=sa*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return 
 const GP=['rush','buff','shield','aoe','dash','push','multi','heal','blade','beam'];
 const STANDS=[];
 // 삭제한 스탠드: 저장 번호가 밀리지 않게 목록 자리는 두고, 게임에는 안 나오게 함
-const GONE=s=>/^(시어 하트 어택|바이츠 더 더스트)( 레퀴엠)?$/.test(s.n)||(s.part===8&&/^킬러 퀸( 레퀴엠)?$/.test(s.n));
+const GONE=s=>(s.n=='골드 익스피리언스 레퀴엠'&&!s.rq)||/^(시어 하트 어택|바이츠 더 더스트)( 레퀴엠)?$/.test(s.n)||(s.part===8&&/^킬러 퀸( 레퀴엠)?$/.test(s.n));
 SD.trim().split('\n').forEach(l=>{const[p,n,t,k1,k2,note]=l.split('|');let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;
  const ks=[k1,k2];for(let j=0;ks.length<4;j++){const k=GP[((h>>>(j*3))%10+(j>5?j-5:0)>=0?((h>>>(j*2))+j*3)%10:0)];if(!ks.includes(k))ks.push(k)}
  const hue=h%360,m=t=='m';
@@ -1943,6 +1943,7 @@ function btStart(ws,m,stopPing){if(BT){try{BT.ws.close()}catch(e){}}
   else if(d.t=='bcast'){bcastShow(d.msg)}
   else if(d.t=='acmd'){adminCmd(d.act,d.amt)}
   else if(d.t=='fx'&&d.k==77){rewSelf(btNum(d.r,1,60,6))}
+  else if(d.t=='fx'&&d.k==93){btdRecv()}
   else if(d.t=='fx'&&d.k==97){try{kqRecv(B,'op',d)}catch(x){}}
   else if(d.t=='fx'&&(d.k==99||d.k==98||d.k==95||d.k==94)){try{buRecv(B,d)}catch(x){}}
   else if(d.t=='fx'){const o=B.op,os=B.opSt,c=(os&&os.pc)||'#ff8a8a',x=btNum(d.x,-40,AW+40,o.x),y=btNum(d.y,BMIN-20,BMAX+20,o.y),f=d.f<0?-1:1;
@@ -2149,6 +2150,7 @@ function owStart(){if(!/^https?:$/.test(location.protocol)){askBox('오픈월드
    if(typeof d.s=='number'&&(d.s!==p.si||(d.q|0)!==p.sq)){p.si=d.s;p.sq=d.q|0;try{p.st=d.s>=0?btStOf(d.s,p.sq):null}catch(e){p.st=null}}}
   else if(t=='okl')O.kills=btNum(d.k,0,999999,O.kills);
   else if(t=='ofx'&&d.k==99)tuHear(d);
+  else if(t=='ofx'&&d.k==93){if(OW&&(d.z|0)===OW.id)btdRecv()}
   else if(t=='ofx'&&d.k==97)kqRecv(OW,d.id,d);
   else if(t=='ofx'&&d.k==98)tuRem(d);
   else if(t=='ofx'&&d.k==94){const p=OW&&OW.ps.get(d.id);if(p){const x=btNum(d.x,-40,OWS+40,p.x),y=btNum(d.y,-40,OWS+40,p.y);p.nail={x,y,f:d.f<0?-1:1,l:10};for(const q of OW.pj)if(q.pid===d.id&&!q.own&&Math.hypot(q.x-x,q.y-y)<90)q.l=0}}
@@ -2484,7 +2486,7 @@ const drawTA=draw;draw=function(){drawTA();try{const on=G.ph=='title'&&!HUB&&!wi
 const LK_T=['스타 플래티나','마릴린 맨슨','더 월드','골드 익스피리언스 레퀴엠','에어로스미스','허밋 퍼플','소프트 앤 웨트','이클립스 에이트','실버 채리엇','슈거 마운틴','아툼','플래닛 웨이브스','메이드 인 헤븐','제일 하우스 락','헤이 야','세트','오시리스','헤븐즈 도어','원더 오브 U','백스 그루브','토트','푸 파이터즈','글로리 데이즈','THE MATTEKUDASAI','스트렝스','러브 디럭스','만돔','노벰버 레인','언더 월드','베이비 페이스','스케어리 몬스터즈'];
 const LK_E='이터널 애로우';
 if(!STANDS.some(t=>t.n==LK_E)){const sk=[['별빛 투사','multi'],['파편 공격','rain'],['영원한 화살','beam'],['운명 관통','dash']];STANDS.push({n:LK_E,part:0,t:'r',note:'행운의 화살에서 1% 확률로 나오는 전설',sk,k:sk.map(x=>x[1]),kc:[0,0,0,0],c:'#ffd34d',a:'#5a3a10',pc:'#ffe27a',dmg:5,cd:12,rg:34,v:0})}
-function lkFind(n){let i=STANDS.findIndex(t=>t.n==n);if(i>=0)return[i,0];if(/ 레퀴엠$/.test(n)){i=STANDS.findIndex(t=>t.n==n.replace(/ 레퀴엠$/,''));if(i>=0)return[i,1]}return null}
+function lkFind(n){let i=STANDS.findIndex(t=>t.n==n&&!GONE(t));if(i>=0)return[i,0];if(/ 레퀴엠$/.test(n)){i=STANDS.findIndex(t=>t.n==n.replace(/ 레퀴엠$/,''));if(i>=0)return[i,1]}return null}
 function lkBuy(b){if(SH.c<10000){hubShop(b,'코인이 부족해요!',0);return}
  const has=a=>SH.v.some(v=>v[0]==a[0]&&v[1]==a[1]),e=lkFind(LK_E);let a=null;
  if(Math.random()<.01)a=e;else{const all=LK_T.map(lkFind).filter(Boolean),neu=all.filter(x=>!has(x)),pool=neu.length?neu:all;a=pool[Math.random()*pool.length|0]}
@@ -2884,6 +2886,10 @@ function drawRace(){const R_=G.rc;if(!R_)return;const t=G.t,m=R_.me,cx=m.x-90;
  SH.v=SH.v.map(a=>bad(a[0])?[A4,a[1]]:a).filter((a,i,r)=>r.findIndex(b=>b[0]==a[0]&&b[1]==a[1])==i);shSave();
  const d=JSON.parse(localStorage.getItem(SKEY)||'null');if(d&&d.own){let ch=0;d.own=d.own.map(a=>bad(a[0])?(ch=1,[A4,a[1]]):a);if(ch)localStorage.setItem(SKEY,JSON.stringify(d))}
  const b=JSON.parse(localStorage.getItem('jojoBtSt')||'null');if(b&&bad(b.i)){b.i=A4;localStorage.setItem('jojoBtSt',JSON.stringify(b))}}catch(e){}})();
+(function(){try{const O=STANDS.findIndex(s=>s.n=='골드 익스피리언스 레퀴엠'),E=STANDS.findIndex(s=>s.n=='골드 익스피리언스');if(O<0||E<0)return;
+  const fx=a=>a[0]==O?[E,1]:a;SH.v=SH.v.map(fx).filter((a,i,r)=>r.findIndex(b=>b[0]==a[0]&&b[1]==a[1])==i);shSave();
+  const d=JSON.parse(localStorage.getItem(SKEY)||'null');if(d&&d.own){d.own=d.own.map(fx);localStorage.setItem(SKEY,JSON.stringify(d))}
+  const b=JSON.parse(localStorage.getItem('jojoBtSt')||'null');if(b&&b.i==O){b.i=E;b.q=1;localStorage.setItem('jojoBtSt',JSON.stringify(b))}}catch(e){}})();
 (function(){try{const KQ=STANDS.findIndex(s=>s.n=='킬러 퀸');if(KQ<0)return;const bad=i=>STANDS[i]&&GONE(STANDS[i]);
  SH.v=SH.v.map(a=>bad(a[0])?[KQ,a[1]]:a).filter((a,i,r)=>r.findIndex(b=>b[0]==a[0]&&b[1]==a[1])==i);shSave();
  const d=JSON.parse(localStorage.getItem(SKEY)||'null');if(d&&d.own){let ch=0;d.own=d.own.map(a=>bad(a[0])?(ch=1,[KQ,a[1]]):a);if(ch)localStorage.setItem(SKEY,JSON.stringify(d))}
@@ -3773,6 +3779,54 @@ const btFxDrawKQ=btFxDraw;btFxDraw=function(B,t){btFxDrawKQ(B,t);try{kqDrawMine(
  const hear=S=>{const d=tuDef(S);if(!d)return;tuVoice(d.v0,.9,1.1);setTimeout(()=>tuVoice(d.v1,1.7,1),900);setTimeout(()=>tuVoice(d.v2,.8,1.15),2600)};
  const buRecvV=buRecv;buRecv=function(B,d){if(d.k==99)hear(B.opSt);return buRecvV.apply(this,arguments)};
  const tuHearV=tuHear;tuHear=function(d){const O=OW;if(d.e!=2&&O&&O.sta=='ok'&&(d.z|0)===O.id&&O.me.hp>0){const p=O.ps.get(d.id);if(p)hear(p.st)}return tuHearV.apply(this,arguments)};
+})();
+
+// ===== v89: 킬러 퀸 필살기 「바이츠 더 더스트」 =====
+(function(){
+  let CIN=0,SHOT=null;const HIS={},isKQ=S=>!!S&&/^킬러 퀸/.test(S.n||'');
+  const cur=()=>G.ph=='battle'?(BT&&{m:'bt',o:BT,me:BT.me}):G.ph=='open'?(OW&&{m:'ow',o:OW,me:OW.me}):G.ph=='play'&&!D?{m:'st',o:G,me:P}:null;
+  const dmgOf=hp=>Math.max(0,hp*.5-3);
+  // 최근 5초 위치 기록
+  function record(c){const now=Date.now();let h=HIS[c.m];if(!h||h.o!==c.o)h=HIS[c.m]={o:c.o,a:[]};
+    h.a.push({t:now,x:c.me.x,y:c.me.y,en:c.m=='st'?foes().map(e=>[e,e.x,e.y]):null});while(h.a.length&&now-h.a[0].t>5000)h.a.shift()}
+  function rewind(m){const c=cur(),h=HIS[m];if(!c||c.m!=m||!h||h.o!==c.o||!h.a.length)return;const s=h.a[0];c.me.x=s.x;c.me.y=s.y;if(s.en)for(const[e,x,y]of s.en){e.x=x;e.y=y}h.a=[]}
+  // 시전자·피격자 화면에 똑같이 나오는 연출
+  function cinema(){const c=cur();if(!c||CIN)return;const m=c.m;CIN=Date.now()+5600;
+    if(m!='st'){c.me.stun=Math.max(c.me.stun||0,340);if(m=='bt')c.me.ui=340;else c.o.inv=Math.max(c.o.inv||0,400)}else P.inv=Math.max(P.inv,400);
+    const el=document.createElement('div');el.style.cssText='position:fixed;inset:0;z-index:99999;overflow:hidden;background:#000c;display:flex;align-items:center;justify-content:center;font:bold 7vmin sans-serif;color:#fff;text-align:center;touch-action:none';
+    const sp=document.createElement('div');sp.style.cssText='position:absolute;width:160vmax;height:160vmax;border-radius:50%;background:repeating-conic-gradient(#ff5fae 0 8deg,#2a0848 8deg 20deg,#000 20deg 30deg);opacity:0';
+    const tx=document.createElement('div');tx.style.cssText='position:relative;padding:0 16px;text-shadow:0 0 12px #000,3px 3px 0 #a0105a';el.append(sp,tx);document.body.appendChild(el);
+    const an=(n,k,o)=>{try{n.animate(k,o)}catch(e){}};
+    const say=(s,v)=>{tx.textContent=s;an(tx,[{transform:'scale(1.7)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:250});if(v)try{tuVoice(v,1,1.2)}catch(e){}};
+    try{sfx.ult()}catch(e){}say('ドゴォォォン!!');an(el,[{background:'#fff'},{background:'#ff8a20'},{background:'#000c'}],{duration:900});
+    setTimeout(()=>{say('시공간이 뒤틀린다…');sp.style.opacity=.75;an(sp,[{transform:'rotate(0) scale(1.4)'},{transform:'rotate(1080deg) scale(.6)'}],{duration:4400,fill:'forwards'})},1100);
+    setTimeout(()=>say('「서, 성공이야! 발동했어!」','서, 성공이야! 발동했어!'),2300);
+    setTimeout(()=>{an(tx,[{transform:'scale(1) rotate(0)'},{transform:'scale(0) rotate(720deg)'}],{duration:1100,fill:'forwards'});an(el,[{filter:'none'},{filter:'hue-rotate(360deg) blur(5px)'}],{duration:1100,fill:'forwards'})},4000);
+    setTimeout(()=>{el.remove();CIN=0;rewind(m);const n=cur();if(n&&n.m==m){const s={s:'바이츠 더 더스트 — 시간이 되돌아갔다!',t:90};n.o.pop=s;if(m!='st')n.me.stun=0}},5300)}
+  window.btdRecv=function(){const c=cur();if(!c||c.m=='st'||!(c.me.hp>0))return;c.me.hp-=dmgOf(c.me.hp);cinema()};
+  // 폭탄이 맞아야 발동
+  function hitOn(c,q){SHOT=null;
+    if(c.m=='st'){q.hp-=dmgOf(q.hp);q.hit=20}
+    else if(c.m=='bt'){if(c.o.cpu)cpuTake(Math.round(dmgOf(q.hp)),SHOTF,4,0);btSnd({t:'fx',k:93})}
+    else if(q.sb)owHit(q,dmgOf(q.hp),SHOTF,4,0);
+    else{let id=null;OW.ps.forEach((p,k)=>{if(p===q)id=k});owFx({k:93,z:+id})}
+    cinema()}
+  let SHOTF=1;
+  function cast(){const c=cur();if(!c||CIN||SHOT||!(c.me.hp>0)||c.me.stun>0||c.o.res)return;
+    if((c.o.ug||0)<100)return;if(c.m=='ow'&&c.o.sta!='ok')return;c.o.ug=0;SHOTF=c.me.f<0?-1:1;
+    SHOT={m:c.m,o:c.o,x:c.me.x+SHOTF*12,y:c.me.y,f:SHOTF,t:0};c.o.pop={s:'바이츠 더 더스트!',t:60};try{sfx.ult();tuVoice('바이츠 더 더스트!',1,1)}catch(e){}}
+  function tick(k){const c=cur();if(!c)return;if(!CIN)record(c);const b=SHOT;if(!b)return;if(b.m!=c.m||b.o!==c.o){SHOT=null;return}
+    b.t+=k;b.x+=b.f*4*k;const list=c.m=='st'?foes().filter(e=>!(e.hide>0)&&e.hp>0):c.m=='bt'?(c.o.op&&c.o.op.hp>0?[c.o.op]:[]):owLive();
+    const q=list.find(q=>Math.abs(q.x-b.x)<14&&Math.abs(q.y-b.y)<18);
+    if(q)hitOn(c,q);else if(b.t>90){SHOT=null;c.o.pop={s:'빗나갔다!',t:50}}}
+  function draw1(){const b=SHOT,c=cur();if(!b||!c||b.m!=c.m)return;const x=b.x|0,y=(b.y-16)|0;R(x-4,y-4,8,8,'#ff5fae');R(x-2,y-2,4,4,(b.t/3|0)%2?'#fff':'#ffd34d')}
+  const u0=upd;upd=function(k){if(CIN&&G.ph=='play')return;u0(k);try{if(G.ph=='play'&&!D)tick(k)}catch(e){console.error(e)}};
+  const b0=btTick;btTick=function(k){b0(k);try{if(G.ph=='battle')tick(k)}catch(e){console.error(e)}};
+  const o0=owTick;owTick=function(k){o0(k);try{if(G.ph=='open')tick(k)}catch(e){console.error(e)}};
+  const e0=efxDraw;efxDraw=function(){e0();try{if(G.ph=='play')draw1()}catch(e){}};
+  const f0=btFxDraw;btFxDraw=function(B,t){f0(B,t);try{draw1()}catch(e){}};
+  const g0=ultGo;ultGo=function(){const c=cur(),S=c&&(c.m=='st'?G.st:c.o.S);if(isKQ(S)){if(c.m=='st'&&typeof sealed=='function'&&sealed())return;return cast()}return g0.apply(this,arguments)};
+  const n0=ultOn;ultOn=function(){const c=cur();if(c&&c.m!='st'&&isKQ(c.o.S))return cast();return n0.apply(this,arguments)};
 })();
 </script>
 </body></html>

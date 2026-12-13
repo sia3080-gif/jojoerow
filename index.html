@@ -2405,7 +2405,13 @@ function hubVault(b,msg){hubSkin(b,0);const cur=shCur(),isC=a=>cur&&cur[0]==a[0]
  b.querySelector('#vb9').onclick=()=>{VQ='';hubMain(b)};
  const q=b.querySelector('#vq'),vf=()=>{VQ=q.value;const t=VQ.trim().toLowerCase().replace(/\s+/g,'');let n=0;[...b.querySelector('#vl').children].forEach((r,i)=>{const a=SH.v[i];const nm=a?shName(a).toLowerCase().replace(/\s+/g,''):'';const ok=!t||!a||nm.includes(t)||(/[ㄱ-ㅎ]/.test(t)&&VCH(nm).includes(VCH(t)));r.style.display=ok?'flex':'none';if(ok&&a)n++});b.querySelector('#vn').style.display=(t&&SH.v.length&&!n)?'block':'none'};
  q.value=VQ;q.oninput=vf;q.onkeydown=e=>e.stopPropagation();['pointerdown','touchstart'].forEach(ev=>q.addEventListener(ev,e=>e.stopPropagation()));vf()}
-var VQ='';const VCH=x=>[...x].map(c=>{const k=c.charCodeAt(0)-44032;return k>=0&&k<11172?'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[Math.floor(k/588)]:c}).join('');
+var VQ='';
+const hvHm=hubVault;hubVault=function(b,msg){hvHm(b,msg);try{const on=hamonOwned();if(on)localStorage.setItem('ow_hamon_got','1');if(localStorage.getItem('ow_hamon_got')!='1')return;
+ const vl=b.querySelector('#vl');if(!SH.v.length)vl.innerHTML='';
+ SH.v.forEach((a,i)=>{const e=b.querySelector('#vb'+i);if(e){const f=e.onclick;e.onclick=()=>{if(shCur())localStorage.setItem('ow_hamon','0');f()}}});
+ const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:8px;margin:6px 0;color:#fff';
+ row.innerHTML='<div style="flex:1"><b>🌞 파문</b>'+(on?' <span style="color:#7dffa0">착용 중</span>':'')+'</div>'+(on?'':hubBtn('vbhm','착용'));vl.appendChild(row);
+ const e=row.querySelector('#vbhm');if(e)e.onclick=()=>{localStorage.setItem('ow_hamon','1');hubVault(b,'파문 착용! 온라인에 반영돼요')}}catch(x){console.error(x)}};const VCH=x=>[...x].map(c=>{const k=c.charCodeAt(0)-44032;return k>=0&&k<11172?'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[Math.floor(k/588)]:c}).join('');
 // 처치 코인: 일반 적 100, 보스 800 (스토리 플레이에서만)
 const hurt2=hurt;hurt=function(e,d){if(G.tstop>0)d*=.5;const h=e.hp,r=hurt2(e,d);if(G.ph=='play'&&h>0&&e.hp<=0&&!e.__co){e.__co=1;const c=e.bs?800:100;SH.c+=c;shSave();try{efx('txt',e.x,e.y-52,{s:'+'+c+'코인',c:'#ffd34d',z:9})}catch(x){}}return r};
 // 플레이 중 아이템 버튼
@@ -3384,7 +3390,7 @@ const owExitMT=owExit;owExit=function(){VAMP=0;MI.s=0;if(mtBtn)mtBtn.style.displ
 const HB_KEY='ow_hamon',hamonOwned=()=>{try{return localStorage.getItem(HB_KEY)=='1'}catch(e){return false}};
 const hamonOn=O=>!!(O&&O.S&&O.S.hamon);
 function hamonEquip(O){const S=Object.assign({},BDEF,{n:'파문',hamon:1,dmg:3.4});O.S=S;O.st=null;O.mi=btIdx(null);O.mq=0;O.si=0;O.kc=S.sk.map(()=>0);O.cmb=null;O.mhS=null;O.hb=0;O.hx=null}
-function hamonDrop(O){try{localStorage.setItem(HB_KEY,'0')}catch(e){}const st=btMyStand(),S=st||BDEF;O.S=S;O.st=st;O.mi=btIdx(st);O.mq=st&&st.rq?1:0;O.si=0;O.kc=S.sk.map(()=>0);O.hb=0;O.hx=null}
+function hamonDrop(O){try{if(hamonOwned())localStorage.setItem('ow_hamon_got','1')}catch(e){}try{localStorage.setItem(HB_KEY,'0')}catch(e){}const st=btMyStand(),S=st||BDEF;O.S=S;O.st=st;O.mi=btIdx(st);O.mq=st&&st.rq?1:0;O.si=0;O.kc=S.sk.map(()=>0);O.hb=0;O.hx=null}
 const trSt=()=>MI.n.tr||(MI.n.tr={});
 function lisaOpen(st){mtMk();const O=OW,tr=trSt();MI.n.master=(MI.n.master|0)+1;miSave();const close=()=>{mtPanel.style.display='none'};
  if(!hamonOwned()){
@@ -3464,7 +3470,7 @@ function hamonUlt(O){const m=O.me;if(O.sta!='ok'||m.hp<=0||m.stun>0||O.hx)return
  O.hb-=lv*10;O.hx={t:0,lv,tg,ev:0};O.inv=Math.max(O.inv||0,30)}
 const HM_EV=[[0,'떨려온다 하트!',6,70],[40,'불타버릴 만큼 히트!',8,0],[95,'새겨주마, 혈액의 비트!!',0,0],[150,'선라이트 옐로 오버드라이브!!',0,0]];
 function hmTick(k){const O=OW;if(!O||!O.me)return;const m=O.me;O.ps.forEach(p=>{if(p.gp){p.gp.t+=k;O.shk=Math.max(O.shk||0,5);if(p.gp.t>GP_END)p.gp=null}});
- if(hamonOn(O)&&m.hp>0&&O.sta=='ok'&&m.gd&&!O.hx)O.hb=Math.min(30,(O.hb||0)+k/30);
+ if(hamonOn(O)&&m.hp>0&&O.sta=='ok'&&m.gd&&!O.hx)O.hb=Math.min((O.bk||0)>=300?40:30,(O.hb||0)+k/30);
  const x=O.hx;if(!x)return;
  if(x.gr){if(m.hp<=0||O.sta!='ok'){O.hx=null;return}
    O.inv=Math.max(O.inv||0,20);m.atT=Math.max(m.atT||0,3);x.t+=k;O.shk=Math.max(O.shk||0,9);
@@ -3482,7 +3488,7 @@ function hmTick(k){const O=OW;if(!O||!O.me)return;const m=O.me;O.ps.forEach(p=>{
 const owTickHM=owTick;owTick=function(k){owTickHM(k);try{hmTick(k)}catch(e){console.error(e)}};
 const ultGoHM=ultGo;ultGo=function(){const O=G.ph=='open'?OW:null;if(O&&hamonOn(O)){hamonUlt(O);return}return ultGoHM.apply(this,arguments)};
 const owHitHM=owHit;owHit=function(p,d,f,k,e){const O=OW;if(O&&hamonOn(O)&&p&&Date.now()-(p.vamp||0)<2500)d*=2;return owHitHM(p,d,f,k,e)};
-const hudOnHM=hudOn;hudOn=function(O,...a){const r=hudOnHM.call(this,O,...a);if(O&&O===OW&&hamonOn(O)){const hb=O.hb||0,lv=Math.min(3,Math.floor(hb/10));g.save();R(5,44,60,9,'#000c');R(7,46,56,4,'#3a2a00');R(7,46,56*hb/30,4,'#ffd34d');R(7+56/3,46,1,4,'#000');R(7+56*2/3,46,1,4,'#000');T('파문 Lv'+lv+'  '+Math.floor(hb)+'/30',69,52,'#ffe27a',6.5);g.restore()}return r};
+const hudOnHM=hudOn;hudOn=function(O,...a){const r=hudOnHM.call(this,O,...a);if(O&&O===OW&&hamonOn(O)){const hb=O.hb||0,lv=Math.min(3,Math.floor(hb/10));g.save();R(5,44,60,9,'#000c');R(7,46,56,4,'#3a2a00');R(7,46,56*hb/((O.bk||0)>=300?40:30),4,'#ffd34d');R(7+56/3,46,1,4,'#000');R(7+56*2/3,46,1,4,'#000');T((O.bk||0)>=300?'Lv4 선라이트 브레이커  40/40':'파문 Lv'+lv+'  '+Math.floor(hb)+'/30',69,52,'#ffe27a',6.5);g.restore()}return r};
 const owCharHM=owChar;owChar=function(c,...a){const r=owCharHM(c,...a);if(OW&&c===OW.me&&hamonOn(OW)&&(c.gd||OW.hx)){g.save();g.strokeStyle='#ffd34dcc';g.lineWidth=1.5;g.beginPath();g.ellipse(c.x,c.y-12,12+Math.sin(G.t/4)*1.5,18,0,0,6.3);g.stroke();g.restore()}return r};
 // 흡혈귀 표시를 상대에게 알림(파문 대미지 2배용) + 접속 시 파문 복원
 const owStartHM=owStart;owStart=function(){owStartHM.apply(this,arguments);const O=OW;if(!O)return;O.hb=0;if(hamonOwned())hamonEquip(O);const ws=O.ws;if(!ws||ws.__hm)return;ws.__hm=1;const os=ws.send;
@@ -3860,7 +3866,7 @@ const btFxDrawKQ=btFxDraw;btFxDraw=function(B,t){btFxDrawKQ(B,t);try{kqDrawMine(
     if(!VAMP||UL())return lo.apply(this,arguments);
     mtMk();const close=()=>{mtPanel.style.display='none'};
     mtPanelBox('파문의 스승 리사','🧘','그 눈… 흡혈귀가 됐구나. 여기서 정화해 주마!','이기면 <b>에이자의 적석</b>으로 완전 생물이 돼요.');
-    mtBtnAdd('싸운다',()=>{close();L={lisa:1,sb:1,x:MST.x-30,y:MST.y,hp:800,mh:800,f:-1,fl:0,jig:0,cd:60,sk:200,at:0,atT:0,seen:1,O:OW};OW.pop={s:'리사와 결투!',t:100}});mtBtnAdd('그만둔다',close,1);mtPanel.style.display='block'};
+    mtBtnAdd('싸운다',()=>{close();L={lisa:1,sb:1,x:MST.x-30,y:MST.y,hp:8000,mh:8000,f:-1,fl:0,jig:0,cd:30,sk:100,at:0,atT:0,seen:1,O:OW};OW.pop={s:'리사와 결투!',t:100}});mtBtnAdd('그만둔다',close,1);mtPanel.style.display='block'};
   const lv=owLive;owLive=function(){const a=lv();if(L&&L.O===OW&&L.hp>0)a.push(L);return a};
   const hit=owHit;owHit=function(p,d,f,k,e){
     if(p&&p.lisa){if(p.hp<=0)return;p.hp-=Math.min(150,d*3);p.fl=8;try{sfx.hit();efx('txt',p.x,p.y-40,{s:String(Math.round(Math.min(150,d*3))),c:'#fff',z:9})}catch(x){}
@@ -3870,6 +3876,7 @@ const btFxDrawKQ=btFxDraw;btFxDraw=function(B,t){btFxDrawKQ(B,t);try{kqDrawMine(
     if(v0&&!VAMP&&me.hp<=0)set('ow_vamp',0);
     if(UL()){if(O.mh!=ULT_HP){O.mh0=O.mh0||O.mh;O.mh=ULT_HP;if(me.hp>0)me.hp=ULT_HP}
       if(wasDead&&me.hp>0)me.hp=ULT_HP;wasDead=me.hp<=0;
+      if(me.hp>0&&me.hp<ULT_HP){O.rg=(O.rg||0)+k;while(O.rg>=6){O.rg-=6;me.hp=Math.min(ULT_HP,me.hp+1)}}else O.rg=0;
       if(me.hp>0&&!(me.stun>0)){const ux=jx||((K.ArrowRight||K.d?1:0)-(K.ArrowLeft||K.a?1:0)),uy=jy||((K.ArrowDown||K.s?1:0)-(K.ArrowUp||K.w?1:0)),n=Math.max(1,Math.hypot(ux,uy)),sp=4.5*k*(me.gd?.4:1)*(me.slw>0?.35:1);
         me.x=Math.max(10,Math.min(OWS-10,me.x+ux/n*sp));me.y=Math.max(10,Math.min(OWS-10,me.y+uy/n*sp))}}
     else if(get('ow_vamp')&&!VAMP&&me.hp>0)vampSet(true);
@@ -3877,10 +3884,10 @@ const btFxDrawKQ=btFxDraw;btFxDraw=function(B,t){btFxDrawKQ(B,t);try{kqDrawMine(
     if(v0&&me.hp<hp0&&!inMart(me))me.hp=hp0; // 결투 중엔 햇빛 피해 없음
     const dx=me.x-L.x,dy=me.y-L.y,d=Math.hypot(dx,dy)||1;if(d>320){L=null;O.pop={s:'리사: 도망치는 거냐!',t:90};return}
     L.f=dx<0?-1:1;if(L.fl>0)L.fl-=k;if(L.atT>0)L.atT-=k;L.cd-=k;L.sk-=k;
-    if(d>22){L.x+=dx/d*1.2*k;L.y+=dy/d*1.2*k}
+    if(d>22){L.x+=dx/d*2.2*k;L.y+=dy/d*2.2*k}
     const hurtMe=v=>{if(O.inv>0)return;me.hp=Math.max(0,me.hp-(me.gd?v*.3:v));me.fl=10;O.shk=5;try{sfx.hurt()}catch(x){}};
-    if(d<28&&L.cd<=0){L.cd=55;L.at=2;L.atT=14;hurtMe(8)}
-    if(L.sk<=0){L.sk=260;owRing(L.x,L.y-10,70,'#ffd34d');O.pop={s:'리사: 선라이트 옐로 오버드라이브!',t:60};if(d<70)hurtMe(22)}};
+    if(d<28&&L.cd<=0){L.cd=28;L.at=2;L.atT=14;hurtMe(20)}
+    if(L.sk<=0){L.sk=130;owRing(L.x,L.y-10,70,'#ffd34d');O.pop={s:'리사: 선라이트 옐로 오버드라이브!',t:60};if(d<90)hurtMe(55)}};
   const vu=visUnder;visUnder=function(){vu.apply(this,arguments);if(G.ph!='open'||!L||L.O!==OW)return;
     btChar(L,'#9fe8ff','#6a4a2a',null,0,0,0,G.t);R(L.x-16,L.y-40,32,4,'#000');R(L.x-15,L.y-39,30*Math.max(0,L.hp)/L.mh,2,'#ffd34d');T('리사',L.x,L.y-44,'#fff',7,'center')};
   const hu=hudOn;hudOn=function(O){const r=hu.apply(this,arguments);if(O&&O===OW&&UL()){g.save();T('★ 완전 생물',8,66,'#ff6a8a',7);g.restore()}return r};
@@ -3892,9 +3899,10 @@ const btFxDrawKQ=btFxDraw;btFxDraw=function(B,t){btFxDrawKQ(B,t);try{kqDrawMine(
   let CH=null,DOT=null,FLY=null,last=0;
   const raw=owHurtMe;
   // 완전 생물: 다른 공격으로는 체력이 1 밑으로 안 내려감
-  owHurtMe=function(d,f,k,e,from){if(UL()&&OW&&OW.me&&!(e>=200)){d=Math.min(d,Math.max(0,OW.me.hp-1));if(e==2)e=0}return raw(d,f,k,e,from)};
+  owHurtMe=function(d,f,k,e,from){if(UL()&&!from&&OW&&OW.me&&!(e>=200)){d=Math.min(d,Math.max(0,OW.me.hp-1));if(e==2)e=0}const h0=OW&&OW.me&&OW.me.hp;const rv=raw(d,f,k,e,from);if(from)lose(h0);return rv};
+  function lose(h0){const O=OW;if(!UL()||!O||!O.me||!(h0>0)||O.me.hp>0)return;try{localStorage.setItem('ow_ult','0')}catch(x){}O.mh=O.mh0||O.mh;O.pop={s:'쓰러졌다… 완전 생물의 힘을 잃었다',t:160}}
   // 브레이커 피해는 가드·무적·보호막 무시
-  function force(d,f,from){const O=OW,m=O.me;O.inv=0;O.sh=0;O.tsv=0;m.gd=0;raw(d,f,0,0,from)}
+  function force(d,f,from){const O=OW,m=O.me;O.inv=0;O.sh=0;O.tsv=0;m.gd=0;const h0=m.hp;raw(d,f,0,0,from);lose(h0)}
   window.brRecv=function(d){const O=OW;if(!O||!O.me||O.me.hp<=0||O.sta!='ok')return;const m=O.me,p=O.ps.get(d.id),f=d.f<0?-1:1,v=btNum(d.v,10,1000,10);
     const px=p?p.x:m.x-f,py=p?p.y:m.y,n=Math.hypot(m.x-px,m.y-py)||1;
     FLY={O,t:40,x:(m.x-px)/n||f,y:(m.y-py)/n};DOT={O,n:5,t:60,f,id:d.id|0};
@@ -3909,6 +3917,8 @@ const btFxDrawKQ=btFxDraw;btFxDraw=function(B,t){btFxDrawKQ(B,t);try{kqDrawMine(
     if(UL()&&Date.now()-last>1000){last=Date.now();owFx({k:91})}
     if(hamonOn(O)&&m.hp>0&&(O.hb||0)>=30&&m.gd){const b=O.bk||0;O.bk=Math.min(300,b+k);if(b<300&&O.bk>=300)O.pop={s:'선라이트 브레이커 준비 완료! 필살기!',t:120}}
     else if(!hamonOn(O)||(O.hb||0)<30||m.hp<=0)O.bk=0;
+    if(hamonOn(O)){O.hb=(O.bk||0)>=300?40:Math.min(30,O.hb||0)}
+    const ub=document.getElementById('ul');if(ub){const on=hamonOn(O)&&(O.bk||0)>=300;if(on!==!!ub.dataset.br){if(on){ub.dataset.br='1';ub.dataset.old=ub.innerHTML;ub.innerHTML='선라이트<br>브레이커';ub.style.fontSize='11px'}else{delete ub.dataset.br;ub.innerHTML=ub.dataset.old;ub.style.fontSize=''}}}
     if(CH){if(CH.O!==O||m.hp<=0){CH=null}else{CH.t+=k;m.atT=Math.max(m.atT||0,3);O.shk=Math.max(O.shk||0,4);if(CH.t>=80){const q=CH.q;CH=null;
       if(q.hp>0&&Math.hypot(q.x-m.x,q.y-m.y)<240){m.f=q.x>=m.x?1:-1;m.x=q.x-m.f*18;m.y=q.y;strike(O,q)}else O.pop={s:'빗나갔다!',t:60}}}}
     if(FLY){if(FLY.O!==O||FLY.t<=0)FLY=null;else{FLY.t-=k;m.x=Math.max(10,Math.min(OWS-10,m.x+FLY.x*11*k));m.y=Math.max(10,Math.min(OWS-10,m.y+FLY.y*11*k))}}

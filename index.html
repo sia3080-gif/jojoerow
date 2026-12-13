@@ -2151,6 +2151,8 @@ function owStart(){if(!/^https?:$/.test(location.protocol)){askBox('오픈월드
   else if(t=='okl')O.kills=btNum(d.k,0,999999,O.kills);
   else if(t=='ofx'&&d.k==99)tuHear(d);
   else if(t=='ofx'&&d.k==93){if(OW&&(d.z|0)===OW.id)btdRecv(d.id)}
+  else if(t=='ofx'&&d.k==92){if(OW&&(d.z|0)===OW.id)brRecv(d)}
+  else if(t=='ofx'&&d.k==91){const p=OW&&OW.ps.get(d.id);if(p)p.ult=Date.now()}
   else if(t=='ofx'&&d.k==97)kqRecv(OW,d.id,d);
   else if(t=='ofx'&&d.k==98)tuRem(d);
   else if(t=='ofx'&&d.k==94){const p=OW&&OW.ps.get(d.id);if(p){const x=btNum(d.x,-40,OWS+40,p.x),y=btNum(d.y,-40,OWS+40,p.y);p.nail={x,y,f:d.f<0?-1:1,l:10};for(const q of OW.pj)if(q.pid===d.id&&!q.own&&Math.hypot(q.x-x,q.y-y)<90)q.l=0}}
@@ -3882,6 +3884,40 @@ const btFxDrawKQ=btFxDraw;btFxDraw=function(B,t){btFxDrawKQ(B,t);try{kqDrawMine(
   const vu=visUnder;visUnder=function(){vu.apply(this,arguments);if(G.ph!='open'||!L||L.O!==OW)return;
     btChar(L,'#9fe8ff','#6a4a2a',null,0,0,0,G.t);R(L.x-16,L.y-40,32,4,'#000');R(L.x-15,L.y-39,30*Math.max(0,L.hp)/L.mh,2,'#ffd34d');T('리사',L.x,L.y-44,'#fff',7,'center')};
   const hu=hudOn;hudOn=function(O){const r=hu.apply(this,arguments);if(O&&O===OW&&UL()){g.save();T('★ 완전 생물',8,66,'#ff6a8a',7);g.restore()}return r};
+})();
+
+// ===== v91: 선라이트 브레이커 (완전 생물을 쓰러뜨리는 유일한 방법) =====
+(function(){
+  const UL=()=>{try{return localStorage.getItem('ow_ult')=='1'}catch(e){return false}};
+  let CH=null,DOT=null,FLY=null,last=0;
+  const raw=owHurtMe;
+  // 완전 생물: 다른 공격으로는 체력이 1 밑으로 안 내려감
+  owHurtMe=function(d,f,k,e,from){if(UL()&&OW&&OW.me&&!(e>=200)){d=Math.min(d,Math.max(0,OW.me.hp-1));if(e==2)e=0}return raw(d,f,k,e,from)};
+  // 브레이커 피해는 가드·무적·보호막 무시
+  function force(d,f,from){const O=OW,m=O.me;O.inv=0;O.sh=0;O.tsv=0;m.gd=0;raw(d,f,0,0,from)}
+  window.brRecv=function(d){const O=OW;if(!O||!O.me||O.me.hp<=0||O.sta!='ok')return;const m=O.me,p=O.ps.get(d.id),f=d.f<0?-1:1,v=btNum(d.v,10,1000,10);
+    const px=p?p.x:m.x-f,py=p?p.y:m.y,n=Math.hypot(m.x-px,m.y-py)||1;
+    FLY={O,t:40,x:(m.x-px)/n||f,y:(m.y-py)/n};DOT={O,n:5,t:60,f,id:d.id|0};
+    force(v,f,d.id);O.shk=14;O.pop={s:'선라이트 브레이커! -'+Math.round(v),t:100};efx('txt',m.x,m.y-50,{s:String(Math.round(v)),c:'#ffd34d',z:13})};
+  function strike(O,q){const m=O.me,f=q.x>=m.x?1:-1,v=10+(Math.random()*991|0);
+    if(q.lisa||q.sb)owHit(q,v,f,7,0);else{let id=null;O.ps.forEach((p,i)=>{if(p===q)id=i});owFx({k:92,z:+id,v,f})}
+    owRing(q.x,q.y-12,70,'#ffd34d');O.shk=14;efx('txt',q.x,q.y-46,{s:String(v),c:'#ffd34d',z:13});O.pop={s:'선라이트 브레이커!!',t:100}}
+  const hu0=hamonUlt;hamonUlt=function(O){const m=O.me;if(CH)return;if((O.bk||0)<300)return hu0(O);
+    if(O.sta!='ok'||m.hp<=0||m.stun>0||O.hx)return;const q=hmTarget(170);if(!q){O.pop={s:'가까이에 대상이 없다',t:50};return}
+    CH={O,q,t:0};O.bk=0;O.hb=0;O.inv=Math.max(O.inv||0,100);O.pop={s:'선라이트… 모은다!',t:80};try{sfx.ult();tuVoice('선라이트 브레이커',.9,1)}catch(e){}};
+  const tk=owTick;owTick=function(k){tk(k);const O=OW;if(!O||!O.me)return;const m=O.me;
+    if(UL()&&Date.now()-last>1000){last=Date.now();owFx({k:91})}
+    if(hamonOn(O)&&m.hp>0&&(O.hb||0)>=30&&m.gd){const b=O.bk||0;O.bk=Math.min(300,b+k);if(b<300&&O.bk>=300)O.pop={s:'선라이트 브레이커 준비 완료! 필살기!',t:120}}
+    else if(!hamonOn(O)||(O.hb||0)<30||m.hp<=0)O.bk=0;
+    if(CH){if(CH.O!==O||m.hp<=0){CH=null}else{CH.t+=k;m.atT=Math.max(m.atT||0,3);O.shk=Math.max(O.shk||0,4);if(CH.t>=80){const q=CH.q;CH=null;
+      if(q.hp>0&&Math.hypot(q.x-m.x,q.y-m.y)<240){m.f=q.x>=m.x?1:-1;m.x=q.x-m.f*18;m.y=q.y;strike(O,q)}else O.pop={s:'빗나갔다!',t:60}}}}
+    if(FLY){if(FLY.O!==O||FLY.t<=0)FLY=null;else{FLY.t-=k;m.x=Math.max(10,Math.min(OWS-10,m.x+FLY.x*11*k));m.y=Math.max(10,Math.min(OWS-10,m.y+FLY.y*11*k))}}
+    if(DOT){if(DOT.O!==O||m.hp<=0){DOT=null}else{DOT.t-=k;if(DOT.t<=0){DOT.t+=60;force(50,DOT.f,DOT.id);if(DOT&&--DOT.n<=0)DOT=null}}}};
+  // 일반 파문은 완전 생물에게 통하지 않음
+  const hit=owHit;owHit=function(p,d,f,k,e){if(OW&&hamonOn(OW)&&p&&Date.now()-(p.ult||0)<2500){d=0;e=0;k=0}return hit(p,d,f,k,e)};
+  const vu=visUnder;visUnder=function(){vu.apply(this,arguments);if(G.ph!='open'||!CH||CH.O!==OW)return;const m=OW.me,r=8+CH.t*.3;
+    g.save();g.globalAlpha=.35;g.fillStyle='#ffd34d';g.beginPath();g.arc(m.x,m.y-14,r,0,6.3);g.fill();g.restore()};
+  const hu=hudOn;hudOn=function(O){const r=hu.apply(this,arguments);if(O&&O===OW&&hamonOn(O)&&O.bk>0){g.save();T(O.bk>=300?'★ 선라이트 브레이커 준비!':'브레이커 충전 '+Math.ceil((300-O.bk)/60)+'초',8,76,'#ffd34d',7);g.restore()}return r};
 })();
 </script>
 </body></html>

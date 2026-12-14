@@ -18,7 +18,7 @@ function drop(c){if(c.dead)return;c.dead=true;all.delete(c);leaveParty(c);if(wai
 // 관리자: 비밀번호는 환경변수 ADMIN_PASSWORD (공백·이모지 변형 문자는 무시하고 비교)
 const norm=v=>String(v||'').normalize('NFC').replace(/[\s\u200B-\u200D\uFE0F]/g,'');
 const hash=v=>crypto.createHash('sha256').update(norm(v)).digest();
-const muted=new Set();let fails=0;setInterval(()=>{fails=0},60000);
+const muted=new Set();let fails=0,aiMsg='';setInterval(()=>{fails=0},60000);
 function onAdmin(c,m){if(m.t=='alogin'){const real=process.env.ADMIN_PASSWORD;
   if(!norm(real))return send(c,{t:'ano',why:'서버에 ADMIN_PASSWORD가 설정되지 않았어요'});
   if(fails>=10)return send(c,{t:'ano',why:'시도가 너무 많아요. 1분 뒤에 다시'});
@@ -30,7 +30,7 @@ function onAdmin(c,m){if(m.t=='alogin'){const real=process.env.ADMIN_PASSWORD;
  if(m.t=='awarn'){const msg=String(m.msg||'').trim().slice(0,100),l=find(String(m.to||''));if(msg)l.forEach(o=>send(o,{t:'warn',msg}));return send(c,{t:'asent',n:msg?l.length:0})}
  if(m.t=='aact'){const nm=String(m.to||''),act=String(m.act);if(!['mute','unmute','stands','money','scare','give','chapter'].includes(act))return;const amt=act=='give'?Math.min(1e9,Math.floor(Number(m.amt))):0;if(act=='give'&&!(amt>=1))return send(c,{t:'ano',why:'코인 수가 올바르지 않아요'});const chn=act=='chapter'?Math.floor(Number(m.amt)):0;if(act=='chapter'&&!(chn>=0&&chn<200))return send(c,{t:'ano',why:'장 번호가 올바르지 않아요'});const l=find(nm);
   if(l.length){if(act=='mute')muted.add(nm);if(act=='unmute')muted.delete(nm);l.forEach(o=>send(o,act=='give'?{t:'acmd',act,amt}:act=='chapter'?{t:'acmd',act,amt:chn}:{t:'acmd',act}))}return send(c,{t:'asent',n:l.length})}
- if(m.t=='abcast'){const msg=String(m.msg||'').trim().slice(0,200);if(!msg)return send(c,{t:'asent',n:0});
+ if(m.t=='abcast'){const msg=String(m.msg||'').trim().slice(0,200);if(!msg)return send(c,{t:'asent',n:0});if(/^§AI[01]:\d+$/.test(msg))aiMsg=msg;
   const cov=new Set(live.filter(o=>o.pn).map(o=>o.pn)),tg=live.filter(o=>o.pn||(inGame(o)&&!cov.has(o.nm)));tg.forEach(o=>send(o,{t:'bcast',msg}));return send(c,{t:'asent',n:tg.length})}
  send(c,{t:'alist',v:3,conns:live.length,anon:live.filter(o=>!o.pn&&!inGame(o)).length,list:[...new Set(live.map(o=>o.pn||(inGame(o)?o.nm:'')).filter(Boolean))].slice(0,60)})}
 // 친구: friends.json 에 저장
@@ -65,9 +65,11 @@ function onMsg(c,txt){let m;try{m=JSON.parse(txt)}catch(e){return}if(!m)return;c
  if(t=='ow'){if(c.wid||c.room)return;if(!ident(c,m))return;
   world.forEach(o=>{if(o.nm==c.nm){send(o,{t:'dc'});leaveWorld(o)}});if(world.size>=24){send(c,{t:'full'});return}
   c.rm=String(m.hr||'').slice(0,12);c.wid=nid++;c.ap=pick(m,AP);const list=[];world.forEach(o=>o.rm===c.rm&&list.push(Object.assign({id:o.wid,nm:o.nm},o.ap)));
-  send(c,{t:'oready',id:c.wid,list});world.forEach(o=>o.rm===c.rm&&send(o,Object.assign({t:'ojoin',id:c.wid,nm:c.nm},c.ap)));world.set(c.wid,c);return}
+  send(c,{t:'oready',id:c.wid,list});if(aiMsg&&!c.rm)send(c,{t:'bcast',msg:aiMsg});world.forEach(o=>o.rm===c.rm&&send(o,Object.assign({t:'ojoin',id:c.wid,nm:c.nm},c.ap)));world.set(c.wid,c);return}
  if(t=='ofx'&&m.k==99){if(!c.wid)return;const n=Date.now();if(n-(c.lu||0)<3000)return;const o=world.get(m.z|0);if(o&&o!==c){c.lu=n;send(o,Object.assign({t,id:c.wid},pick(m,NUM)))}return}
  if(t=='ost'||t=='ofx'){if(!c.wid)return;if(t=='ofx'&&m.k==88){const n=Date.now();if(n-(c.le||0)<800||!(m.e>=0&&m.e<64))return;if(n-(c.lk||0)>6000)return;c.le=n}const out=Object.assign({t,id:c.wid},pick(m,NUM));world.forEach(o=>{if(o!==c&&o.rm===c.rm)send(o,out)});return}
+ // 오픈월드 AI 정보(위치·채팅) 중계: 배열을 그대로 같은 방에 전달
+ if(t=='oai'){if(!c.wid||c.rm||(m.k!==150&&m.k!==152)||!Array.isArray(m.s)||m.s.length>12)return;world.forEach(o=>{if(o!==c&&o.rm===c.rm)send(o,{t,id:c.wid,k:m.k,s:m.s})});return}
  if(t=='ochat'){if(!c.wid||Date.now()-(c.lc||0)<700)return;const msg=String(m.msg||'').trim().slice(0,60);if(!msg)return;c.lc=Date.now();if(muted.has(c.nm))return send(c,{t:'ochat',nm:'시스템',msg:'채팅이 금지된 상태예요'});world.forEach(o=>o.rm===c.rm&&send(o,{t:'ochat',nm:c.nm,msg}));return}
  if(t=='ohit'||t=='oko'){if(!c.wid)return;if(t=='oko')c.lk=Date.now();const o=world.get(m.to|0);if(o)send(o,Object.assign({t,from:c.wid},pick(m,NUM)));return}
  if(t=='rand'){if(c.room||c.wid||waitQ===c)return;if(!ident(c,m))return;

@@ -2152,7 +2152,8 @@ function owStart(){if(!/^https?:$/.test(location.protocol)){askBox('오픈월드
   else if(t=='ofx'&&d.k==99)tuHear(d);
   else if(t=='ofx'&&d.k==93){if(OW&&(d.z|0)===OW.id)btdRecv(d.id)}
   else if(t=='ofx'&&d.k==92){if(OW&&(d.z|0)===OW.id)brRecv(d)}
-  else if(t=='ofx'&&d.k==91){const p=OW&&OW.ps.get(d.id);if(p)p.ult=Date.now()}
+  else if(t=='ofx'&&d.k==84){const p=OW&&OW.ps.get(d.id);if(p)p.cv={z:btNum(d.z,0,100,100),u:Date.now()+1500}}
+   else if(t=='ofx'&&d.k==91){const p=OW&&OW.ps.get(d.id);if(p)p.ult=Date.now()}
   else if(t=='ofx'&&d.k==97)kqRecv(OW,d.id,d);
   else if(t=='ofx'&&d.k==98)tuRem(d);
   else if(t=='ofx'&&d.k==94){const p=OW&&OW.ps.get(d.id);if(p){const x=btNum(d.x,-40,OWS+40,p.x),y=btNum(d.y,-40,OWS+40,p.y);p.nail={x,y,f:d.f<0?-1:1,l:10};for(const q of OW.pj)if(q.pid===d.id&&!q.own&&Math.hypot(q.x-x,q.y-y)<90)q.l=0}}
@@ -2197,7 +2198,7 @@ function owTick(k){const O=OW;if(!O)return;G.t+=k;const m=O.me,S=O.S,pa=pA,pb=pB
  if(m.fl>0)m.fl-=k;if(O.shk>0)O.shk-=k;if(O.inv>0)O.inv-=k;if(O.bf>0)O.bf-=k;if(O.ts>0)O.ts-=k;if(O.tsv>0)O.tsv-=k;if(O.me.rush>0)O.me.rush-=k;if(O.me.slw>0)O.me.slw-=k;if(O.me.pz>0){O.me.pz-=k;O.me.hp=Math.max(1,O.me.hp-.08*k)}if(O.sh>0)O.sh-=k;if(O.pop){O.pop.t-=k;if(O.pop.t<=0)O.pop=null}
  O.fx=O.fx.filter(f=>(f.t-=k)>0);O.kc=O.kc.map(v=>v-k);m.cd-=k;
  O.ps.forEach(p=>{if(p.fl>0)p.fl-=k;const e=Math.min(1,.35*k),ox=p.x,oy=p.y;p.x+=(p.tx-p.x)*e;p.y+=(p.ty-p.y)*e;p.mv=Math.abs(p.x-ox)+Math.abs(p.y-oy)>.15?1:0});
- for(const p of O.pj){if(O.ts>0&&!p.own)continue;if(p.seek&&p.own){let b=null,bd=1e9;const A=owLive(),P_=A.filter(q=>O.ps.has(q.id));for(const q of P_.concat(A.filter(a=>a.boss))){const dd=Math.hypot(q.x-p.x,q.y-p.y);if(dd<bd){bd=dd;b=q}}if(b&&bd>0){const st=Math.min(p.seek,bd/Math.max(k,.01));p.vx=(b.x-p.x)/bd*st;p.y+=(b.y-p.y)/bd*st*k}}p.x+=p.vx*k;p.l-=k;if(p.hm&&p.own){let b=null,bd=1e9;for(const q of owLive()){const dd=Math.hypot(q.x-p.x,q.y-p.y);if(dd<bd){bd=dd;b=q}}if(b)p.y+=Math.max(-.9,Math.min(.9,(b.y-p.y)*.08))*k}if(p.own)for(const q of owLive()){if(p.hd.has(q.id)||Math.abs(p.x-q.x)>8+(p.z||1)*4||Math.abs(p.y-q.y)>12+(p.z||1)*2)continue;if(p.tu)p.tu(q);else owHit(q,p.d,p.vx<0?-1:1,p.k,p.disc?148:undefined);p.hd.add(q.id);if(!p.pi){p.l=0;break}}}
+ for(const p of O.pj){if(O.ts>0&&!p.own)continue;if(p.seek&&p.own){let b=null,bd=1e9;const A=owLive(),P_=A.filter(q=>O.ps.has(q.id)&&!cvOn(q));for(const q of P_.concat(A.filter(a=>a.boss))){const dd=Math.hypot(q.x-p.x,q.y-p.y);if(dd<bd){bd=dd;b=q}}if(b&&bd>0){const st=Math.min(p.seek,bd/Math.max(k,.01));p.vx=(b.x-p.x)/bd*st;p.y+=(b.y-p.y)/bd*st*k}}p.x+=p.vx*k;p.l-=k;if(p.hm&&p.own){let b=null,bd=1e9;for(const q of owLive()){const dd=Math.hypot(q.x-p.x,q.y-p.y);if(dd<bd){bd=dd;b=q}}if(b)p.y+=Math.max(-.9,Math.min(.9,(b.y-p.y)*.08))*k}if(p.own)for(const q of owLive()){if(p.hd.has(q.id)||Math.abs(p.x-q.x)>8+(p.z||1)*4||Math.abs(p.y-q.y)>12+(p.z||1)*2)continue;if(p.tu)p.tu(q);else owHit(q,p.d,p.vx<0?-1:1,p.k,p.disc?148:undefined);p.hd.add(q.id);if(!p.pi){p.l=0;break}}}
  O.pj=O.pj.filter(p=>p.l>0&&p.x>-9000&&p.x<OWS+9000);
  if(O.sta!='ok'){if(pb)owExit();return}
  const dead=m.hp<=0;m.mv=0;
@@ -2704,7 +2705,7 @@ function nlDraw(n,t){const x=n.x,y=n.y;g.save();g.globalAlpha=.4;g.fillStyle='#f
 const owTickNL=owTick;owTick=function(k){owTickNL(k);try{nlTick(k)}catch(e){console.error(e)}};
 const btFxDrawNL=btFxDraw;btFxDraw=function(B,t){btFxDrawNL(B,t);try{if(B===OW)B.ps.forEach(p=>{if(p.nail)nlDraw(p.nail,t)})}catch(e){console.error(e)}};
 
-function crTg(O){if(O.hr)return owLive().filter(b=>b.hp>0);const a=[];O.ps.forEach(p=>{if(p.seen&&p.hp>0&&!p.sb)a.push(p)});return a}
+function crTg(O){if(O.hr)return owLive().filter(b=>b.hp>0);const a=[];O.ps.forEach(p=>{if(p.seen&&p.hp>0&&!p.sb&&!cvOn(p))a.push(p)});return a}
 // ===== 오픈월드 AI 플레이어 (관리자가 켜고 끔) =====
 const AI_KEY='jojoOwAi',AI_MAX=10,AI_MIN=2;
 function aiState(){try{const d=JSON.parse(localStorage.getItem(AI_KEY)||'null');if(d)return d}catch(e){}return window.__ai||{on:0,ts:0}}
@@ -2823,7 +2824,7 @@ function aiHurt(o,from){const O=OW,p=O&&O.ps.get(o.to);if(!p||!p.bot||p.hp<=0)re
  p.hp=Math.max(0,p.hp-d);p.kx=(o.f||1)*(o.k||2.5);p.fl=10;
  p.hurtBy=from||O.me;if(p.mode!='flee'&&Math.random()<.6)p.think=Math.min(p.think,aiRn(12,30));
  if(p.hp<=0){p.rs=RESP+aiRn(0,150);p.at=p.atT=0;p.tg=null;aiSay(O,p,'die',.35);if(from){from.kl=(from.kl||0)+1;if(from.bot)aiSay(O,from,'kill',.3);else owFx({k:156,z:from.id})}else{O.kills++;O.pop={s:p.nm+' 격파!',t:60};try{sfx.ko()}catch(x){}}}}
-function aiFoes(O,p){const a=[];if(O.me.hp>0&&!O.me.hid)a.push(O.me);O.ps.forEach(q=>{if(q!==p&&q.seen&&q.hp>0&&!q.hid)a.push(q)});return a}
+function aiFoes(O,p){const a=[];if(O.me.hp>0&&!O.me.hid&&!O.me.cv)a.push(O.me);O.ps.forEach(q=>{if(q!==p&&q.seen&&q.hp>0&&!q.hid&&!cvOn(q))a.push(q)});return a}
 function aiHit(O,p,q,d,f,k,e){if(q===O.me){const was=q.hp;owHurtMe(d,f,k,e||0,p.id);if(was>0&&q.hp<=0){p.kl++;p.tg=null;aiSay(O,p,'kill',.4)}}else if(q.bot)aiHurt({to:q.id,d,f,k,e},p);else owFx({k:153,z:q.id,d:Math.round(d),f,r:k,e:e||0,v:p.id})}
 function aiRing(O,x,y,r,c){O.fx.push({k:2,x,y,r,c,t:18,T:18})}
 function aiSkill(O,p,q){const S=p.st,i=Math.random()*S.sk.length|0,key=S.sk[i][1],kd=BKIND[key]||'m',D=(S.dmg||2.5)*.7,c=S.pc||S.c||'#ffd34d',f=p.f;
@@ -2944,10 +2945,10 @@ function kcStart(O){const m=O.me;if(O.kcG>0||O.kcs)return;O.kcG=KC_GLOW;O.ug=0;m
  try{sfx.ult()}catch(e){}tuVoice('キング・クリムゾン',.9,.8);owFx({k:96,z:KC_GLOW})}
 // 맞았을 때 발동 (피해는 받지 않음)
 const owHurtKC=owHurtMe;owHurtMe=function(d,f,k,e,from){const O=OW;
- if(O&&O.sta=='ok'&&O.kcG>0&&!O.kcs&&O.me.hp>0&&d>0&&d<5000&&e<200&&(from>0||O.hr)){O.kcG=0;kcRun(O,from|0);return}
+ if(O&&O.sta=='ok'&&O.kcG>0&&!O.kcs&&O.me.hp>0&&d>0&&d<5000&&e<200&&(from>0||from<-999||O.hr)){O.kcG=0;kcRun(O,from|0);return}
  return owHurtKC(d,f,k,e,from)};
 function kcRun(O,from){const m=O.me;O.kcs={t:0,who:from,vic:0,vc:0,done:0};m.stun=Math.max(m.stun||0,KC_T+10);O.inv=Math.max(O.inv||0,KC_T+10);m.fl=6;O.shk=8;
- try{sfx.ult()}catch(e){}owFx({k:99,e:2,z:from})}
+ try{sfx.ult()}catch(e){}owFx({k:99,e:2,z:from});const b=from<-999&&O.ps.get(from);if(b&&b.hp>0)owHit(b,0,m.f,.1,KC_T)}
 function kcVictim(d){const O=OW;if(!O||O.sta!='ok'||(d.z|0)!==O.id||O.me.hp<=0||O.kcs)return;const m=O.me;
  O.kcs={t:0,who:d.id,vic:1,vc:0,done:0};m.stun=Math.max(m.stun||0,KC_T+10);m.gd=0;m.gdb=Math.max(m.gdb||0,KC_T+10);O.inv=Math.max(O.inv||0,KC_T-10)}
 const owTickKC=owTick;owTick=function(k){owTickKC(k);try{kcTick(k)}catch(e){console.error(e)}};
@@ -2959,7 +2960,7 @@ function kcTick(k){const O=OW;if(!O)return;
  if(s.vc<2&&s.t>=175){s.vc=2;tuVoice('とどめだ……これが我が『キング・クリムゾン』の能力！',1.15,.7)}
  if(s.vic&&!s.done&&s.t>=KC_HIT){s.done=1;O.inv=0;O.sh=0;O.tsv=0;m.gd=0;m.gdb=0;m.stun=0;
   const sv=owHurtKC;owHurtKC(80,1,6,0,s.who);O.shk=14;VIS.fl=Math.max(VIS.fl,1)}
- if(!s.vic&&!s.done&&s.t>=KC_HIT){s.done=1;O.shk=14;if(O.hr){const b=O.sb[0];if(b&&b.hp>0)owHit(b,99999,m.f,3)}try{sfx.ko()}catch(e){}}
+ if(!s.vic&&!s.done&&s.t>=KC_HIT){s.done=1;O.shk=14;const b=s.who<-999?O.ps.get(s.who):O.hr?O.sb[0]:null;if(b&&b.hp>0){if(b.bot){b.inv=0;b.sh=0}owHit(b,99999,m.f,3)}try{sfx.ko()}catch(e){}}
  if(s.t>=KC_T){O.kcs=null;if(!s.vic){m.stun=0;O.inv=Math.max(O.inv||0,30)}}}
 // 몸이 빛나는 효과 (나·다른 사람 화면 모두)
 const btFxDrawKC=btFxDraw;btFxDraw=function(B,t){btFxDrawKC(B,t);try{if(B===OW){const gl=(x,y,l)=>{const p=.5+.5*Math.sin(t*.5),a=Math.min(1,l/30);g.save();g.globalAlpha=a*(.35+.25*p);g.fillStyle='#ff2a4a';g.beginPath();g.ellipse(x,y-14,13+p*3,20+p*3,0,0,6.3);g.fill();g.globalAlpha=a*(.5+.3*p);g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke();g.globalAlpha=a*.5;g.fillStyle='#fff';for(let i=0;i<5;i++){const q=(t*1.3+i*13)%40;g.fillRect(x+Math.sin(i*2.3+t*.1)*10,y-q,1.5,5)}g.restore()};
@@ -4115,5 +4116,34 @@ const btFxDrawKQ=btFxDraw;btFxDraw=function(B,t){btFxDrawKQ(B,t);try{kqDrawMine(
     g.save();g.globalAlpha=.35;g.fillStyle='#ffd34d';g.beginPath();g.arc(m.x,m.y-14,r,0,6.3);g.fill();g.restore()};
   const hu=hudOn;hudOn=function(O){const r=hu.apply(this,arguments);if(O&&O===OW&&hamonOn(O)&&O.bk>0){g.save();T(O.bk>=300?'★ 선라이트 브레이커 준비!':'브레이커 충전 '+Math.ceil((300-O.bk)/60)+'초',8,76,'#ffd34d',7);g.restore()}return r};
 })();
+</script>
+<script>
+// ===== 크림 암흑 이동: 은신 (1초 사라짐 → 원하는 만큼 → 1초 나타남) =====
+const CV_T=60;
+function cvOn(p){return!!(p&&p.cv&&p.cv.u>Date.now()&&p.cv.z<50)}
+const cvA=c=>c.st=='in'?1-c.t/CV_T:c.st=='out'?c.t/CV_T:0;
+const cvSend=m=>owFx({k:84,z:m.cv?Math.round(Math.max(0,Math.min(1,cvA(m.cv)))*100):100});
+const owSkillCV=owSkill;owSkill=function(i){const O=OW,m=O.me,c=m.cv,sk=O.S.sk[i];
+ if(c){if(c.st=='on'){c.st='out';c.t=0;O.pop={s:'모습을 드러낸다…',t:60}}return}
+ if(O.S.n=='크림'&&sk&&sk[0]=='암흑 이동'){if(m.hid||sealed())return owSkillCV(i);m.cv={st:'in',t:0,sn:0};m.rush=0;O.kc[i]=30;O.pop={s:'암흑 속으로…',t:60};cvSend(m);return}
+ return owSkillCV(i)};
+const ultOnCV=ultOn;ultOn=function(){if(G.ph=='open'&&OW&&OW.me.cv){OW.pop={s:'은신 중에는 못 써!',t:40};return}return ultOnCV()};
+const owTickCV=owTick;owTick=function(k){const O=OW,m=O&&O.me;
+ if(m&&m.cv){m.cd=Math.max(m.cd,k+1);m.rush=0;O.kc[O.si]=Math.min(O.kc[O.si],k)}
+ owTickCV(k);if(!m||OW!==O||!m.cv)return;const c=m.cv;c.t+=k;
+ if(m.hp<=0){m.cv=null;cvSend(m);return}
+ if(c.st=='in'&&c.t>=CV_T){c.st='on';c.sn=0;O.pop={s:'은신! 스킬 버튼으로 해제',t:90}}
+ else if(c.st=='out'&&c.t>=CV_T){m.cv=null;m.cd=10;O.kc.forEach((v,i)=>{if(O.S.sk[i]&&O.S.sk[i][0]=='암흑 이동')O.kc[i]=60});cvSend(m);return}
+ if((c.sn-=k)<=0){c.sn=c.st=='on'?20:4;cvSend(m)}};
+// 사라지고 나타나는 동안은 깜빡임, 내 화면의 나는 흐리게
+const owCharCV=owChar;owChar=function(p){const m=OW&&OW.me,a=arguments;
+ if(p===m&&m.cv){const v=cvA(m.cv);g.save();g.globalAlpha=Math.max(.35,v);if(m.cv.st=='on'||(G.t%8)<3+v*5)owCharCV.apply(this,a);g.restore();return}
+ if(p&&p.cv&&p.cv.u>Date.now()&&p.cv.z<100&&(G.t%10)>=p.cv.z/10)return;
+ return owCharCV.apply(this,a)};
+// 완전히 숨은 사람은 화면의 모든 표시에서 제외 (순위표는 유지)
+const owRankCV=owRank;owRank=function(){const O=OW,v=O.ps;O.ps=O.psAll||v;try{return owRankCV()}finally{O.ps=v}};
+const drawCV=draw;draw=function(){const O=G.ph=='open'?OW:null;if(!O||!O.ps)return drawCV();const all=O.ps,now=Date.now();
+ O.psAll=all;O.ps=new Map([...all].filter(([i,p])=>!(p.cv&&p.cv.u>now&&p.cv.z<=0)));
+ try{drawCV()}finally{O.ps=all;O.psAll=null}};
 </script>
 </body></html>

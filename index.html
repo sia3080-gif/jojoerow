@@ -382,7 +382,7 @@ const SKD=`#3
 하이어로팬트 그린|에메랄드 스플래시:multi|에메랄드 네트:stun|하이어로팬트 배리어:shield|20미터 에메랄드 스플래시:rain
 실버 채리엇|레이피어 찌르기:dash|채리엇 러시:rush|갑옷 해제:buff|칼 발사:shot
 더 풀|모래 펀치:push|모래 방패:shield|모래 잠복:clone|사막의 습격:dash
-더 월드|로드 롤러 투척:aoe|나이프 투척:multi|월드 러시:rush|더 월드:tw
+더 월드|무다 킥:aoe|나이프 투척:multi|월드 러시:rush|더 월드:tw
 타워 오브 그레이|고속 돌진:dash|날카로운 턱:drain|급습:rain|초고속 사냥:rush
 다크 블루문|지느러미 베기:blade|물의 칼날:shot|따개비 부착:slow|바다의 지배자:aoe
 스트렝스|선박 강타:push|크레인 공격:rain|선박 구속:stun|유령선 폭주:dragon
@@ -1027,7 +1027,7 @@ function bossSig(e,hard){
   if(e.sg%2){G.tsb=110;P.fz=110;P.vx=P.vy=0;G.flash=.7;G.shake=6;G.pop={s:'시간 정지!',t:70};T_('ザ・ワールド!',12);
    const N=hard?10:7;for(let i=0;i<N;i++){const a=i*6.283/N,x=P.x+Math.cos(a)*(46+Math.random()*14),y=cl(P.y+Math.sin(a)*24);FH.push({t:'shot',x,y,vx:(P.x-x)>0?2.8:-2.8,vy:(P.y-y)*.028,l:160,w:30,hold:110})}
    FH.push({t:'blast',x:P.x,y:P.y,l:114,r:30,boss:e,ri:14,d:1.5})}
-  else{G.pop={s:'로드 롤러다!',t:60};T_('ロードローラーだ!',11);FH.push({t:'blast',x:P.x,y:P.y,l:60,r:46,fall:1,d:2});if(hard)FH.push({t:'blast',x:P.x+P.f*50,y:P.y,l:76,r:40,fall:1,d:2})}
+  else{G.pop={s:'나이프다!',t:60};T_('ナイフだ!',11);const N=hard?7:5,dr=P.x>=e.x?1:-1;for(let i=0;i<N;i++)FH.push({t:'shot',x:e.x,y:cl(e.y),vx:dr*2.8,vy:(i-(N-1)/2)*.4,l:120,w:20})}
   return}
  if(n=='킹 크림슨'){e.hide=72;G.flash=.5;G.pop={s:'시간 삭제!',t:70};T_('시간은 소멸한다!');
   const tx=G.lock?Math.max(G.lx+14,Math.min(G.lx+VW-14,P.x+P.vx*40)):P.x+P.vx*40;
@@ -1289,7 +1289,7 @@ function eSkill(e,k,sl){
  if(!mv){e.sk=20;return}
  e.mv=mv;e.f=dx<0?-1:1;e.wu={shot:22,dash:20,slam:32,zone:10,sp:26}[mv]*(e.h1?.7:1);e.sk=e.bs?(e.h1?70:110):150+Math.random()*60;
  if(!e.bs&&Math.random()<.5){e.sy=ESK[mv]||ESK.zone;e.st=40}}
-const BST={'그린 디':['#3ad06a','덩굴','독 안개','위험 지역','돌진'],'비치 보이':['#3aa0ff','낚싯줄 찌르기','낚싯바늘 함정','견인','돌진'],'다크 블루문':['#2a60d0','물결','소용돌이','잠수 기습','돌진'],'게브':['#d8b060','모래 솟구침','모래 파도','길 차단','돌진'],'에보니 데블':['#9a4aff','그림자 투사','분신','그림자 기습','돌진'],'저스티스':['#a0a0d0','안개 탄','분신 소환','시야 방해','돌진'],'더 월드':['#ffe27a','나이프','로드 롤러','시간 정지','돌진'],'호루스':['#aaf0ff','얼음 투사체','얼음 장판','동결','돌진'],'킬러 퀸':['#ff6aa8','폭탄 투척','폭발','지연 폭발','돌진'],'킹 크림슨':['#ff3b3b','시간 삭제','에피타프','반격','돌진'],'C-MOON':['#e0e0ff','중력 탄','중력 반전','밀어내기','돌진'],'D4C':['#ff8ae0','평행 분신','차원 이동','다른 세계','돌진'],'킹 낫싱':['#ffd34d','예언 탄','페이지 장벽','기록 공격','돌진'],'이클립스 에이트':['#ffb050','별빛 탄','별의 낙하','파편 에너지','돌진'],'헤븐즈 도어':['#ffffff','문장 봉인','책의 장','기록 분신','돌진'],'버닝 다운 더 하우스':['#ff7a2a','화염 탄','화염 기둥','불꽃 장판','돌진'],'헤비 웨더':['#6ab0ff','번개','폭풍','비구름','돌진'],'메이드 인 헤븐':['#c0a0ff','가속 연타','시간 가속','가속 칼날','돌진'],'소프트 앤 웨트':['#7ae8ff','거품 탄','거품 폭발','거품 함정','돌진'],'골드 익스피리언스 레퀴엠':['#ffd34d','생명 탄','되돌리기','생명체 소환','돌진'],'크레이지 다이아몬드':['#ff9ac8','파편 투척','복구 폭발','재조립','돌진'],'스톤 프리':['#a0e0a0','실 공격','실타래 장벽','구속','돌진'],'화이트스네이크':['#e8e8e8','디스크 탄','디스크 추출','기억 봉인','돌진'],'터스크 ACT 4':['#ffb0b0','회전 손톱','회전 에너지','무한 회전','돌진'],'스케어리 몬스터즈':['#80d040','공룡 투척','공룡 돌진','공룡 소환','돌진'],'시어 하트 어택':['#ff5a3a','추적 탄','추적 폭발','화염 추적','돌진'],'원더 오브 U':['#9090a0','재앙 탄','재앙','불행의 길','돌진'],'비타민 C':['#d0b080','녹는 탄','녹아내림','형태 붕괴','돌진'],'에코 체임버':['#b0e0ff','메아리 탄','메아리 폭발','환영 소환','돌진'],'크림슨 로즈':['#ff3a6a','별빛 탄','별빛 장벽','별빛 필살','돌진'],'이터널 애로우':['#ffe27a','별빛 투사','파편 공격','영원한 화살','돌진']};
+const BST={'그린 디':['#3ad06a','덩굴','독 안개','위험 지역','돌진'],'비치 보이':['#3aa0ff','낚싯줄 찌르기','낚싯바늘 함정','견인','돌진'],'다크 블루문':['#2a60d0','물결','소용돌이','잠수 기습','돌진'],'게브':['#d8b060','모래 솟구침','모래 파도','길 차단','돌진'],'에보니 데블':['#9a4aff','그림자 투사','분신','그림자 기습','돌진'],'저스티스':['#a0a0d0','안개 탄','분신 소환','시야 방해','돌진'],'더 월드':['#ffe27a','나이프','무다 킥','시간 정지','돌진'],'호루스':['#aaf0ff','얼음 투사체','얼음 장판','동결','돌진'],'킬러 퀸':['#ff6aa8','폭탄 투척','폭발','지연 폭발','돌진'],'킹 크림슨':['#ff3b3b','시간 삭제','에피타프','반격','돌진'],'C-MOON':['#e0e0ff','중력 탄','중력 반전','밀어내기','돌진'],'D4C':['#ff8ae0','평행 분신','차원 이동','다른 세계','돌진'],'킹 낫싱':['#ffd34d','예언 탄','페이지 장벽','기록 공격','돌진'],'이클립스 에이트':['#ffb050','별빛 탄','별의 낙하','파편 에너지','돌진'],'헤븐즈 도어':['#ffffff','문장 봉인','책의 장','기록 분신','돌진'],'버닝 다운 더 하우스':['#ff7a2a','화염 탄','화염 기둥','불꽃 장판','돌진'],'헤비 웨더':['#6ab0ff','번개','폭풍','비구름','돌진'],'메이드 인 헤븐':['#c0a0ff','가속 연타','시간 가속','가속 칼날','돌진'],'소프트 앤 웨트':['#7ae8ff','거품 탄','거품 폭발','거품 함정','돌진'],'골드 익스피리언스 레퀴엠':['#ffd34d','생명 탄','되돌리기','생명체 소환','돌진'],'크레이지 다이아몬드':['#ff9ac8','파편 투척','복구 폭발','재조립','돌진'],'스톤 프리':['#a0e0a0','실 공격','실타래 장벽','구속','돌진'],'화이트스네이크':['#e8e8e8','디스크 탄','디스크 추출','기억 봉인','돌진'],'터스크 ACT 4':['#ffb0b0','회전 손톱','회전 에너지','무한 회전','돌진'],'스케어리 몬스터즈':['#80d040','공룡 투척','공룡 돌진','공룡 소환','돌진'],'시어 하트 어택':['#ff5a3a','추적 탄','추적 폭발','화염 추적','돌진'],'원더 오브 U':['#9090a0','재앙 탄','재앙','불행의 길','돌진'],'비타민 C':['#d0b080','녹는 탄','녹아내림','형태 붕괴','돌진'],'에코 체임버':['#b0e0ff','메아리 탄','메아리 폭발','환영 소환','돌진'],'크림슨 로즈':['#ff3a6a','별빛 탄','별빛 장벽','별빛 필살','돌진'],'이터널 애로우':['#ffe27a','별빛 투사','파편 공격','영원한 화살','돌진']};
 const SPG={'비치 보이':'pull','스톤 프리':'pull','게브':'wave','다크 블루문':'wave','소프트 앤 웨트':'wave','호루스':'rain','이클립스 에이트':'rain','크림슨 로즈':'rain','헤비 웨더':'rain','이터널 애로우':'rain','킹 크림슨':'tp','D4C':'tp','에보니 데블':'tp','메이드 인 헤븐':'tp','에코 체임버':'tp','더 월드':'tp','킬러 퀸':'trap','버닝 다운 더 하우스':'trap','시어 하트 어택':'trap','C-MOON':'push'},SPN={pull:'견인',wave:'파도 공격',rain:'낙하 공격',tp:'순간 이동',trap:'함정 폭발',push:'밀어내기'};
 function spec(e){const gp=SPG[CH[G.ch].bn],th=BST[CH[G.ch].bn],c=th?th[0]:'#fff';
  if(gp=='pull'){efx('ring',P.x,P.y-14,{c});P.vx=(e.x>P.x?1:-1)*6;G.shake=4}
@@ -2156,6 +2156,7 @@ function owStart(){if(!/^https?:$/.test(location.protocol)){askBox('오픈월드
    else if(t=='ofx'&&d.k==91){const p=OW&&OW.ps.get(d.id);if(p)p.ult=Date.now()}
   else if(t=='ofx'&&d.k==97)kqRecv(OW,d.id,d);
   else if(t=='ofx'&&d.k==98)tuRem(d);
+   else if(t=='ofx'&&d.k==81){if(window.__rrRecv)__rrRecv(d)}
   else if(t=='ofx'&&d.k==94){const p=OW&&OW.ps.get(d.id);if(p){const x=btNum(d.x,-40,OWS+40,p.x),y=btNum(d.y,-40,OWS+40,p.y);p.nail={x,y,f:d.f<0?-1:1,l:10};for(const q of OW.pj)if(q.pid===d.id&&!q.own&&Math.hypot(q.x-x,q.y-y)<90)q.l=0}}
   else if(t=='ofx'&&d.k==95){const p=OW&&OW.ps.get(d.id);if(p)p.crm={x:btNum(d.x,0,OWS,p.x),y:btNum(d.y,0,OWS,p.y),f:d.f<0?-1:1,z:btNum(d.z,0,999,0),l:10}}
   else if(t=='ofx'&&d.k==96){const p=OW&&OW.ps.get(d.id);if(p)p.kcT=btNum(d.z,0,400,240)}
@@ -4271,5 +4272,94 @@ function online(k){
   b.w+=k;if(b.w<60)continue;b.w=0;b.n--;drip(b.p.x,b.p.y);tickNow=true;try{owHit(b.p,1,b.p.f||1,.1,0)}finally{tickNow=false}if(b.n<=0)ow.delete(id)}}
 const updBleed=upd;upd=function(k){updBleed(k);try{if(G.ph=='play'&&!D&&!G.end)story(k);else online(k)}catch(e){console.error(e)}};
 }
+</script>
+<script>
+// ===== 오픈월드 전용: 더 월드 필살기 「로드 롤러」 =====
+(function(){
+// 픽셀 로드 롤러 (노란 차체, 앞뒤 큰 드럼, 롤 케이지, 앞 가드) 96x58
+const K='#1a1206',Y='#e8bc14',L='#ffe45a',S='#a87e08';
+const ART=[
+ // 롤 케이지
+ [K,30,2,34,3],[K,30,2,3,20],[K,45,2,3,20],[K,61,2,3,20],['#c8ced8',31,3,32,1],['#c8ced8',31,4,1,17],['#c8ced8',46,4,1,17],['#c8ced8',62,4,1,17],
+ // 좌석·핸들
+ [K,49,13,11,10],['#3a3a48',50,14,9,3],[K,38,11,2,11],[K,35,10,8,2],
+ // 뒤 엔진룸
+ [K,58,17,36,24],[Y,59,18,34,22],[L,59,18,34,3],[S,59,35,34,5],[K,72,22,1,14],[K,77,23,12,1],[K,77,26,12,1],[K,77,29,12,1],
+ // 몸통
+ [K,24,20,38,22],[Y,25,21,36,20],[L,25,21,36,3],[S,25,36,36,5],[K,40,26,14,1],[K,40,26,1,9]
+];
+const ART2=[ // 드럼 위에 덮이는 앞 가드
+ [K,2,19,24,17],[Y,3,20,22,15],[L,3,20,22,3],[S,3,31,22,4],[K,7,25,10,1],[K,7,28,10,1],
+ [K,19,27,13,22],[Y,20,28,11,20],[L,20,28,3,20],[S,28,28,3,20],
+ [K,63,33,10,10],[Y,64,34,8,8],[K,67,37,2,2]
+];
+function drum(cx,cy,r){for(let j=-r;j<=r;j++){const w=Math.round(Math.sqrt(r*r-j*j));R(cx-w,cy+j,w*2+1,1,K);
+  if(w>2){R(cx-w+2,cy+j,w*2-3,1,j<-r/3?'#d8dee6':j<r/3?'#8a919c':'#555b66');R(cx-w+2,cy+j,3,1,'#2a2d36')}}
+ R(cx-3,cy-3,7,7,K);R(cx-2,cy-2,5,5,Y);R(cx-1,cy-1,2,2,L)}
+function roller(x,y){ // x,y = 바닥 가운데
+  const ox=Math.round(x-48),oy=Math.round(y-58),P2=a=>{for(const[c,rx,ry,w,h]of a)R(ox+rx,oy+ry,w,h,c)};
+  P2(ART);drum(ox+17,oy+42,16);drum(ox+79,oy+43,15);P2(ART2)}
+
+const F=30,JUMP=30,DROP=210,HIT=270,FIN=450,BOOM=520,END=600,H=70;
+let U=null,REM=null;
+function start(O){
+  const m=O.me;O.ug=0;m.at=2;m.atT=16;m.cd=24;try{sfx.skill(O.S.n)}catch(e){}
+  let q=null,bd=220;for(const p of owLive()){const d=Math.hypot(p.x-m.x,p.y-m.y);if(d<bd){bd=d;q=p}}
+  if(q)m.f=q.x>=m.x?1:-1;
+  const tx=q?q.x:Math.max(50,Math.min(OWS-50,m.x+m.f*70)),ty=q?q.y:m.y;
+  owRing(m.x+m.f*22,m.y-12,30,'#ffe27a');owRing(m.x,m.y,300,'#ffe27a');
+  for(const p of owLive())if(!p.sb)owHit(p,0,p.x>=m.x?1:-1,.1,END);
+  U={t:0,x0:m.x,y0:m.y,tx,ty,f:m.f,cnt:0,did:{},sn:0};tuVoice('ザ・ワールド！時よ止まれ！',1,.9);
+}
+function area(O,d,k){for(const p of owLive())if(Math.abs(p.x-U.tx)<62&&Math.abs(p.y-U.ty)<34)owHit(p,d,U.f,k,40)}
+function once(n,t){if(U.t>=t&&!U.did[n]){U.did[n]=1;return 1}return 0}
+function tick(k){
+  if(REM&&(REM.l-=k)<=0)REM=null;
+  const O=OW;if(!U||!O){U=null;return}
+  const m=O.me;
+  if(O.sta!='ok'||m.hp<=0){U=null;O.cf=null;m.stun=0;return}
+  U.t+=k;const t=U.t;O.ug=0;m.at=0;m.f=U.f;m.stun=Math.max(m.stun||0,2);O.inv=Math.max(O.inv||0,30);
+  O.cf={x:U.tx,y:U.ty};
+  const n=Math.floor(t/F)+1;if(n>U.cnt&&t<BOOM){U.cnt=n;O.pop={s:n+'초 경과',t:28};try{sfx.hit()}catch(e){}}
+  if(t<JUMP){m.x=U.x0;m.y=U.y0}
+  else if(t<DROP){const p=Math.min(1,(t-JUMP)/40),e=1-(1-p)*(1-p);m.x=U.x0+(U.tx-U.x0)*e;m.y=U.y0+(U.ty-190-U.y0)*e}
+  else if(t<HIT){if(once('shout',DROP))tuVoice('로드롤러다!',1,.9);const p=(t-DROP)/(HIT-DROP);m.x=U.tx;m.y=U.ty-58-150*(1-p*p)}
+  else if(t<BOOM){m.x=U.tx;m.y=U.ty-50;
+    if(once('hit',HIT)){area(O,20,0);O.shk=20;VIS.fl=Math.max(VIS.fl,.7);try{sfx.ko()}catch(e){}tuVoice('무다무다무다무다무다무다무다앗!!!',1.6,1)}
+    if(t<FIN){const c=Math.floor((t-HIT)/6);if(c>(U.did.c||0)){U.did.c=c;area(O,2,0);O.shk=Math.max(O.shk||0,4)}}
+    if(once('fin',FIN))tuVoice('그대로 찌부러지라!!!',1,.8);
+    if(once('last',FIN+20)){area(O,10,0);O.shk=18;VIS.fl=Math.max(VIS.fl,.5);owRing(U.tx,U.ty-40,50,'#fff');try{sfx.ko()}catch(e){}}
+    if(t>=FIN&&t<FIN+32){m.y=U.ty-50-(t<FIN+16?14*Math.min(1,(t-FIN)/10):0)} // 주먹 들어올리기 → 내려찍기
+    else if(t>=FIN+32){const p=Math.min(1,(t-FIN-32)/30);m.x=U.tx-U.f*80*p;m.y=U.ty-50*(1-p)-Math.sin(p*Math.PI)*46}} // 옆으로 점프
+  else{if(once('boom',BOOM)){area(O,30,7);owRing(U.tx,U.ty,120,'#fff');owRing(U.tx,U.ty,80,'#ff7a1a');O.shk=24;VIS.fl=1;try{sfx.ult()}catch(e){}O.pop={s:'폭발! 시간은 다시 움직인다',t:80}}
+    m.x=U.tx-U.f*80;m.y=U.ty}
+  U.sn-=k;if(U.sn<=0){U.sn=4;owFx({k:81,x:+U.tx.toFixed(1),y:+U.ty.toFixed(1),f:U.f,z:Math.floor(t)})}
+  if(t>=END){m.x=U.tx-U.f*80;m.y=U.ty;m.stun=0;O.cf=null;O.inv=40;U=null}
+}
+const txt=(s,x,y,c,z)=>{g.font='900 '+z+'px sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';g.strokeText(s,x,y);g.fillStyle=c;g.fillText(s,x,y)};
+function scene(x,y,t,mine){
+  if(t<BOOM){ // 시간 정지: 흑백 화면
+    g.save();g.globalCompositeOperation='saturation';g.fillStyle='#808080';g.fillRect(x-VW,y-VH-80,VW*2,VH*2+160);g.restore()}
+  if(t>=DROP&&t<BOOM){const p=Math.min(1,(t-DROP)/(HIT-DROP)),ry=y-150*(1-p*p);
+    g.save();g.globalAlpha=.35;g.fillStyle='#000';g.beginPath();g.ellipse(x,y,20+32*p,4+7*p,0,0,7);g.fill();g.restore();
+    roller(x,ry);
+    if(t<HIT)txt('로드롤러다!',x,ry-92,'#ffe27a',16);
+    else if(t<FIN){for(let i=0;i<9;i++){const fx=x-22+Math.random()*44,fy=y-52+Math.random()*16;R(fx-1,fy-14,2,12,'#fff2');R(fx-3,fy-3,7,7,K);R(fx-2,fy-2,5,5,'#ffd34d');R(fx-2,fy-2,2,2,'#fff')}
+      txt('무다무다무다무다무다무다무다앗!!!',x,y-102,'#ffd34d',11)}
+    else{txt('그대로 찌부러지라!!!',x,y-102,'#ff5a4a',14);
+      const a=t-FIN;if(a<32){const fy=a<16?y-92:y-92+52*Math.min(1,(a-16)/4); // 마지막 큰 주먹
+        if(a>=16)R(x-5,y-96,10,fy-(y-96),'#ffd34d88');R(x-10,fy-10,21,19,K);R(x-8,fy-8,17,15,'#ffd34d');R(x-8,fy-8,6,5,'#fff');for(let i=0;i<3;i++)R(x-8+i*6,fy+2,4,5,S)
+        if(a>=20)for(let i=0;i<10;i++){const g2=i*.628;R(x+Math.cos(g2)*(a-18)*4,y-40+Math.sin(g2)*(a-18)*2,4,4,'#fff')}}}}
+  if(t>=BOOM&&t<BOOM+50){const p=(t-BOOM)/50;g.save();g.globalAlpha=1-p;
+    for(let i=0;i<48;i++){const a=i*2.4,d=8+(i%6+2)*14*p,s=Math.round(12*(1-p))+3;R(x+Math.cos(a)*d-s/2,y-24+Math.sin(a)*d*.6-s/2,s,s,['#fff','#ffd34d','#ff7a1a','#c22a0a',Y][i%5])}g.restore()}
+}
+const fx0=btFxDraw;btFxDraw=function(B,t){fx0(B,t);try{if(B!==OW)return;if(U)scene(U.tx,U.ty,U.t);else if(REM)scene(REM.x,REM.y,REM.z)}catch(e){console.error(e)}};
+const tk=owTick;owTick=function(k){tk(k);try{tick(k)}catch(e){console.error(e)}};
+const on=ultOn;ultOn=function(){const O=G.ph=='open'?OW:null;
+  if(O&&O.S&&O.S.n=='더 월드'){const m=O.me;if(U||O.sta!='ok'||(O.ug||0)<100||m.hp<=0||m.stun>0||m.cv)return;start(O);return}
+  return on.apply(this,arguments)};
+// 다른 사람 화면에도 보이게
+window.__rrRecv=d=>{const O=OW;if(!O)return;REM={x:+d.x||0,y:+d.y||0,z:+d.z||0,l:12}};
+})();
 </script>
 </body></html>

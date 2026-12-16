@@ -2657,7 +2657,7 @@ function crTick(k){const O=OW;if(!O)return;O.ps.forEach(p=>{if(p.crm){p.crm.l-=k
  else{
   // 가까운 맵 모서리로 이동 → 걷기(1.5)의 3배 속도(4.5)로 사각형 회오리처럼 중심으로
   if(!c.pa){const M=40,S=OWS-2*M,SP=110,sx=m.x<OWS/2?1:-1,sy=m.y<OWS/2?1:-1,mp=(u,v)=>[sx>0?M+u:OWS-M-u,sy>0?M+v:OWS-M-v],n=[[0,0]];
-   n.push([S,0],[S,S],[0,S],[0,0]);c.pa=n.map(q=>mp(q[0],q[1]));c.pi=0}
+   {const G=56;let l=0,tp=0,r=S,b=S;while(r-l>=G&&b-tp>=G){n.push([r,tp],[r,b],[l,b],[l,tp+G]);l+=G;tp+=G;r-=G;b-=G;n.push([l,tp])}}c.pa=n.map(q=>mp(q[0],q[1]));c.pi=0}
   const tg=crTg(O),sweep=()=>tg.forEach(p=>{const id=p.id;if(!(c.hc[id]>0)&&Math.hypot(p.x-c.x,p.y-c.y)<CR_R+8){c.hc[id]=CR_TICK;owHit(p,10,c.f,.6,0);try{efx('burst',p.x+rn_(-5,5),p.y-12,{rot:Math.random()})}catch(e){}}});
   if(c.dur==null){let L=0,q=[c.x,c.y];for(const w of c.pa){L+=Math.hypot(w[0]-q[0],w[1]-q[1]);q=w}c.dur=L/4.5}
   for(const id in c.hc)c.hc[id]-=k;
@@ -2673,9 +2673,9 @@ const VD_LIFE=360,VD_CLOSE=70,VD_W=CR_R*2;
 function vdAdd(O,x1,y1,x2,y2){(O.vt||(O.vt=[])).push({x1,y1:y1-16,x2,y2:y2-16,l:VD_LIFE})}
 function vdTick(O,k){if(O.vt){O.vt.forEach(s=>s.l-=k);O.vt=O.vt.filter(s=>s.l>0)}
  O.ps.forEach(p=>{const r=p.crm;if(!r||r.z<CR_GROW+CR_ROUND){p.vl=null;return}const a=p.vl;p.vl=[r.x,r.y];if(!a||(a[0]==r.x&&a[1]==r.y))return;
-  const edge=v=>Math.abs(v-40)<2||Math.abs(v-(OWS-40))<2,on=(u,v)=>edge(u)||edge(v);
-  if(on(a[0],a[1])&&on(r.x,r.y)&&Math.abs(a[0]-r.x)>2&&Math.abs(a[1]-r.y)>2){const q=edge(a[0])?[a[0],r.y]:[r.x,a[1]];vdAdd(O,a[0],a[1],q[0],q[1]);vdAdd(O,q[0],q[1],r.x,r.y)}
-  else vdAdd(O,a[0],a[1],r.x,r.y)})}
+  const dx=r.x-a[0],dy=r.y-a[1];
+  if(Math.abs(dx)>2&&Math.abs(dy)>2){const q=p.vh=='h'?[r.x,a[1]]:[a[0],r.y];vdAdd(O,a[0],a[1],q[0],q[1]);vdAdd(O,q[0],q[1],r.x,r.y);p.vh=p.vh=='h'?'v':'h'}
+  else{vdAdd(O,a[0],a[1],r.x,r.y);p.vh=Math.abs(dx)>Math.abs(dy)?'h':'v'}})}
 function vdDraw(O,t){const v=O.vt;if(!v||!v.length)return;g.save();g.lineCap='round';
  const line=(s,w,c)=>{g.lineWidth=w;g.strokeStyle=c;g.beginPath();g.moveTo(s.x1,s.y1);g.lineTo(s.x2,s.y2);g.stroke()},q=s=>Math.min(1,s.l/VD_CLOSE);
  for(const s of v)line(s,(VD_W+8)*q(s),'#b07aff');

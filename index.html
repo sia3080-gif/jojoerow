@@ -4357,7 +4357,7 @@ function tick(k){
 const txt=(s,x,y,c,z)=>{g.font='900 '+z+'px sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000';g.strokeText(s,x,y);g.fillStyle=c;g.fillText(s,x,y)};
 function scene(x,y,t,mine){
   if(t<BOOM){ // 시간 정지: 흑백 화면
-    g.save();g.globalCompositeOperation='saturation';g.fillStyle='#808080';g.fillRect(x-VW,y-VH-80,VW*2,VH*2+160);g.restore()}
+    const mg=c.getContext('2d');mg.save();mg.setTransform(1,0,0,1,0,0);mg.globalAlpha=1;mg.globalCompositeOperation='saturation';mg.fillStyle='#808080';mg.fillRect(0,0,c.width,c.height);mg.restore()}
   if(t>=DROP&&t<BOOM){const p=Math.min(1,(t-DROP)/(HIT-DROP)),ry=y-150*(1-p*p);
     g.save();g.globalAlpha=.35;g.fillStyle='#000';g.beginPath();g.ellipse(x,y,20+32*p,4+7*p,0,0,7);g.fill();g.restore();
     roller(x,ry);

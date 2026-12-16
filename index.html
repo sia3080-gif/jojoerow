@@ -3886,7 +3886,7 @@ const hardStartHB=hardStart;hardStart=function(){const r=hardStartHB.apply(this,
 
 // ===== v87: 킬러 퀸 전용 스킬 4개 (스토리 · 배틀 · 오픈월드 공통) =====
 // kq1 제1의 폭탄(주변 폭발) / kq2 시어 하트 어택(끝까지 추적) / kq3 착탄점화탄(투명 구체) / kq4 러쉬
-const KQ_CD={kq1:240,kq2:900,kq3:300,kq4:360};
+const KQ_CD={kq1:240,kq2:900,kq3:0,kq4:360};
 function kqCtx(m){
  if(m=='st'){if(!G.st)return null;const dm0=G.st.dmg||2;return{m,o:G,me:P,kc:G.st.kc,i:G.si%G.st.sk.length,
    tg:()=>foes().filter(e=>!(e.hide>0)),hit:(q,v)=>hurt(q,dm0*v),
@@ -3909,7 +3909,7 @@ function kqCast(m,i){const c=kqCtx(m);if(!c)return;if(i==null)i=c.i;const S=m=='
  c.say(S.sk[i][0]+'!');if(m!='st'){c.kc[i]=KQ_CD[key];me.at=2;me.atT=16;me.cd=20;try{sfx.skill('킬러 퀸')}catch(e){}c.send({s:0})}
  if(key=='kq1')kqBoom(c,me.x,me.y,75,3);
  else if(key=='kq2'){if(st.tank){c.say('이미 추적 중!');return}st.tank={x:me.x+me.f*14,y:me.y,f:me.f,t:0,i,sn:0};try{tuVoice('コッチヲミロ',.7,1.1)}catch(e){}}
- else if(key=='kq3')st.ball={x:me.x+me.f*14,y:me.y,f:me.f,t:0,sn:0,a:me.f>0?0:Math.PI,sz:1,n:0,i};
+ else if(key=='kq3')st.ball={x:me.x+me.f*14,y:me.y,f:me.f,t:0,sn:0,a:me.f>0?0:Math.PI,sz:1.8,n:0,i};
  else if(key=='kq4'){st.rush={t:60,n:0,sn:0};try{tuVoice('シバッ',1.5,1)}catch(e){}}}
 function kqTick(m,k){const c=kqCtx(m);if(!c)return;const st=c.o.kq;if(!st)return;const me=c.me;
  if(me.hp<=0||(m=='st'&&(G.ph!='play'||st.ch!==G.ch))||(m=='bt'&&c.o.res)||(m=='ow'&&c.o.sta!='ok')){c.o.kq=null;return}
@@ -3951,7 +3951,7 @@ function kqRemote(B,k,t){const R_=B&&B.kqr;if(!R_)return;for(const key in R_){co
   else if(o.s==1)kqDrawTank(o,t);else if(o.s==2)kqDrawBall(o,t);else kqDrawRush(o.x,o.y,o.f,t)}}
 // ----- 연결 -----
 SKT.kq1={n:'제1의 폭탄',cd:236,f:()=>kqCast('st')};SKT.kq2={n:'시어 하트 어택',cd:235,f:()=>kqCast('st')};
-SKT.kq3={n:'착탄점화탄',cd:230,f:()=>kqCast('st')};SKT.kq4={n:'러쉬',cd:230,f:()=>kqCast('st')};
+SKT.kq3={n:'착탄점화탄',cd:0,f:()=>kqCast('st')};SKT.kq4={n:'러쉬',cd:230,f:()=>kqCast('st')};
 Object.assign(KIND,{kq1:'slam',kq2:'slam',kq3:'aura',kq4:'slash'});Object.assign(BKIND,{kq1:'a',kq2:'p',kq3:'p',kq4:'m'});
 Object.assign(SKT_N,{kq1:'제1의 폭탄',kq2:'시어 하트 어택',kq3:'착탄점화탄',kq4:'러쉬'});
 STANDS.forEach(s=>{if(s.n=='킬러 퀸'&&s.part===4){s.k=['kq1','kq2','kq3','kq4'];s.sk=s.k.map(k=>[SKT_N[k],k]);s.kc=[0,0,0,0];s.note='폭탄 능력 / 약점: 원거리 피해 +30%'}});

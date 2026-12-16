@@ -4370,4 +4370,155 @@ const on=ultOn;ultOn=function(){const O=G.ph=='open'?OW:null;
 window.__rrRecv=d=>{const O=OW;if(!O)return;if((+d.z||0)<60&&(!REM||REM.z>=DROP))playCnt();if((+d.z||0)>=DROP&&(+d.z||0)<HIT&&(!REM||REM.z<DROP)){CNT.pause();play()}REM={x:+d.x||0,y:+d.y||0,z:+d.z||0,l:12}};
 })();
 </script>
+<script>
+// ===== 원더 오브 U 1단계: 스탠드 자체가 본체 / 원격조종 불가 =====
+(()=>{try{
+const WU='원더 오브 U',isWU=s=>!!s&&s.n===WU;
+const myMe=c=>!!c&&((typeof BT!=='undefined'&&BT&&c===BT.me)||(typeof OW!=='undefined'&&OW&&c===OW.me));
+const playWU=()=>G.ph=='play'&&isWU(G.st);
+const popAny=(s)=>{const X=G.ph=='battle'&&BT?BT:G.ph=='open'&&OW?OW:G;X.pop={s,t:50}};
+let wuF=null;
+// 1) 사람 몸 숨기기 (스탠드가 본체)
+const manW=man;man=function(x,y,o){
+  if(wuF)return;
+  if(playWU()&&G.out&&o&&o.h===PL.h&&Math.abs(y-P.y)<=.5&&Math.abs(x-P.x)<=8)return;
+  return manW.apply(this,arguments)};
+// 배틀·오픈월드: 내 캐릭터를 그릴 때만 몸 숨김
+const fighterW=fighter;fighter=function(c,o){
+  if(wuF||!c||!o||!isWU(o.st)||!myMe(c))return fighterW.apply(this,arguments);
+  c.hid=false;wuF=c;try{return fighterW.apply(this,arguments)}finally{wuF=null}};
+// 2) 스탠드를 몸 위치에 그리기
+const standW=stand;stand=function(x,y,f,a,t,st){
+  if(isWU(st)){
+    if(wuF){x=wuF.x+(((wuF.acT||0)>0||wuF.at>0)?(wuF.f<0?-1:1)*8:0);y=wuF.y-2}
+    else if(playWU()&&st===G.st&&G.out){x=P.x+((P.ac>0||G.hold)?P.f*8:0);y=P.y-2}
+  }
+  return standW(x,y,f,a,t,st)};
+const gsW=guardStand;guardStand=function(x,y,f,t,st){
+  if(isWU(st)&&(wuF||(playWU()&&G.out)))x-=(f<0?-1:1)*15;
+  return gsW.call(this,x,y,f,t,st)};
+// 3) 스탠드 넣기 금지, 항상 소환
+const hidW=hidToggle;hidToggle=function(){
+  const st=G.ph=='battle'&&BT?BT.S:G.ph=='open'&&OW?OW.S:null;
+  if(isWU(st)){const me=G.ph=='battle'?BT.me:OW.me;me.hid=false;popAny('원더 오브 U는 스탠드 자체다!');return}
+  return hidW.apply(this,arguments)};
+const summonW=summon;summon=function(v){
+  if(playWU()&&G.rev>0&&G.out&&!D&&(v===undefined||v===false)){G.pop={s:'원더 오브 U는 스탠드 자체다!',t:50};return}
+  return summonW.apply(this,arguments)};
+const updW=upd;upd=function(k){
+  try{if(playWU()&&G.rev>0&&!G.out&&!D&&!G.lock&&!(typeof DISC!=='undefined'&&DISC))summonW(true)}catch(e){}
+  return updW.apply(this,arguments)};
+// 4) 원격조종 불가 (키 C / 버튼)
+const rcW=rcToggle;rcToggle=function(){
+  const c=rcCtx();
+  if(c&&isWU(c.st)){if(RC)rcOff(true);c.o.pop={s:'원더 오브 U는 원격조종 불가!',t:50};return}
+  return rcW.apply(this,arguments)};
+const drawW=draw;draw=function(){drawW.apply(this,arguments);
+  try{const c=rcCtx(),b=document.getElementById('rc');if(b&&c&&isWU(c.st))b.style.display='none'}catch(e){}};
+}catch(e){console.error('WU patch',e)}})();
+
+// ===== 원더 오브 U 필살기 (오픈월드): 판정 공격 → 맞으면 본체가 뒤에서 등장·대사 → 차 2번 → 트럭 → 운석 =====
+(()=>{try{
+const isWU=s=>!!s&&s.n==='원더 오브 U';
+const fr=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
+function wuVoice(s){try{if(typeof MUTE!='undefined'&&MUTE)return;if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(s);u.lang='ko-KR';u.rate=.95;u.pitch=.7;u.volume=1;
+  const v=speechSynthesis.getVoices().find(x=>/^ko/i.test(x.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+// 타임라인(프레임)
+const TL={peek0:6,peek1:185,c1:200,c2:275,tr:360,dark:445,met:475,imp:510,end:575};
+const DMG={c1:9,c2:9,tr:14,met:24}; // 합계 56
+function wuStart(O){
+  if(O.wu||O.tu)return;const m=O.me;
+  m.at=2;m.atT=16;m.cd=24;O.pop={s:'재앙의 일격!',t:45};try{sfx.skill(O.S.n)}catch(e){}
+  let b=null,bd=1e9;for(const q of owLive()){const dx=(q.x-m.x)*m.f,dy=Math.abs(q.y-m.y);if(dx>-8&&dx<70&&dy<28&&dx+dy<bd){bd=dx+dy;b=q}}
+  owRing(m.x+m.f*24,m.y-12,26,'#9090a0');
+  if(!b){O.pop={s:'필살기 빗나감…',t:50};return}
+  m.f=b.x>=m.x?1:-1;m.stun=Math.max(m.stun||0,TL.end+40);O.inv=Math.max(O.inv||0,TL.end+40);O.ug=0;b.fl=8;
+  O.wu={q:b,t:0,f:m.f,ox:0,oy:0,rot:0,lie:0,said:0,dk:0,h:{},qx:b.x,qy:b.y,fx:[]};
+  try{sfx.ult()}catch(e){}efx('txt',b.x,b.y-46,{s:'타격 성공!',c:'#9090a0',z:9});
+  if(!b.sb&&b.id!=null)owFx({k:99,z:b.id,x:m.x,y:m.y,f:m.f})}
+function wuEnd(O){const m=O.me;O.wu=null;O.cf=null;m.stun=0;O.inv=Math.max(O.inv||0,40);O.ug=0;O.pop={s:'ULTIMATE',t:70}}
+function wuHit(O,u,key,d,e){const q=u.q;if(u.h[key])return;u.h[key]=1;if(q.hp>0)owHit(q,d,u.cdir||u.f,.15,e||30);owRing(q.x+u.ox,q.y,30,'#fff');efx('burst',q.x+u.ox,q.y-14,{rot:Math.random()});O.shk=Math.max(O.shk||0,key=='met'?16:9);VIS.fl=Math.max(VIS.fl,key=='met'?.9:.35);try{sfx.ult()}catch(e){}}
+function wuTick(k){
+  const O=OW;if(!O||!O.wu)return;const u=O.wu,m=O.me,q=u.q;
+  if(O.sta!='ok'||m.hp<=0||(!q.sb&&!O.ps.has(q.id))){wuEnd(O);return}
+  u.t+=k;const t=u.t;O.ug=0;m.at=0;m.f=u.f;
+  if(q.hp<=0&&t<TL.dark)u.t=TL.dark;
+  O.cf={x:(m.x+u.qx)/2,y:(m.y+u.qy)/2};
+  // 차 / 트럭 위치
+  const car=(tc,dir,sp)=>{const p=t-tc;return p>=0&&p<=60?{x:u.qx+dir*(-260+p*sp),dir}:null};
+  u.car1=car(TL.c1,1,13);u.car2=car(TL.c2,-1,13);
+  {const p=t-TL.tr;u.truck=p>=0&&p<=80?{x:u.qx+(-420+p*11),dir:1}:null}
+  // 본체 대사
+  if(t>=TL.peek0&&!u.said){u.said=1;wuVoice('원더 오브 유. 재앙의 흐름이 너를 덮칠 것이다.')}
+  // 충돌
+  if(t>=TL.c1+20)wuHit(O,u,'c1',DMG.c1);
+  if(t>=TL.c2+20){u.cdir=-1;wuHit(O,u,'c2',DMG.c2)}
+  if(t>=TL.tr+36){u.cdir=1;wuHit(O,u,'tr',DMG.tr,60)}
+  if(t>=TL.imp){u.cdir=1;wuHit(O,u,'met',DMG.met,90)}
+  // 맞는 사람 몸 연출
+  const lerp=(a,b,p)=>a+(b-a)*Math.max(0,Math.min(1,p));
+  const TAU=Math.PI*2;
+  if(t<TL.c1+20){u.ox=0;u.oy=0;u.rot=0;u.lie=0}
+  else if(t<TL.c1+52){const p=(t-TL.c1-20)/32;u.lie=1;u.ox=48*p;u.oy=-Math.sin(p*Math.PI)*34+6*p;u.rot=(-1.55-TAU)*p}
+  else if(t<TL.c2+20){u.lie=1;u.ox=48;u.oy=6;u.rot=-1.55}
+  else if(t<TL.c2+52){const p=(t-TL.c2-20)/32;u.lie=1;u.ox=48-60*p;u.oy=-Math.sin(p*Math.PI)*34+6;u.rot=-1.55+TAU*p}
+  else{u.lie=1;u.ox=-12;u.oy=6;u.rot=-1.55}
+  // 반복 속박 (온라인 상대)
+  if(!q.sb&&q.id!=null&&Math.floor(t)%180==0&&t>0)owFx({k:99,z:q.id,x:m.x,y:m.y,f:m.f});
+  if(t>=TL.end)wuEnd(O)}
+const owTickWU=owTick;owTick=function(k){owTickWU(k);try{wuTick(k)}catch(e){console.error(e);if(OW)OW.wu=null}};
+// 눕거나 날아가는 몸 표현
+const owCharU=owChar;owChar=function(c){const O=OW,u=O&&O.wu;
+  if(u&&u.q===c&&u.lie){g.save();g.translate(Math.round(c.x+u.ox),Math.round(c.y+u.oy));g.rotate(u.rot);const a=[...arguments];a[0]=Object.assign({},c,{x:0,y:0});try{owCharU.apply(this,a)}finally{g.restore()}return}
+  return owCharU.apply(this,arguments)};
+const drawSBU=drawSB;drawSB=function(b,t){const O=OW,u=O&&O.wu;
+  if(u&&u.q===b&&u.lie){g.save();g.translate(Math.round(b.x+u.ox),Math.round(b.y+u.oy));g.rotate(u.rot);try{drawSBU(Object.assign({},b,{x:0,y:0}),t)}finally{g.restore()}return}
+  return drawSBU(b,t)};
+// 그리기
+function drawCar(x,y,dir,col){g.save();g.translate(Math.round(x),Math.round(y));g.scale(dir,1);
+  g.globalAlpha=.3;g.fillStyle='#000';g.beginPath();g.ellipse(0,0,32,5,0,0,7);g.fill();g.globalAlpha=1;
+  fr(-28,-13,56,10,col);fr(-14,-22,28,10,col);fr(-11,-20,10,7,'#bfe4ff');fr(1,-20,10,7,'#bfe4ff');fr(-28,-9,56,2,'#0004');
+  fr(26,-10,3,5,'#fff3a0');fr(-30,-10,2,4,'#ff4040');
+  for(const wx of[-17,17]){g.fillStyle='#111';g.beginPath();g.arc(wx,-3,6,0,7);g.fill();g.fillStyle='#999';g.beginPath();g.arc(wx,-3,2.5,0,7);g.fill()}
+  g.globalAlpha=.35;fr(-70,-10,40,2,'#fff');fr(-60,-16,30,2,'#fff');g.globalAlpha=1;g.restore()}
+function drawTruck(x,y,dir){g.save();g.translate(Math.round(x),Math.round(y));g.scale(dir,1);
+  g.globalAlpha=.3;g.fillStyle='#000';g.beginPath();g.ellipse(0,0,64,6,0,0,7);g.fill();g.globalAlpha=1;
+  fr(-62,-42,84,36,'#e6e6ea');fr(-62,-24,84,4,'#d03a2a');fr(-62,-42,84,3,'#b8b8c0');
+  fr(24,-30,34,24,'#2a6a3a');fr(44,-27,12,9,'#bfe4ff');fr(56,-12,4,5,'#fff3a0');
+  fr(-62,-6,122,4,'#222');
+  for(const wx of[-46,-22,16,44]){g.fillStyle='#111';g.beginPath();g.arc(wx,-4,8,0,7);g.fill();g.fillStyle='#999';g.beginPath();g.arc(wx,-4,3,0,7);g.fill()}
+  g.globalAlpha=.35;fr(-130,-30,60,2,'#fff');fr(-110,-14,50,2,'#fff');g.globalAlpha=1;g.restore()}
+function wuWorld(O,t){const u=O.wu;if(!u)return;const m=O.me,q=u.q,T_=u.t,f=u.f;
+  const cm=O.cf||m,cx=Math.round(Math.max(0,Math.min(OWS-VW,cm.x-VW/2))),cy=Math.round(Math.max(0,Math.min(OWS-VH,cm.y-VH/2)));
+  // 어두운 하늘 (운석 전)
+  let da=0;if(T_>=TL.peek0&&T_<TL.peek1)da=.25;else if(T_>=TL.dark)da=Math.min(.6,(T_-TL.dark)/30*.6)*(T_>TL.imp+25?Math.max(0,1-(T_-TL.imp-25)/40):1);
+  if(da>0){g.globalAlpha=da;fr(cx-10,cy-10,VW+20,VH+20,'#0a0014');g.globalAlpha=1}
+  // 본체가 스탠드 뒤에 숨어 있다가 나타남
+  if(T_>=TL.peek0&&T_<TL.peek1+14){
+    const p=Math.min(1,(T_-TL.peek0)/14),out=T_>TL.peek1?1-(T_-TL.peek1)/14:1,a=Math.max(0,Math.min(p,out));
+    g.globalAlpha=a;const bx=m.x-f*(9+4*Math.sin(T_/9)),by=m.y;
+    man(bx,by,{h:PL.h,s:PL.o,p:'#3b3b46',scarf:'#e8c34a',long:PL.g},f>0?3:2,0,0,0,0,'#9090a0');
+    g.globalAlpha=1;stand(m.x,m.y-2,f,0,t,O.S);
+    if(T_<TL.peek1){const ay=Math.min(1,(T_-TL.peek0)/10);g.globalAlpha=ay;
+      g.textAlign='center';
+      T('……원더 오브 유.',cx+VW/2,cy+VH-46,'#e8e8f0',9,'center');
+      T('재앙의 흐름이 너를 덮칠 것이다.',cx+VW/2,cy+VH-30,'#c8a0ff',9,'center');g.globalAlpha=1}}
+  // 차 / 트럭
+  if(u.car1)drawCar(u.car1.x,u.qy+2,1,'#d03a2a');
+  if(u.car2)drawCar(u.car2.x,u.qy+2,-1,'#2a6ad0');
+  if(u.truck)drawTruck(u.truck.x,u.qy+3,1);
+  // 운석
+  if(T_>=TL.met&&T_<TL.imp+30){
+    const p=Math.min(1,(T_-TL.met)/(TL.imp-TL.met)),tx=u.qx,ty=u.qy-6,mx=tx+150*(1-p),my=ty-320*(1-p);
+    if(p<1){for(let i=0;i<14;i++){const pp=Math.max(0,p-i*.012),x=tx+150*(1-pp),y=ty-320*(1-pp);g.globalAlpha=(1-i/14)*.7;g.fillStyle=i<5?'#ffd34d':'#ff6a1a';g.beginPath();g.arc(x,y,11-i*.6,0,7);g.fill()}
+      g.globalAlpha=1;g.fillStyle='#3a2a28';g.beginPath();g.arc(mx,my,12,0,7);g.fill();g.fillStyle='#ff8a2a';g.beginPath();g.arc(mx-3,my+2,8,0,7);g.fill();g.fillStyle='#fff1a0';g.beginPath();g.arc(mx-5,my+4,4,0,7);g.fill()}
+    else{const q2=(T_-TL.imp)/30;g.globalAlpha=Math.max(0,1-q2);g.fillStyle='#fff1a0';g.beginPath();g.arc(tx,ty,18+q2*50,0,7);g.fill();g.fillStyle='#ff6a1a';g.beginPath();g.arc(tx,ty,10+q2*34,0,7);g.fill();g.globalAlpha=1;
+      if(!u.rings){u.rings=1;owRing(tx,ty,70,'#ffd34d');owRing(tx,ty,40,'#fff')}}}}
+const btFxDrawWU=btFxDraw;btFxDraw=function(B,t){btFxDrawWU(B,t);try{if(B===OW)wuWorld(B,t)}catch(e){console.error(e)}};
+// 필살기 버튼/키 연결
+const ultOnWU=ultOn;ultOn=function(){const B=visB();
+  if(B===OW&&OW&&isWU(OW.S)){const me=B.me;if(B.res||(B.sta&&B.sta!='ok')||(B.ug||0)<100||me.hp<=0||me.stun>0||B.wu||B.tu)return;wuStart(B);return}
+  return ultOnWU.apply(this,arguments)};
+}catch(e){console.error('WU ult',e)}})();
+</script>
 </body></html>

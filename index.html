@@ -4001,14 +4001,35 @@ const btFxDrawKQ=btFxDraw;btFxDraw=function(B,t){btFxDrawKQ(B,t);try{kqDrawMine(
   // 시전자·피격자 화면에 똑같이 나오는 연출 (흔들림·회전·번쩍임 없이, 눈앞에서 터지는 장면)
   let SC=null;
   const nameOf=s=>s&&s.n||'';
-  function cinema(cst,vst){const c=cur();if(!c||CIN)return;const m=c.m;CIN=Date.now()+4800;
-    if(m!='st'){c.me.stun=Math.max(c.me.stun||0,300);if(m=='bt')c.me.ui=300;else c.o.inv=Math.max(c.o.inv||0,360)}else P.inv=Math.max(P.inv,360);
+  function cinema(cst,vst){const c=cur();if(!c||CIN)return;const m=c.m;CIN=Date.now()+6600;
+    if(m!='st'){c.me.stun=Math.max(c.me.stun||0,420);if(m=='bt')c.me.ui=420;else c.o.inv=Math.max(c.o.inv||0,480)}else P.inv=Math.max(P.inv,480);
     SC={t0:Date.now(),cst,vst,said:0};try{sfx.ult()}catch(e){}
-    setTimeout(()=>{SC=null;CIN=0;rewind(m);const n=cur();if(n&&n.m==m){n.o.pop={s:'시간이 되돌아갔다!',t:90};if(m!='st')n.me.stun=0}},4800)}
+    setTimeout(()=>{SC=null;CIN=0;rewind(m);const n=cur();if(n&&n.m==m){n.o.pop={s:'시간이 되돌아갔다!',t:90};if(m!='st')n.me.stun=0}},6600)}
   window.btdRecv=function(id){const c=cur();if(!c||c.m=='st'||!(c.me.hp>0))return;c.me.hp-=dmgOf(c.me.hp);
     let cst=c.m=='bt'?c.o.opSt:null;if(c.m=='ow'){const p=c.o.ps.get(id);cst=p&&p.st}cinema(cst,c.o.S&&c.o.S.n?c.o.S:null)};
   const clamp=v=>Math.max(0,Math.min(1,v));
-  function scene(){if(!SC)return;const T=Date.now()-SC.t0,cx=VW/2|0,gy=138;
+  function intro(T,cx,gy){const W=VW,H=VH;g.save();g.globalAlpha=clamp(T/120);
+    if(T<760){
+      R(0,0,W,H,'#f1e6c4');g.fillStyle='rgba(0,0,0,.12)';for(let y=4;y<H;y+=6)for(let x=((y/6|0)%2)*3;x<W;x+=6)g.fillRect(x,y,1.5,1.5);
+      const sl=clamp(T/200);g.save();g.translate(-70*(1-sl),0);g.beginPath();g.moveTo(0,0);g.lineTo(W*.62,0);g.lineTo(W*.5,H);g.lineTo(0,H);g.closePath();g.clip();
+      R(0,0,W,H,'#e2b98a');g.strokeStyle='rgba(90,50,20,.45)';g.lineWidth=1;for(let i=0;i<14;i++){g.beginPath();g.moveTo(0,i*14);g.lineTo(W*.6,i*14+22);g.stroke()}
+      const ex=W*.27,ey=H*.5;g.fillStyle='#fff';g.beginPath();g.ellipse(ex,ey,54,21,0,0,6.3);g.fill();g.fillStyle='#3a2616';g.beginPath();g.arc(ex+5,ey,19,0,6.3);g.fill();g.fillStyle='#000';g.beginPath();g.arc(ex+5,ey,8,0,6.3);g.fill();g.fillStyle='#fff';g.fillRect(ex-1,ey-9,6,6);
+      g.strokeStyle='#000';g.lineWidth=5;g.beginPath();g.ellipse(ex,ey,54,21,0,3.4,6.1);g.stroke();g.lineWidth=7;g.beginPath();g.moveTo(ex-64,ey-34);g.lineTo(ex+60,ey-44);g.stroke();
+      g.restore();
+      g.save();g.translate(70*(1-sl),0);g.beginPath();g.moveTo(W*.65,0);g.lineTo(W,0);g.lineTo(W,H);g.lineTo(W*.53,H);g.closePath();g.clip();R(0,0,W,H,'#fff');
+      g.strokeStyle='#111';g.lineWidth=5;for(let i=-10;i<30;i++){g.beginPath();g.moveTo(W*.5+i*13,0);g.lineTo(W*.35+i*13,H);g.stroke()}g.restore();
+      T_2('ゴ ゴ ゴ ゴ',W*.5,H-12,'#111',20)
+    }else{
+      R(0,0,W,H,'#323a28');const ox=cx+30,oy=gy-30;
+      for(let i=0;i<54;i++){const a=i*6.2832/54+T/1500,r0=34+(i%4)*9;g.strokeStyle=i%2?'rgba(255,235,250,.6)':'rgba(255,120,190,.55)';g.lineWidth=1+i%3;g.beginPath();g.moveTo(ox+Math.cos(a)*r0,oy+Math.sin(a)*r0);g.lineTo(ox+Math.cos(a)*420,oy+Math.sin(a)*420);g.stroke()}
+      const n=Math.min(12,((T-760)/85)|0),vx=cx+26+n*2;
+      g.save();g.translate(cx,gy);g.scale(2.3,2.3);g.translate(-cx,-gy);
+      btChar({x:cx-28,y:gy,f:1,hp:100,at:0,atT:0,mv:0,fl:0,stun:0},'#4aa3ff','#2a2a6a',SC.cst,0,0,0,G.t);
+      btChar({x:vx,y:gy,f:-1,hp:100,at:0,atT:0,mv:0,fl:0,stun:0},'#ff5a5a','#5a1a1a',SC.vst,0,0,0,G.t);g.restore();
+      for(let j=Math.max(0,n-2);j<=n;j++){const sx=vx+((j*41)%34)-16,sy=gy-60+((j*29)%46)-10;g.strokeStyle=j%2?'#fff':'#ff8ad0';g.lineWidth=2;for(let k=0;k<8;k++){const a=k*.785;g.beginPath();g.moveTo(sx+Math.cos(a)*5,sy+Math.sin(a)*5);g.lineTo(sx+Math.cos(a)*(14+j%3*3),sy+Math.sin(a)*(14+j%3*3));g.stroke()}}
+      T_2(n+' HITS',46,64,'#ff5fae',15)}
+    g.restore()}
+  function scene(){if(!SC)return;const T0=Date.now()-SC.t0,T=T0-1800,cx=VW/2|0,gy=138;if(T0<1800){intro(T0,cx,gy);return}
     g.save();g.globalAlpha=clamp(T/300)*clamp((4800-T)/300);R(0,0,VW,VH,'#140a24');R(0,gy+2,VW,VH-gy,'#24163a');
     const base=g.globalAlpha,who=(x,f,col,hr,st)=>btChar({x,y:gy,f,hp:100,at:0,atT:0,mv:0,fl:0,stun:0},col,hr,st,0,0,0,G.t);
     // 상대: 바로 눈앞에 서 있다가 폭발에 살짝 밀려남
@@ -4399,7 +4420,11 @@ function scene(x,y,t,ov){
     const mg=c.getContext('2d');mg.save();mg.setTransform(1,0,0,1,0,0);mg.globalAlpha=1;mg.globalCompositeOperation='saturation';mg.fillStyle='#808080';mg.fillRect(0,0,c.width,c.height);mg.restore()}
   if(t>=DROP&&t<BOOM){const p=Math.min(1,(t-DROP)/(HIT-DROP)),ry=y-150*(1-p*p);
     g.save();g.globalAlpha=.35;g.fillStyle='#000';g.beginPath();g.ellipse(x,y,20+32*p,4+7*p,0,0,7);g.fill();g.restore();
+    const dn=t>=HIT?Math.min(1,(t-HIT)/(FIN-HIT)):0,pl=t>=HIT&&t<FIN?1-((t-HIT)%6)/6:0,nd=t>=HIT?Math.min(16,Math.floor((t-HIT)/6)+(t>=FIN?1:0)):0;
+    g.save();g.translate(x,ry);g.scale(1+.12*dn+.05*pl,1-.25*dn-.07*pl);g.translate(-x,-ry);
     if(ov)tanker(x+(t>=BOOM-45?(((t>>1)&1)?2:-2):0),ry);else roller(x,ry);
+    for(let i=0;i<nd;i++){const px=x+((i*37)%90-45)*(ov?1:.8),py=ry-12-((i*53)%34);g.fillStyle='rgba(0,0,0,.38)';g.beginPath();g.ellipse(px,py,7,4,((i*7)%5)*.3-.6,0,7);g.fill();g.strokeStyle='rgba(255,255,255,.45)';g.lineWidth=1;g.beginPath();g.ellipse(px-1,py-1,7,4,((i*7)%5)*.3-.6,3.4,5.9);g.stroke()}
+    g.restore();
     if(t<HIT)txt(ov?'탱크로리다!':'로드롤러다!',x,ry-92,'#ffe27a',16);
     else if(ov)ovScene(x,y,t);
     else if(t<FIN){for(let i=0;i<9;i++){const fx=x-22+Math.random()*44,fy=y-52+Math.random()*16;R(fx-1,fy-14,2,12,'#fff2');R(fx-3,fy-3,7,7,K);R(fx-2,fy-2,5,5,'#ffd34d');R(fx-2,fy-2,2,2,'#fff')}
@@ -5164,13 +5189,6 @@ function step(k){const m=OW.me,e=E,p=e.tg,D=e.D;e.t+=k;
   if(e.kind=='stop'){hit(p,D*3,5);owRing(p.x,p.y-14,45,'#fff')}
   E=null}}
 // 2) 이지비트: A 일반공격 연속 적중
-const oh=owHit;owHit=function(p){const basic=window.__PN&&OW&&p.hp>0;const r=oh.apply(this,arguments);
- if(basic&&!E&&T0-last>2){if(T0-last>90)hits=0;last=T0;hits++;const S=OW.S||{};if(S.n){const q=quote(S.n);
-  if(hits==3)OW.pop={s:'EASY BEAT!',t:50};
-  if(hits==4)start('rush4',p,S.n+' 러시!');
-  if(hits==5)start('heavy',p,q[1]);
-  if(hits>=6){hits=0;start(q[3],p,q[2])}}}
- return r};
 // 3) 반격기: 맞을 때 20% (재사용 5초)
 const om=owHurtMe;owHurtMe=function(d,f,k,e,from){const r=om.apply(this,arguments);try{const m=OW&&OW.me,S=OW&&OW.S;
  if(d>0&&!E&&m&&m.hp>0&&S&&S.n&&T0>=cdAt&&Math.random()<.2){const tg=owLive().filter(p=>!p.sb&&alive(p)).sort((a,b)=>Math.hypot(a.x-m.x,a.y-m.y)-Math.hypot(b.x-m.x,b.y-m.y))[0];

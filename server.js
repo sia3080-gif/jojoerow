@@ -1,6 +1,6 @@
 // 죠죠: 이터널 애로우 서버 (설치할 패키지 없음) — 이름 중복 확인 / 친구·랜덤 배틀 / 오픈월드
 const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
-const srv=http.createServer((q,r)=>{const u=q.url.split('?')[0];if(u=='/version'){r.writeHead(200,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'});return r.end('server v4')}if(u!='/'&&u!='/index.html'){r.writeHead(404);return r.end('not found')}
+const srv=http.createServer((q,r)=>{const u=q.url.split('?')[0];if(u=='/version'){r.writeHead(200,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'});return r.end('server v5')}if(u!='/'&&u!='/index.html'){r.writeHead(404);return r.end('not found')}
  fs.readFile(path.join(__dirname,'index.html'),(e,d)=>{if(e){r.writeHead(500);return r.end('index.html 파일이 없습니다')}r.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'});r.end(d)})});
 const rooms=new Map(),roomPw=new Map(),all=new Set(),world=new Map();let waitQ=null,nid=1;
 const NF=path.join(__dirname,'names.json');let names=new Map();try{names=new Map(Object.entries(JSON.parse(fs.readFileSync(NF,'utf8'))))}catch(e){}
@@ -72,6 +72,8 @@ function onMsg(c,txt){let m;try{m=JSON.parse(txt)}catch(e){return}if(!m)return;c
  if(t=='oai'){if(!c.wid||c.rm||(m.k!==150&&m.k!==152)||!Array.isArray(m.s)||m.s.length>12)return;world.forEach(o=>{if(o!==c&&o.rm===c.rm)send(o,{t,id:c.wid,k:m.k,s:m.s})});return}
  if(t=='ochat'){if(!c.wid||Date.now()-(c.lc||0)<700)return;const msg=String(m.msg||'').trim().slice(0,60);if(!msg)return;c.lc=Date.now();if(muted.has(c.nm))return send(c,{t:'ochat',nm:'시스템',msg:'채팅이 금지된 상태예요'});world.forEach(o=>o.rm===c.rm&&send(o,{t:'ochat',nm:c.nm,msg}));return}
  if(t=='ohit'||t=='oko'){if(!c.wid)return;if(t=='oko')c.lk=Date.now();const o=world.get(m.to|0);if(o)send(o,Object.assign({t,from:c.wid},pick(m,NUM)));return}
+ if(t=='vfx'){if(!Array.isArray(m.a)||m.a.length>100)return;const a=m.a.map(Number);if(a.some(v=>!isFinite(v)))return;const nw=Date.now();if(nw-(c.lv||0)<40)return;c.lv=nw;
+  if(c.room){(rooms.get(c.room)||[]).forEach(o=>{if(o!==c)send(o,{t:'vfx',a})})}else if(c.wid){world.forEach(o=>{if(o!==c&&o.rm===c.rm)send(o,{t:'vfx',id:c.wid,a})})}return}
  if(t=='rand'){if(c.room||c.wid||waitQ===c)return;if(!ident(c,m))return;
   if(waitQ&&!waitQ.dead&&waitQ!==c){const a=waitQ;waitQ=null;const code='#'+crypto.randomBytes(3).toString('hex');a.room=c.room=code;rooms.set(code,[a,c]);[a,c].forEach((p,i)=>send(p,{t:'ready',opp:[a,c][1-i].nm,hp:100,side:i}))}
   else{waitQ=c;send(c,{t:'wait'})}return}

@@ -5186,10 +5186,12 @@ let slowEnd=0,auSent=0;const ot=owTick;owTick=function(k){const O=OW,prev=[];con
  }catch(x){console.error(x);E=null}};
 const hu=hudOn;hudOn=function(B){hu.apply(this,arguments);if(B===OW&&ova())T('✦ 아우라 '+au,6,68,au<30?'#e8eaf0':au<60?'#ffe27a':'#ff5a4a',8)};
 // 5) 연출
+const RA=new Map();const ring=(x,y,r)=>{if(r<=0)return;g.save();g.beginPath();g.arc(x,y,r*16,0,6.2832);g.fillStyle='rgba(215,220,235,.22)';g.fill();g.lineWidth=1.5;g.strokeStyle='rgba(235,238,250,.7)';g.stroke();g.restore()};
 const KD=['rush4','heavy','knife','star','spin','boom','air','stop','rush'],RM=new Map();let sent=0;
-const rv=window.__rrRecv;window.__rrRecv=d=>{if(d.q===78){const m=OW&&OW.me;if(m&&Math.hypot(m.x-d.x,m.y-d.y)<d.r*16)slowEnd=Date.now()+450;return}if(d.q!==77)return rv&&rv(d);const S=STANDS[d.s|0],kind=KD[d.v|0];if(S&&kind)RM.set(d.id,{S,kind,a:Math.max(0,Math.min(1,d.z/100)),x:+d.x||0,y:+d.y||0,f:d.f<0?-1:1,n:d.r|0,end:Date.now()+250})};
+const rv=window.__rrRecv;window.__rrRecv=d=>{if(d.q===78){RA.set(d.id,{x:+d.x,y:+d.y,r:+d.r,end:Date.now()+500});const m=OW&&OW.me;if(m&&Math.hypot(m.x-d.x,m.y-d.y)<d.r*16)slowEnd=Date.now()+450;return}if(d.q!==77)return rv&&rv(d);const S=STANDS[d.s|0],kind=KD[d.v|0];if(S&&kind)RM.set(d.id,{S,kind,a:Math.max(0,Math.min(1,d.z/100)),x:+d.x||0,y:+d.y||0,f:d.f<0?-1:1,n:d.r|0,end:Date.now()+250})};
 const lineOf=(S,n)=>{const q=quote(S.n);return n==1?q[1]:n==2?q[2]:n==3?q[4]:S.n+' 러시!'};
 const fx=btFxDraw;btFxDraw=function(B,t){fx.apply(this,arguments);if(B!==OW)return;
+ if(ova()&&au>0)ring(OW.me.x,OW.me.y,au);for(const[id,r]of RA){if(Date.now()>r.end)RA.delete(id);else ring(r.x,r.y,r.r)}
  for(const[id,r]of RM){const o=OW.ps.get(id);if(!o||Date.now()>r.end){RM.delete(id);continue}draw(r,r,o,r.f,r.S,r.a,lineOf(r.S,r.n),t,0)}
  if(!E)return;const e=E,p=e.tg,m=OW.me,a=e.t/e.dur,f=m.f||1,S=OW.S;
  if(Date.now()-sent>60){sent=Date.now();const q=quote(S.n),si=STANDS.findIndex(z=>z.n===S.n);if(si>=0)owFx({k:81,q:77,v:KD.indexOf(e.kind),s:si,x:Math.round(p.x),y:Math.round(p.y),z:Math.round(a*100),f,r:e.line===q[1]?1:e.line===q[2]?2:e.line===q[4]?3:0})}

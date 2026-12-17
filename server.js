@@ -1,6 +1,6 @@
 // 죠죠: 이터널 애로우 서버 (설치할 패키지 없음) — 이름 중복 확인 / 친구·랜덤 배틀 / 오픈월드
 const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
-const srv=http.createServer((q,r)=>{const u=q.url.split('?')[0];if(u=='/version'){r.writeHead(200,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'});return r.end('server v3')}if(u!='/'&&u!='/index.html'){r.writeHead(404);return r.end('not found')}
+const srv=http.createServer((q,r)=>{const u=q.url.split('?')[0];if(u=='/version'){r.writeHead(200,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'});return r.end('server v4')}if(u!='/'&&u!='/index.html'){r.writeHead(404);return r.end('not found')}
  fs.readFile(path.join(__dirname,'index.html'),(e,d)=>{if(e){r.writeHead(500);return r.end('index.html 파일이 없습니다')}r.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'});r.end(d)})});
 const rooms=new Map(),roomPw=new Map(),all=new Set(),world=new Map();let waitQ=null,nid=1;
 const NF=path.join(__dirname,'names.json');let names=new Map();try{names=new Map(Object.entries(JSON.parse(fs.readFileSync(NF,'utf8'))))}catch(e){}
@@ -28,7 +28,7 @@ function onAdmin(c,m){if(m.t=='alogin'){const real=process.env.ADMIN_PASSWORD;
  const live=[...all].filter(o=>o!==c&&!o.dead),inGame=o=>(o.wid||o.room)&&o.nm;
  const find=nm=>{if(!nm)return[];const p=live.filter(o=>o.pn===nm);return p.length?p:live.filter(o=>inGame(o)&&o.nm===nm)};
  if(m.t=='awarn'){const msg=String(m.msg||'').trim().slice(0,100),l=find(String(m.to||''));if(msg)l.forEach(o=>send(o,{t:'warn',msg}));return send(c,{t:'asent',n:msg?l.length:0})}
- if(m.t=='aact'){const nm=String(m.to||''),act=String(m.act);if(!['mute','unmute','stands','money','scare','give','chapter'].includes(act))return;const amt=act=='give'?Math.min(1e9,Math.floor(Number(m.amt))):0;if(act=='give'&&!(amt>=1))return send(c,{t:'ano',why:'코인 수가 올바르지 않아요'});const chn=act=='chapter'?Math.floor(Number(m.amt)):0;if(act=='chapter'&&!(chn>=0&&chn<200))return send(c,{t:'ano',why:'장 번호가 올바르지 않아요'});const l=find(nm);
+ if(m.t=='aact'){const nm=String(m.to||''),act=String(m.act);if(!['mute','unmute','stands','money','scare','give','chapter','skins'].includes(act))return;const amt=act=='give'?Math.min(1e9,Math.floor(Number(m.amt))):0;if(act=='give'&&!(amt>=1))return send(c,{t:'ano',why:'코인 수가 올바르지 않아요'});const chn=act=='chapter'?Math.floor(Number(m.amt)):0;if(act=='chapter'&&!(chn>=0&&chn<200))return send(c,{t:'ano',why:'장 번호가 올바르지 않아요'});const l=find(nm);
   if(l.length){if(act=='mute')muted.add(nm);if(act=='unmute')muted.delete(nm);l.forEach(o=>send(o,act=='give'?{t:'acmd',act,amt}:act=='chapter'?{t:'acmd',act,amt:chn}:{t:'acmd',act}))}return send(c,{t:'asent',n:l.length})}
  if(m.t=='abcast'){const msg=String(m.msg||'').trim().slice(0,200);if(!msg)return send(c,{t:'asent',n:0});if(/^§AI[01]:\d+$/.test(msg))aiMsg=msg;
   const cov=new Set(live.filter(o=>o.pn).map(o=>o.pn)),tg=live.filter(o=>o.pn||(inGame(o)&&!cov.has(o.nm)));tg.forEach(o=>send(o,{t:'bcast',msg}));return send(c,{t:'asent',n:tg.length})}
